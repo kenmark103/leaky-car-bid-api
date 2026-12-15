@@ -20,6 +20,15 @@ MODULES = [
     "watchlist",
     "deposits",
     "payments",
+    "bidding",
+    "live",
+    "sales",
+    "gate",
+    "refunds",
+    "bookings",
+    "reports",
+    "notifications",
+    "audit",
 ]
 
 

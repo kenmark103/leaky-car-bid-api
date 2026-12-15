@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     STORAGE_LOCAL_DIR: str = "/tmp/leakeybid_storage"
 
     WORKER_INTERVAL_SECONDS: int = 5
+    SSE_HEARTBEAT_SECONDS: int = 15
     RATE_LIMIT_ENABLED: bool = True
     MAX_UPLOAD_BYTES: int = 10485760
 

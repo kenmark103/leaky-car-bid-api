@@ -1,6 +1,7 @@
 import ipaddress
 import logging
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -17,6 +18,20 @@ from app.core.http import error_response, ok
 logging.basicConfig(level=logging.INFO)
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    from app.core.realtime import start_realtime, stop_realtime
+    from app.workers.scheduler import start_scheduler, stop_scheduler
+
+    start_realtime()
+    start_scheduler()
+    try:
+        yield
+    finally:
+        await stop_scheduler()
+        await stop_realtime()
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
@@ -26,6 +41,7 @@ def create_app() -> FastAPI:
         docs_url="/docs",
         redoc_url="/redoc",
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
 
     app.add_middleware(

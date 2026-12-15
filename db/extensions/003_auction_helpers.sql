@@ -202,6 +202,12 @@ GRANT EXECUTE ON FUNCTION lb.api_reorder_lots(uuid, text) TO leakeybid_backoffic
 GRANT EXECUTE ON FUNCTION lb.api_withdraw_lot(uuid, text) TO leakeybid_backoffice;
 GRANT EXECUTE ON FUNCTION lb.api_cancel_auction(uuid, text) TO leakeybid_backoffice;
 GRANT EXECUTE ON FUNCTION lb.api_open_auction(uuid) TO leakeybid_backoffice, leakeybid_worker;
+-- live control: the staff API may close a lot or finish an auction by hand; the
+-- worker already has these (schema grants) and remains the normal caller.
+GRANT EXECUTE ON FUNCTION lb.close_lot(uuid), lb.finish_auction(uuid) TO leakeybid_backoffice;
+-- bidders may see whether their below-reserve bid is still waiting for the
+-- consignor; never the consignor contact, evidence or other bidders' rows.
+GRANT SELECT (lot_id, decision, accepted_amount, recorded_at) ON lb.reserve_decisions TO leakeybid_app;
 
 -- Public auction screens show the yards assigned to an auction.
 GRANT SELECT ON lb.auction_yards TO leakeybid_app;
