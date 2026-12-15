@@ -320,8 +320,9 @@ async def test_yards_admin_crud_and_public_read(client):
         json={"full_name": "Yard Clerk Two", "email": email, "mobile_e164": unique_mobile()},
         headers=headers,
     )
-    sid = invited.json()["id"]
-    await client.post("/api/v1/auth/staff/activate", json={"invite_token": invited.json()["invite_token"]})
+    staff = response_data(invited)
+    sid = staff["id"]
+    await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
     await client.post(f"/api/v1/admin/staff/{sid}/roles", json={"role_code": "yard_clerk", "reason": "yard"}, headers=headers)
     clerk = await staff_login(client, email)
     denied = await client.get("/api/v1/admin/yards", headers=auth_header(clerk["access_token"]))

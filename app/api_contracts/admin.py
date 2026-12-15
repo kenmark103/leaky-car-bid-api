@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from pydantic import create_model
+from pydantic import Field, create_model
 
 from .common import ApiModel, ApiResponse, Page
 from .bidder import BankTransfer, BidderDataRequest, Booking, Deposit, Document, Payment, PaymentIntent, Refund, Sale
@@ -90,6 +90,7 @@ class StaffSession(ApiModel):
     revoked_at: datetime | None = None
     user_agent: str | None = None
     ip: str | None = None
+    current: bool = False
 
 
 class StaffMfaEnrollment(ApiModel):
@@ -107,6 +108,7 @@ class StaffInvite(ApiModel):
     email: str
     status: str
     expires_at: datetime | None = None
+    invite_token: str | None = Field(default=None, description="One-time invitation token; shown only when generated.")
 
 
 class StaffActivation(ApiModel):
@@ -121,6 +123,110 @@ class StaffAction(ApiModel):
     id: UUID | None = None
 
 
+class Role(ApiModel):
+    id: int
+    code: str
+    name: str
+    description: str | None = None
+    permissions: list[str] = Field(default_factory=list)
+
+
+class StaffListItem(ApiModel):
+    id: UUID
+    full_name: str
+    email: str
+    mobile_e164: str | None = None
+    status: str
+    mfa_enabled: bool
+    invited_at: datetime | None = None
+    activated_at: datetime | None = None
+    deactivated_at: datetime | None = None
+    last_active_at: datetime | None = None
+    created_at: datetime | None = None
+    row_version: int | None = None
+    roles: list[str] = Field(default_factory=list)
+    yard_ids: list[UUID] = Field(default_factory=list)
+
+
+class StaffRoleDetail(ApiModel):
+    id: UUID
+    role_code: str
+    role_id: int
+    granted_at: datetime | None = None
+    revoked_at: datetime | None = None
+    approval_id: UUID | None = None
+
+
+class StaffYardDetail(ApiModel):
+    yard_id: UUID
+    assigned_at: datetime | None = None
+
+
+class StaffDetail(ApiModel):
+    id: UUID
+    full_name: str
+    email: str
+    mobile_e164: str | None = None
+    status: str
+    mfa_enabled: bool
+    invited_by: UUID | None = None
+    invited_at: datetime | None = None
+    invite_expires_at: datetime | None = None
+    activated_at: datetime | None = None
+    access_ends_at: datetime | None = None
+    deactivate_at: datetime | None = None
+    deactivated_at: datetime | None = None
+    deactivated_by: UUID | None = None
+    deactivation_reason: str | None = None
+    last_active_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+    roles: list[StaffRoleDetail] = Field(default_factory=list)
+    yards: list[StaffYardDetail] = Field(default_factory=list)
+
+
+class StaffRoleGrant(ApiModel):
+    id: UUID
+    staff_id: UUID
+    role_id: int
+    reason: str | None = None
+    granted_by: UUID | None = None
+    granted_at: datetime | None = None
+    approval_id: UUID | None = None
+    revoked_at: datetime | None = None
+
+
+class StaffRoleRevoke(ApiModel):
+    id: UUID
+    staff_id: UUID
+    role_id: int
+    revoked_at: datetime | None = None
+    revoked_by: UUID | None = None
+    revoke_reason: str | None = None
+
+
+class StaffYardAssignment(ApiModel):
+    staff_id: UUID
+    yard_ids: list[UUID]
+
+
+class AuditEvent(ApiModel):
+    id: int
+    occurred_at: datetime
+    actor_type: str | None = None
+    actor_id: UUID | None = None
+    action: str
+    entity_type: str | None = None
+    entity_id: str | None = None
+    request_id: UUID | None = None
+    changed: dict | None = None
+
+
+class AuditVerification(ApiModel):
+    problems: list[dict]
+
+
 class StaffProfileResponse(ApiResponse[StaffProfile]): pass
 class StaffOtpResponse(ApiResponse[StaffOtpChallenge]): pass
 class StaffAuthResponse(ApiResponse[StaffAuth]): pass
@@ -132,8 +238,15 @@ class StaffMfaStatusResponse(ApiResponse[StaffMfaStatus]): pass
 class StaffInviteResponse(ApiResponse[StaffInvite]): pass
 class StaffActivationResponse(ApiResponse[StaffActivation]): pass
 class StaffActionResponse(ApiResponse[StaffAction]): pass
-
-
+class RoleListResponse(ApiResponse[Page[Role]]): pass
+class StaffListResponse(ApiResponse[Page[StaffListItem]]): pass
+class StaffDetailResponse(ApiResponse[StaffDetail]): pass
+class StaffRoleGrantResponse(ApiResponse[StaffRoleGrant]): pass
+class StaffRoleRevokeResponse(ApiResponse[StaffRoleRevoke]): pass
+class StaffYardAssignmentResponse(ApiResponse[StaffYardAssignment]): pass
+class StaffDeactivateResponse(ApiResponse[StaffDetail]): pass
+class AuditListResponse(ApiResponse[Page[AuditEvent]]): pass
+class AuditVerificationResponse(ApiResponse[AuditVerification]): pass
 def _model_name(path: str, method: str) -> str:
     bits = [part for part in path.split("/") if part and not part.startswith("{")]
     words = "".join(part.replace("-", "_").title().replace("_", "") for part in bits)

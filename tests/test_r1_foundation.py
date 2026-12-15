@@ -23,10 +23,10 @@ def _all_routes(routes):
 
 
 @pytest.mark.asyncio
-async def test_admin_fallback_is_a_real_route_response_model_but_response_objects_bypass_it():
+async def test_admin_route_declares_typed_response_model():
     route = next(route for route in _all_routes(app.routes) if getattr(route, "path", None) == "/admin/roles")
     assert route.response_model is not None
-    assert route.response_model.__name__ == "ApiV1AdminRolesGetResponse"
+    assert route.response_model.__name__ == "RoleListResponse"
 
     local = FastAPI()
 

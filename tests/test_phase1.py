@@ -118,7 +118,7 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
         headers=auth_header(admin),
     )
     assert invited.status_code == 201, invited.text
-    staff = invited.json()
+    staff = response_data(invited)
     assert staff["status"] == "invited" and staff["invite_token"]
     assert "invite_token_hash" not in invited.text
 
@@ -127,7 +127,7 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
     assert early.status_code == 403
 
     activated = await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
-    assert activated.status_code == 200 and activated.json()["status"] == "active"
+    assert activated.status_code == 200 and response_data(activated)["status"] == "active"
     reused = await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
     assert reused.status_code == 400
 
@@ -148,12 +148,12 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
     assert denied.json()["error"]["code"] == "forbidden"
 
     me = await client.get("/api/v1/auth/staff/me", headers=auth_header(token))
-    assert me.status_code == 200 and me.json()["email"] == email
+    assert me.status_code == 200 and response_data(me)["email"] == email
 
     sessions = await client.get("/api/v1/auth/staff/sessions", headers=auth_header(token))
-    assert sessions.status_code == 200 and any(s["current"] for s in sessions.json()["items"])
+    assert sessions.status_code == 200 and any(s["current"] for s in response_data(sessions)["items"])
     sid = login["access_token"]  # token itself is not the session id; use list
-    current_sid = next(s["id"] for s in sessions.json()["items"] if s["current"])
+    current_sid = next(s["id"] for s in response_data(sessions)["items"] if s["current"])
     revoked = await client.post(f"/api/v1/auth/staff/sessions/{current_sid}/revoke", headers=auth_header(token))
     assert revoked.status_code == 200
     after = await client.get("/api/v1/auth/staff/me", headers=auth_header(token))
@@ -169,7 +169,7 @@ async def test_role_grant_requiring_approval_is_refused_without_it(client):
         headers=auth_header(admin),
     )
     assert invited.status_code == 201
-    staff_id = invited.json()["id"]
+    staff_id = response_data(invited)["id"]
     refused = await client.post(
         f"/api/v1/admin/staff/{staff_id}/roles",
         json={"role_code": "admin", "reason": "second administrator"},

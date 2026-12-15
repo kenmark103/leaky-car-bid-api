@@ -51,8 +51,6 @@ async def login(handle: TxHandle, email: str) -> dict:
     )
     await get_sms().send(staff["mobile_e164"], f"Your LeakeyBid staff sign-in code is {code}. It expires in 5 minutes.")
     body = {"challenge_token": token, "expires_in_seconds": 300, "mfa_required": bool(staff["mfa_enabled"])}
-    if get_settings().is_dev:
-        body["dev_code"] = code
     return body
 
 

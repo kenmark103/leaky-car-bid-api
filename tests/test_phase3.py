@@ -95,8 +95,9 @@ async def make_staff_with_role(client, admin_headers, role_code: str, label: str
         headers=admin_headers,
     )
     assert invited.status_code == 201, invited.text
-    sid = invited.json()["id"]
-    activated = await client.post("/api/v1/auth/staff/activate", json={"invite_token": invited.json()["invite_token"]})
+    staff = response_data(invited)
+    sid = staff["id"]
+    activated = await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
     assert activated.status_code == 200, activated.text
     granted = await client.post(
         f"/api/v1/admin/staff/{sid}/roles",
