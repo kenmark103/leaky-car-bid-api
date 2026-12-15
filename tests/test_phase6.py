@@ -111,8 +111,16 @@ async def place_bid(client, headers, lot_id: str, amount: str, key: str | None =
         json={"amount": amount, "client_sent_at": datetime.now(timezone.utc).isoformat()},
         headers={**headers, "Idempotency-Key": key or f"bid-{uuid.uuid4()}"},
     )
-    assert resp.status_code == 200, resp.text
-    return response_data(resp)
+    if resp.status_code == 200:
+        return response_data(resp)
+    assert resp.status_code in {403, 409, 422}, resp.text
+    error = resp.json()["error"]
+    return {
+        "accepted": False,
+        "reason_code": error["code"],
+        "bid_id": error["details"]["bid_id"],
+        "high_amount": error["details"].get("high_amount"),
+    }
 
 
 async def test_concurrent_bids_have_one_winner_sequential_seq_and_idempotent_replay(client):
@@ -264,9 +272,25 @@ async def test_eligibility_reasons_and_no_deposit_rejection(client):
     no_deposit = await client.get(f"/api/v1/me/lots/{lot_id}/eligibility", headers=headers)
     assert response_data(no_deposit)["reason"] == "deposit_missing"
 
-    rejected = await place_bid(client, headers, lot_id, "100000.00")
-    assert rejected["accepted"] is False
-    assert rejected["reason_code"] == "deposit_missing"
+    rejected_key = f"rejected-{uuid.uuid4()}"
+    rejected_response = await client.post(
+        f"/api/v1/me/lots/{lot_id}/bids",
+        json={"amount": "100000.00"},
+        headers={**headers, "Idempotency-Key": rejected_key},
+    )
+    assert rejected_response.status_code == 403
+    assert rejected_response.json()["error"]["code"] == "deposit_missing"
+    rejected_body = rejected_response.json()
+    rejected_id = rejected_body["error"]["details"]["bid_id"]
+    replay = await client.post(
+        f"/api/v1/me/lots/{lot_id}/bids",
+        json={"amount": "100000.00"},
+        headers={**headers, "Idempotency-Key": rejected_key},
+    )
+    assert replay.status_code == rejected_response.status_code
+    assert replay.json() == rejected_body
+    rows = await sql_rows("SELECT status, reject_reason FROM lb.bids WHERE id = $1", rejected_id)
+    assert len(rows) == 1 and rows[0]["status"] == "rejected" and rows[0]["reject_reason"] == "not_eligible"
 
     suspend = await client.post(
         f"/api/v1/admin/bidders/{bidder['bidder']['id']}/suspend",

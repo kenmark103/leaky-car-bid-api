@@ -160,6 +160,7 @@ async def place_bid(handle: TxHandle, lot_id: str, bidder_id: str, payload, key:
         "message": None if accepted else REASON_MESSAGES.get(reason, "Your bid was not accepted."),
         "high_amount": result.get("high_amount"),
         "close_at": result.get("close_at"),
+        "minimum_next_bid": _context_view(ctx)["minimum_next_bid"],
         "lot": {
             "id": str(ctx["lot_id"]),
             "auction_id": str(ctx["auction_id"]),

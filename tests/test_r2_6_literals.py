@@ -38,7 +38,6 @@ def test_migrated_literals_match_database_checks():
     cases = [
         (bidder.BidContext, "auction_status", "auctions", "status"),
         (bidder.BidContext, "lot_status", "lots", "status"),
-        (bidder.BidResult, "status", "bids", "status"),
         (bidder.Deposit, "status", "deposits", "status"),
         (bidder.DepositHold, "state", "deposit_lot_holds", "state"),
         (bidder.PaymentIntent, "status", "payment_intents", "status"),

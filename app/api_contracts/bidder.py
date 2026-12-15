@@ -112,11 +112,11 @@ class BidLotSummary(ApiModel):
 
 
 class BidResult(ApiModel):
-    accepted: bool
+    accepted: Literal[True]
     bid_id: int
     seq_no: int | None = None
     amount: Decimal
-    status: Literal["accepted", "rejected"]
+    status: Literal["accepted"]
     reason: str | None = None
     reason_code: Literal[
         "price_changed",
