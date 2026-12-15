@@ -201,7 +201,7 @@ async def test_admin_bidder_correct_close_and_data_requests(client):
         json={"type": "access", "details": "Please send my data"},
         headers=auth_header(bidder["access_token"]),
     )
-    assert req.status_code == 201 and req.json()["status"] == "open"
+    assert req.status_code == 201 and response_data(req)["status"] == "open"
     resolved = await client.post(
         f"/api/v1/admin/data-requests/{req.json()['id']}/resolve",
         json={"status": "done", "outcome_note": "Export prepared"},

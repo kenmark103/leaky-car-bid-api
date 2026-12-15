@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
 from app.core.deps import TxHandle, current_bidder, require_any_permission
-from app.core.http import ok
+from app.core.http import ME_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.documents import schemas, service
 from app.api_contracts.bidder import DocumentListResponse
@@ -57,6 +57,6 @@ async def update_document(document_id: str, payload: schemas.DocumentUpdate, han
     return ok(await service.update_document(handle, document_id, payload))
 
 
-@router.get("/me/documents", summary="List my documents", response_model=DocumentListResponse)
+@router.get("/me/documents", summary="List my documents", response_model=DocumentListResponse, responses=ME_ERROR_RESPONSES)
 async def my_documents(handle: TxHandle = Depends(current_bidder)):
-    return ok({"items": await service.list_my_documents(handle), "next_cursor": None})
+    return wrap({"items": await service.list_my_documents(handle), "next_cursor": None})

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, current_bidder, require_any_permission, require_permission
-from app.core.http import ok
+from app.core.http import ME_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.bidders import schemas, service
 from app.api_contracts.bidder import ActionResponse, DataRequestListResponse, DataRequestResponse
@@ -9,14 +9,14 @@ from app.api_contracts.bidder import ActionResponse, DataRequestListResponse, Da
 router = APIRouter(tags=["bidders"])
 
 
-@router.post("/me/data-requests", summary="Submit a data request", status_code=201, response_model=DataRequestResponse)
+@router.post("/me/data-requests", summary="Submit a data request", status_code=201, response_model=DataRequestResponse, responses=ME_ERROR_RESPONSES)
 async def create_my_data_request(payload: schemas.DataRequestCreate, handle: TxHandle = Depends(current_bidder)):
-    return ok(await service.create_my_data_request(handle, payload), status_code=201)
+    return wrap(await service.create_my_data_request(handle, payload))
 
 
-@router.get("/me/data-requests", summary="List my data requests", response_model=DataRequestListResponse)
+@router.get("/me/data-requests", summary="List my data requests", response_model=DataRequestListResponse, responses=ME_ERROR_RESPONSES)
 async def list_my_data_requests(handle: TxHandle = Depends(current_bidder)):
-    return ok({"items": await service.list_my_data_requests(handle), "next_cursor": None})
+    return wrap({"items": await service.list_my_data_requests(handle), "next_cursor": None})
 
 
 @router.get("/admin/bidders", summary="List and search bidders")

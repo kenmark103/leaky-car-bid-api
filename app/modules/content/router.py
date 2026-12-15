@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, app_tx, current_bidder, require_permission
-from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
+from app.core.http import ME_ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.content import schemas, service
 from app.api_contracts.public import FAQListResponse, TermsListResponse, TermsResponse
@@ -25,14 +25,14 @@ async def public_get_terms(version_id: str, handle: TxHandle = Depends(app_tx)):
     return wrap(await service.public_get_terms(handle, version_id))
 
 
-@router.post("/me/terms/{version_id}/accept", summary="Accept a published terms version", response_model=TermsAcceptanceResponse)
+@router.post("/me/terms/{version_id}/accept", summary="Accept a published terms version", response_model=TermsAcceptanceResponse, responses=ME_ERROR_RESPONSES)
 async def accept_terms(version_id: str, handle: TxHandle = Depends(current_bidder)):
-    return ok(await service.accept_terms(handle, version_id))
+    return wrap(await service.accept_terms(handle, version_id))
 
 
-@router.get("/me/terms/acceptances", summary="List my terms acceptances", response_model=TermsAcceptanceListResponse)
+@router.get("/me/terms/acceptances", summary="List my terms acceptances", response_model=TermsAcceptanceListResponse, responses=ME_ERROR_RESPONSES)
 async def my_acceptances(handle: TxHandle = Depends(current_bidder)):
-    return ok({"items": await service.list_acceptances(handle), "next_cursor": None})
+    return wrap({"items": await service.list_acceptances(handle), "next_cursor": None})
 
 
 @router.get("/public/faqs", summary="List published FAQs", response_model=FAQListResponse, responses=PUBLIC_ERROR_RESPONSES)
