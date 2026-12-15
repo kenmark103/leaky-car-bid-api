@@ -18,6 +18,8 @@ MODULES = [
     "auctions",
     "lots",
     "watchlist",
+    "deposits",
+    "payments",
 ]
 
 
