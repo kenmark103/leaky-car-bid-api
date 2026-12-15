@@ -134,6 +134,23 @@ def test_openapi_does_not_contain_sensitive_field_markers():
         assert f'"{marker}' not in document
 
 
+def test_bidder_contract_operations_have_typed_success_and_error_sets():
+    schema, operations = _operations()
+    for path, method, operation in operations:
+        if not (path.startswith("/api/v1/me/") or path.startswith("/api/v1/auth/bidder/")):
+            continue
+        if path.endswith("/stream"):
+            continue
+        success = operation["responses"].get("201") or operation["responses"].get("200")
+        assert success["content"]["application/json"]["schema"].get("$ref"), (method, path)
+        assert "HTTPValidationError" not in json.dumps(operation)
+        assert "SuccessEnvelope" not in json.dumps(operation)
+        if path.startswith("/api/v1/auth/bidder/"):
+            assert {code for code in operation["responses"] if code in {"401", "403"}} == set(), (method, path)
+        else:
+            assert operation["security"] == [{"BearerBidder": []}], (method, path)
+
+
 def test_checked_in_openapi_artifact_is_present():
     artifact = Path(__file__).parents[1] / "docs" / "openapi.json"
     assert artifact.exists()

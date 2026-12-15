@@ -188,7 +188,7 @@ def build_openapi(app) -> dict[str, Any]:
                 operation["responses"].setdefault("404", error_refs["404"])
             if method_upper != "GET" or (protected_bidder or protected_staff):
                 operation["responses"].setdefault("422", error_refs["422"])
-            if method_upper != "GET":
+            if method_upper != "GET" and (protected_bidder or protected_staff):
                 operation["responses"].setdefault("409", error_refs["409"])
 
             if (method_upper, path) in REPLAY_SENSITIVE:
