@@ -74,6 +74,22 @@ def decode_token(token: str, expected_type: str | None = None) -> dict:
     return payload
 
 
+_revoked_jtis: set[str] = set()
+
+
+def revoke_jti(jti: str | None) -> None:
+    if jti:
+        _revoked_jtis.add(str(jti))
+
+
+def is_revoked(jti: str | None) -> bool:
+    return bool(jti) and str(jti) in _revoked_jtis
+
+
+def clear_revocations() -> None:
+    _revoked_jtis.clear()
+
+
 def new_otp() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 

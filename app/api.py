@@ -1,5 +1,19 @@
 from fastapi import FastAPI
 
+MODULES = [
+    "auth_bidder",
+    "auth_staff",
+    "staff",
+    "bidders",
+]
+
 
 def register_routers(app: FastAPI) -> None:
-    pass
+    import importlib
+
+    for name in MODULES:
+        try:
+            module = importlib.import_module(f"app.modules.{name}.router")
+        except ModuleNotFoundError:
+            continue
+        app.include_router(module.router, prefix="/api/v1")

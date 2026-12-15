@@ -1,0 +1,57 @@
+from fastapi import APIRouter, Depends
+
+from app.core.deps import TxHandle, backoffice_tx, current_staff
+from app.core.http import ok
+from app.modules.auth_staff import schemas, service
+
+router = APIRouter(tags=["auth_staff"])
+
+
+@router.post("/auth/staff/login", summary="Start staff sign-in (email OTP)")
+async def login(payload: schemas.StaffLoginRequest, handle: TxHandle = Depends(backoffice_tx)):
+    return ok(await service.login(handle, str(payload.email)))
+
+
+@router.post("/auth/staff/login/verify", summary="Verify staff email OTP and optional TOTP")
+async def verify_login(payload: schemas.StaffLoginVerifyRequest, handle: TxHandle = Depends(backoffice_tx)):
+    return ok(await service.verify_login(handle, payload.challenge_token, payload.code, payload.totp_code))
+
+
+@router.post("/auth/staff/activate", summary="Activate a staff invitation")
+async def activate(payload: schemas.ActivateRequest, handle: TxHandle = Depends(backoffice_tx)):
+    return ok(await service.authenticate_invite(handle, payload.invite_token))
+
+
+@router.post("/auth/staff/refresh", summary="Rotate staff tokens")
+async def refresh(payload: schemas.RefreshRequest, handle: TxHandle = Depends(backoffice_tx)):
+    return ok(await service.refresh(handle, payload.refresh_token))
+
+
+@router.post("/auth/staff/logout", summary="Sign out the current staff session")
+async def logout(handle: TxHandle = Depends(current_staff)):
+    return ok(await service.logout(handle))
+
+
+@router.get("/auth/staff/me", summary="Current staff profile")
+async def me(handle: TxHandle = Depends(current_staff)):
+    return ok(await service.me(handle))
+
+
+@router.post("/auth/staff/mfa/enroll", summary="Start TOTP enrolment")
+async def mfa_enroll(handle: TxHandle = Depends(current_staff)):
+    return ok(await service.mfa_enroll(handle))
+
+
+@router.post("/auth/staff/mfa/verify", summary="Confirm TOTP enrolment")
+async def mfa_verify(payload: schemas.MfaVerifyRequest, handle: TxHandle = Depends(current_staff)):
+    return ok(await service.mfa_verify(handle, payload.code))
+
+
+@router.get("/auth/staff/sessions", summary="List my staff sessions")
+async def sessions(handle: TxHandle = Depends(current_staff)):
+    return ok({"items": await service.list_sessions(handle), "next_cursor": None})
+
+
+@router.post("/auth/staff/sessions/{session_id}/revoke", summary="Revoke one of my staff sessions")
+async def revoke_session(session_id: str, handle: TxHandle = Depends(current_staff)):
+    return ok(await service.revoke_session(handle, session_id))
