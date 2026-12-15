@@ -100,7 +100,9 @@ def create_app() -> FastAPI:
         logging.getLogger("leakeybid").exception("unhandled error")
         return error_response(500, "internal_error", "Internal server error", request_id=getattr(request.state, "request_id", None))
 
-    @app.get("/health", tags=["health"])
+    from app.api_contracts.system import HealthResponse
+
+    @app.get("/health", tags=["health"], response_model=HealthResponse)
     async def health():
         pools = {}
         all_ok = True

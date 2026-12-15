@@ -19,7 +19,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/HealthResponse"
                 }
               }
             }
@@ -15108,7 +15108,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/HookResponse"
                 }
               }
             }
@@ -17590,9 +17590,10 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "application/json": {
+              "text/event-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "type": "string",
+                  "description": "Server-sent event stream."
                 }
               }
             }
@@ -17696,9 +17697,10 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "application/json": {
+              "text/event-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "type": "string",
+                  "description": "Server-sent event stream."
                 }
               }
             }
@@ -17738,9 +17740,10 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "application/json": {
+              "text/event-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "type": "string",
+                  "description": "Server-sent event stream."
                 }
               }
             }
@@ -27849,6 +27852,75 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HealthStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "HealthResponse"
+      },
+      "HealthStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "pools": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Pools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "pools"
+        ],
+        "title": "HealthStatus"
+      },
+      "HookResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HookResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "HookResponse"
+      },
+      "HookResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HookResult"
       },
       "ImportMappingRequest": {
         "properties": {

@@ -170,7 +170,13 @@ def build_openapi(app) -> dict[str, Any]:
             success = operation.setdefault("responses", {}).setdefault(success_code, {"description": "Successful response"})
             success.setdefault("description", "Successful response")
             success.setdefault("content", {})
-            if not success["content"]:
+            if path.endswith("/stream"):
+                success["content"] = {
+                    "text/event-stream": {
+                        "schema": {"type": "string", "description": "Server-sent event stream."}
+                    }
+                }
+            elif not success["content"]:
                 success["content"]["application/json"] = {"schema": {"$ref": "#/components/schemas/SuccessEnvelope"}}
             elif "application/json" in success["content"] and not success["content"]["application/json"].get("schema"):
                 success["content"]["application/json"]["schema"] = {"$ref": "#/components/schemas/SuccessEnvelope"}

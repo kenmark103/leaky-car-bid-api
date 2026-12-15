@@ -11,12 +11,13 @@ from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.payments import schemas, service
 from app.api_contracts.bidder import BankTransferListResponse, BankTransferResponse, PaymentIntentListResponse, PaymentIntentResponse, PaymentListResponse, PaymentResponse
+from app.api_contracts.system import HookResponse
 
 router = APIRouter(tags=["payments"])
 
 
 # ---------------------------------------------------------------- hooks
-@router.post("/hooks/mpesa", summary="Receive a signed M-Pesa STK callback")
+@router.post("/hooks/mpesa", summary="Receive a signed M-Pesa STK callback", response_model=HookResponse)
 async def mpesa_callback(request: Request, handle: TxHandle = Depends(worker_tx)):
     raw_body = await request.body()
     signature = request.headers.get("x-mpesa-signature")

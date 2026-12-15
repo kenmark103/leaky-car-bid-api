@@ -94,6 +94,21 @@ def test_staff_admin_and_yard_json_operations_use_operation_specific_models():
         assert schema.get("$ref") and "SuccessEnvelope" not in schema["$ref"], (method, path)
 
 
+def test_system_and_streaming_operations_have_final_media_types():
+    schema, _ = _operations()
+    health = schema["paths"]["/health"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    hook = schema["paths"]["/api/v1/hooks/mpesa"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert health.get("$ref") == "#/components/schemas/HealthResponse"
+    assert hook.get("$ref") == "#/components/schemas/HookResponse"
+    for path in (
+        "/api/v1/public/lots/{lot_id}/stream",
+        "/api/v1/public/auctions/{auction_id}/stream",
+        "/api/v1/me/stream",
+    ):
+        content = schema["paths"][path]["get"]["responses"]["200"]["content"]
+        assert set(content) == {"text/event-stream"}
+
+
 def test_cross_cutting_contract_is_present():
     schema, operations = _operations()
     assert {"BearerBidder", "BearerStaff"} <= set(schema["components"]["securitySchemes"])
