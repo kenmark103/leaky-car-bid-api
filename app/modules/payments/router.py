@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile
 
 from app.core.deps import (
     TxHandle,
@@ -7,10 +7,10 @@ from app.core.deps import (
     require_permission,
     worker_tx,
 )
-from app.core.http import ok
+from app.core.http import ME_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.payments import schemas, service
-from app.api_contracts.bidder import BankTransferListResponse, BankTransferResponse, PaymentIntentListResponse, PaymentIntentResponse, PaymentListResponse, PaymentResponse
+from app.api_contracts.bidder import BankTransferClaimResponse, BankTransferListResponse, BankTransferResponse, PaymentIntentListResponse, PaymentIntentResponse, PaymentListResponse, PaymentResponse
 from app.api_contracts.system import HookResponse
 
 router = APIRouter(tags=["payments"])
@@ -25,56 +25,58 @@ async def mpesa_callback(request: Request, handle: TxHandle = Depends(worker_tx)
 
 
 # ---------------------------------------------------------------- bidder
-@router.get("/me/payment-intents", summary="List my payment intents with screen status", response_model=PaymentIntentListResponse)
+@router.get("/me/payment-intents", summary="List my payment intents with screen status", response_model=PaymentIntentListResponse, responses=ME_ERROR_RESPONSES)
 async def my_intents(
     status: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(current_bidder),
 ):
-    return ok(await service.list_my_intents(handle, page, status))
+    return wrap(await service.list_my_intents(handle, page, status))
 
 
-@router.get("/me/payment-intents/{intent_id}", summary="Poll one of my payment intents and its M-Pesa transactions", response_model=PaymentIntentResponse)
+@router.get("/me/payment-intents/{intent_id}", summary="Poll one of my payment intents and its M-Pesa transactions", response_model=PaymentIntentResponse, responses=ME_ERROR_RESPONSES)
 async def my_intent(intent_id: str, handle: TxHandle = Depends(current_bidder)):
-    return ok(await service.get_my_intent(handle, intent_id))
+    return wrap(await service.get_my_intent(handle, intent_id))
 
 
-@router.get("/me/payments", summary="List my confirmed payments", response_model=PaymentListResponse)
+@router.get("/me/payments", summary="List my confirmed payments", response_model=PaymentListResponse, responses=ME_ERROR_RESPONSES)
 async def my_payments(
     method: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(current_bidder),
 ):
-    return ok(await service.list_my_payments(handle, page, method))
+    return wrap(await service.list_my_payments(handle, page, method))
 
 
-@router.post("/me/payments/bank-transfers", summary="Claim a bank transfer payment for an intent", status_code=201, response_model=BankTransferResponse)
+@router.post("/me/payments/bank-transfers", summary="Claim a bank transfer payment for an intent", status_code=201, response_model=BankTransferClaimResponse, responses=ME_ERROR_RESPONSES)
 async def claim_bank_transfer(
     payload: schemas.BankTransferClaim,
+    response: Response,
     handle: TxHandle = Depends(current_bidder),
     key: str = Depends(idempotency_key),
 ):
     body = await service.claim_bank_transfer(handle, payload, key)
-    return ok(body, status_code=200 if body["replayed"] else 201)
+    response.status_code = 200 if body["replayed"] else 201
+    return wrap(body)
 
 
-@router.get("/me/payments/{payment_id}", summary="View one of my payments", response_model=PaymentResponse)
+@router.get("/me/payments/{payment_id}", summary="View one of my payments", response_model=PaymentResponse, responses=ME_ERROR_RESPONSES)
 async def my_payment(payment_id: str, handle: TxHandle = Depends(current_bidder)):
-    return ok(await service.get_my_payment(handle, payment_id))
+    return wrap(await service.get_my_payment(handle, payment_id))
 
 
-@router.get("/me/bank-transfers", summary="List my bank transfer claims", response_model=BankTransferListResponse)
+@router.get("/me/bank-transfers", summary="List my bank transfer claims", response_model=BankTransferListResponse, responses=ME_ERROR_RESPONSES)
 async def my_transfers(
     status: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(current_bidder),
 ):
-    return ok(await service.list_my_transfers(handle, page, status))
+    return wrap(await service.list_my_transfers(handle, page, status))
 
 
-@router.get("/me/bank-transfers/{transfer_id}", summary="View one of my bank transfer claims", response_model=BankTransferResponse)
+@router.get("/me/bank-transfers/{transfer_id}", summary="View one of my bank transfer claims", response_model=BankTransferResponse, responses=ME_ERROR_RESPONSES)
 async def my_transfer(transfer_id: str, handle: TxHandle = Depends(current_bidder)):
-    return ok(await service.get_my_transfer(handle, transfer_id))
+    return wrap(await service.get_my_transfer(handle, transfer_id))
 
 
 # ---------------------------------------------------------------- admin reads

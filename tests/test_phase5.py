@@ -40,7 +40,7 @@ async def start_deposit(client, headers, lot_id: str, method: str, mobile: str, 
         body["msisdn_e164"] = mobile
     resp = await client.post("/api/v1/me/deposits", json=body, headers={**headers, "Idempotency-Key": key})
     assert resp.status_code == 201, resp.text
-    return resp.json()
+    return response_data(resp)
 
 
 def callback_payload(checkout: str, amount: str, mobile: str, receipt: str) -> bytes:
@@ -90,9 +90,10 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
         headers={**headers, "Idempotency-Key": key},
     )
     assert replay.status_code == 200, replay.text
-    assert replay.json()["replayed"] is True
-    assert replay.json()["deposit"]["id"] == deposit_id
-    assert replay.json()["payment_intent"]["id"] == intent_id
+    replay_body = response_data(replay)
+    assert replay_body["replayed"] is True
+    assert replay_body["deposit"]["id"] == deposit_id
+    assert replay_body["payment_intent"]["id"] == intent_id
 
     raw = callback_payload(checkout, amount, bidder["bidder"]["mobile_e164"], "QK123456789")
     callback = await client.post(
@@ -105,7 +106,7 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
 
     after = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
     assert after.status_code == 200, after.text
-    detail = after.json()
+    detail = response_data(after)
     assert detail["status"] == "cleared"
     assert float(detail["funded"]) == float(amount)
     assert len(detail["payments"]) == 1
@@ -118,8 +119,8 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
     )
     assert duplicate.status_code == 200, duplicate.text
     again = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert float(again.json()["funded"]) == float(amount)
-    assert len(again.json()["payments"]) == 1
+    assert float(response_data(again)["funded"]) == float(amount)
+    assert len(response_data(again)["payments"]) == 1
 
 
 async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
@@ -151,8 +152,8 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**headers, "Idempotency-Key": claim_key},
     )
     assert claim.status_code == 201, claim.text
-    transfer_id = claim.json()["bank_transfer"]["id"]
-    assert claim.json()["bank_transfer"]["status"] == "reported"
+    transfer_id = response_data(claim)["bank_transfer"]["id"]
+    assert response_data(claim)["bank_transfer"]["status"] == "reported"
 
     replayed_claim = await client.post(
         "/api/v1/me/payments/bank-transfers",
@@ -160,11 +161,11 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**headers, "Idempotency-Key": claim_key},
     )
     assert replayed_claim.status_code == 200, replayed_claim.text
-    assert replayed_claim.json()["bank_transfer"]["id"] == transfer_id
+    assert response_data(replayed_claim)["bank_transfer"]["id"] == transfer_id
 
     pending = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert pending.json()["status"] == "awaiting_finance"
-    assert float(pending.json()["funded"]) == 0
+    assert response_data(pending)["status"] == "awaiting_finance"
+    assert float(response_data(pending)["funded"]) == 0
 
     # a statement line is imported, matched, approved by finance and only then confirmed
     csv_data = (
@@ -190,8 +191,8 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
     assert approval and approval["status"] == "pending"
 
     still = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert still.json()["status"] == "awaiting_finance"
-    assert float(still.json()["funded"]) == 0
+    assert response_data(still)["status"] == "awaiting_finance"
+    assert float(response_data(still)["funded"]) == 0
 
     approved = await client.post(
         f"/api/v1/admin/approvals/{approval['id']}/approve",
@@ -209,8 +210,8 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
     assert confirmed.json()["payment"]["id"]
 
     cleared = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert cleared.json()["status"] == "cleared"
-    assert float(cleared.json()["funded"]) == float(amount)
+    assert response_data(cleared)["status"] == "cleared"
+    assert float(response_data(cleared)["funded"]) == float(amount)
 
     # another bidder can neither read this intent nor its payment
     other = await register_bidder(client, full_name="Other Bidder")

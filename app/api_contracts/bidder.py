@@ -63,6 +63,7 @@ class BooleanAction(ApiModel):
     status: str | None = None
     logged_out: bool | None = None
     revoked: bool | None = None
+    removed: bool | None = None
     id: UUID | None = None
 
 
@@ -157,7 +158,7 @@ class MyBid(ApiModel):
     auction_status: Literal["draft", "published", "live", "paused", "closed", "cancelled"] | None = None
     lot_number: str
     lot_status: Literal["scheduled", "open", "paused", "closed", "withdrawn", "cancelled"]
-    lot_result: Literal["sold", "unsold", "withdrawn", "cancelled"] | None = None
+    lot_result: Literal["sold", "unsold", "below_reserve", "withdrawn", "cancelled"] | None = None
     opening_bid: Decimal
     current_close_at: datetime | None = None
     closed_at: datetime | None = None
@@ -179,12 +180,23 @@ class Deposit(ApiModel):
     id: UUID
     auction_id: UUID | None = None
     bidder_id: UUID | None = None
+    bidder_number: int | None = None
+    bidder_name: str | None = None
+    auction_name: str | None = None
+    auction_date: date | None = None
+    auction_status: Literal["draft", "published", "live", "paused", "closed", "cancelled"] | None = None
+    tier_id: UUID | None = None
+    tier_no: int | None = None
+    valuation_max: Decimal | None = None
+    tier_deposit_amount: Decimal | None = None
     status: Literal["pending", "awaiting_finance", "cleared", "applied", "refund_due", "refunded", "forfeited", "carried_over"]
     amount: Decimal | None = None
     deposit_amount: Decimal | None = None
     lots_covered: int | None = None
     lots_held: int | None = None
     lots_remaining: int | None = None
+    funded: Decimal | None = None
+    available: Decimal | None = None
     usage_label: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -212,16 +224,16 @@ class DepositHold(ApiModel):
 
 
 class DepositCreation(ApiModel):
-    deposit_id: UUID
-    payment_intent_id: UUID
-    reference: str
     replayed: bool
+    deposit: Deposit
+    payment_intent: "PaymentIntent"
+    stk_push: dict[str, Any] | None = None
 
 
 class MpesaIntentCreation(ApiModel):
-    payment_intent_id: UUID
-    reference: str
     replayed: bool
+    deposit_id: UUID
+    payment_intent: "PaymentIntent"
     stk_push: dict[str, Any] | None = None
 
 
@@ -278,6 +290,12 @@ class BankTransfer(ApiModel):
     created_at: datetime | None = None
 
 
+class BankTransferClaim(ApiModel):
+    replayed: bool
+    bank_transfer: BankTransfer | None = None
+    payment_intent: PaymentIntent | None = None
+
+
 class Refund(ApiModel):
     id: UUID
     deposit_id: UUID | None = None
@@ -315,6 +333,7 @@ class WatchlistItem(ApiModel):
     id: UUID | None = None
     listing_id: UUID | None = None
     lot_id: UUID | None = None
+    watcher_count: int | None = None
     created_at: datetime | None = None
 
 
@@ -414,6 +433,7 @@ class PaymentIntentListResponse(ApiResponse[Page[PaymentIntent]]): pass
 class PaymentResponse(ApiResponse[Payment]): pass
 class PaymentListResponse(ApiResponse[Page[Payment]]): pass
 class BankTransferResponse(ApiResponse[BankTransfer]): pass
+class BankTransferClaimResponse(ApiResponse[BankTransferClaim]): pass
 class BankTransferListResponse(ApiResponse[Page[BankTransfer]]): pass
 class RefundResponse(ApiResponse[Refund]): pass
 class SaleResponse(ApiResponse[Sale]): pass

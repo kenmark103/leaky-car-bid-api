@@ -473,18 +473,18 @@ async def test_public_search_watchlist_and_visibility(client):
 
     added = await client.post("/api/v1/me/watchlist", json={"listing_id": listing_a["id"], "source": "web"}, headers=b1h)
     assert added.status_code == 201, added.text
-    assert added.json()["listing_id"] == listing_a["id"]
-    assert added.json()["watcher_count"] == 1
-    assert added.json()["lot_id"] == lot_a["id"]
+    assert response_data(added)["listing_id"] == listing_a["id"]
+    assert response_data(added).get("watcher_count") == 1
+    assert response_data(added)["lot_id"] == lot_a["id"]
     duplicate = await client.post("/api/v1/me/watchlist", json={"listing_id": listing_a["id"]}, headers=b1h)
     assert duplicate.status_code == 200, duplicate.text
-    assert duplicate.json()["watcher_count"] == 1
+    assert response_data(duplicate).get("watcher_count") == 1
     second = await client.post("/api/v1/me/watchlist", json={"lot_id": lot_b["id"], "source": "phone"}, headers=b2h)
     assert second.status_code == 201, second.text
-    assert second.json()["listing_id"] == listing_b["id"]
+    assert response_data(second)["listing_id"] == listing_b["id"]
     mine = await client.get("/api/v1/me/watchlist", headers=b1h)
     assert mine.status_code == 200, mine.text
-    assert [i["listing_id"] for i in mine.json()["items"]] == [listing_a["id"]]
+    assert [i["listing_id"] for i in response_data(mine)["items"]] == [listing_a["id"]]
     detail_after = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
     assert response_data(detail_after)["watcher_count"] == 1
     detail_b = await client.get(f"/api/v1/public/lots/{lot_b['id']}")
@@ -499,7 +499,7 @@ async def test_public_search_watchlist_and_visibility(client):
 
     removed = await client.delete(f"/api/v1/me/watchlist/{listing_a['id']}", headers=b1h)
     assert removed.status_code == 200, removed.text
-    assert removed.json()["removed"] is True
+    assert response_data(removed)["removed"] is True
     removed_again = await client.delete(f"/api/v1/me/watchlist/{listing_a['id']}", headers=b1h)
     assert removed_again.status_code == 404
     detail_final = await client.get(f"/api/v1/public/lots/{lot_a['id']}")

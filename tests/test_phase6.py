@@ -101,7 +101,7 @@ async def ready_bidder(client, lot_id: str, name: str) -> tuple[dict, dict]:
     )
     assert callback.status_code == 200, callback.text
     detail = await client.get(f"/api/v1/me/deposits/{created['deposit']['id']}", headers=headers)
-    assert detail.json()["status"] == "cleared", detail.text
+    assert response_data(detail)["status"] == "cleared", detail.text
     return bidder, headers
 
 
@@ -112,7 +112,7 @@ async def place_bid(client, headers, lot_id: str, amount: str, key: str | None =
         headers={**headers, "Idempotency-Key": key or f"bid-{uuid.uuid4()}"},
     )
     assert resp.status_code == 200, resp.text
-    return resp.json()
+    return response_data(resp)
 
 
 async def test_concurrent_bids_have_one_winner_sequential_seq_and_idempotent_replay(client):
@@ -137,8 +137,8 @@ async def test_concurrent_bids_have_one_winner_sequential_seq_and_idempotent_rep
     assert {r["reason_code"] for r in results if not r["accepted"]} <= {"price_changed", "already_leading"}
 
     # find which bidder won through /me/bids
-    mine1 = (await client.get("/api/v1/me/bids", headers=h1)).json()["items"]
-    mine2 = (await client.get("/api/v1/me/bids", headers=h2)).json()["items"]
+    mine1 = response_data(await client.get("/api/v1/me/bids", headers=h1))["items"]
+    mine2 = response_data(await client.get("/api/v1/me/bids", headers=h2))["items"]
     winner_headers = h1 if mine1 and mine1[0]["outcome"] == "leading" else h2
     loser_headers = h2 if winner_headers == h1 else h1
     assert (mine1 or mine2)[0]["outcome"] == "leading"
@@ -257,12 +257,12 @@ async def test_eligibility_reasons_and_no_deposit_rejection(client):
 
     no_terms = await client.get(f"/api/v1/me/lots/{lot_id}/eligibility", headers=headers)
     assert no_terms.status_code == 200, no_terms.text
-    assert no_terms.json()["can_bid"] is False
-    assert no_terms.json()["reason"] == "terms_not_accepted"
+    assert response_data(no_terms)["can_bid"] is False
+    assert response_data(no_terms)["reason"] == "terms_not_accepted"
 
     assert (await client.post(f"/api/v1/me/terms/{TERMS_ID}/accept", headers=headers)).status_code == 200
     no_deposit = await client.get(f"/api/v1/me/lots/{lot_id}/eligibility", headers=headers)
-    assert no_deposit.json()["reason"] == "deposit_missing"
+    assert response_data(no_deposit)["reason"] == "deposit_missing"
 
     rejected = await place_bid(client, headers, lot_id, "100000.00")
     assert rejected["accepted"] is False
@@ -300,7 +300,7 @@ async def test_below_reserve_decision_accept_and_bidder_outcome(client):
     assert pending.status_code == 200, pending.text
     assert pending.json()["decision"] == "pending"
 
-    mine = (await client.get("/api/v1/me/bids", headers=bidder_headers)).json()["items"]
+    mine = response_data(await client.get("/api/v1/me/bids", headers=bidder_headers))["items"]
     assert mine[0]["outcome"] == "reserve_pending"
 
     decided = await client.post(
@@ -313,7 +313,7 @@ async def test_below_reserve_decision_accept_and_bidder_outcome(client):
     assert decided.json()["decision"]["decision"] == "accepted"
     assert decided.json()["lot"]["lot"]["result"] == "sold"
 
-    won = (await client.get("/api/v1/me/bids", headers=bidder_headers)).json()["items"]
+    won = response_data(await client.get("/api/v1/me/bids", headers=bidder_headers))["items"]
     assert won[0]["outcome"] == "won"
     assert won[0]["sale_status"] == "awaiting_first"
 
@@ -340,7 +340,7 @@ async def test_below_reserve_decline_marks_the_bidder_lost(client):
     assert decided.json()["sale_id"] is None
     assert decided.json()["decision"]["decision"] == "declined"
 
-    lost = (await client.get("/api/v1/me/bids", headers=bidder_headers)).json()["items"]
+    lost = response_data(await client.get("/api/v1/me/bids", headers=bidder_headers))["items"]
     assert lost[0]["outcome"] == "lost"
 
 
