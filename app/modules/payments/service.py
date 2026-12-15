@@ -435,7 +435,7 @@ async def confirm_transfer(handle: TxHandle, transfer_id: str, payload, key: str
     intent = await repo.get_intent(handle, str(transfer["payment_intent_id"])) if transfer and transfer.get("payment_intent_id") else None
     deposit = None
     if intent and intent.get("purpose") == "deposit" and intent.get("deposit_id"):
-        deposit = await deposits_service.get_deposit(handle, str(intent["deposit_id"]))
+        deposit = await deposits_service.admin_get_deposit(handle, str(intent["deposit_id"]))
     return {
         "bank_transfer": transfer_view(transfer),
         "payment": payment_view(payment) if payment else None,
