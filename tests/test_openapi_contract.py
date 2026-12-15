@@ -1,0 +1,71 @@
+import json
+from pathlib import Path
+
+from app.core.openapi import REPLAY_SENSITIVE, build_route_inventory
+from app.main import app
+
+from .contract_fixtures import REPRESENTATIVE_SUCCESS_PAYLOADS, SENSITIVE_FIELD_MARKERS
+
+
+def _operations():
+    schema = app.openapi()
+    return schema, [
+        (path, method.upper(), operation)
+        for path, path_item in schema["paths"].items()
+        for method, operation in path_item.items()
+        if method in {"get", "post", "put", "patch", "delete"}
+        and path.startswith("/api/v1/")
+    ]
+
+
+def test_route_inventory_covers_all_api_operations():
+    schema, operations = _operations()
+    inventory = build_route_inventory(app)
+    assert len(inventory) == len(operations)
+    assert {(item["method"], item["path"]) for item in inventory} == {
+        (method, path) for path, method, _ in operations
+    }
+    assert all(item["endpoint"] and item["status_code"] for item in inventory)
+    assert all(item["tags"] for item in inventory)
+
+
+def test_success_responses_are_non_empty_and_currently_enveloped():
+    _, operations = _operations()
+    for path, method, operation in operations:
+        responses = operation["responses"]
+        assert responses, (method, path)
+        assert any(response.get("content") for response in responses.values()), (method, path)
+        success = responses.get("201") or responses.get("200")
+        assert success is not None, (method, path)
+        assert success.get("content"), (method, path)
+
+
+def test_cross_cutting_contract_is_present():
+    schema, operations = _operations()
+    assert {"BearerBidder", "BearerStaff"} <= set(schema["components"]["securitySchemes"])
+    paths = {(method, path) for path, method, _ in operations}
+    assert REPLAY_SENSITIVE <= paths
+    for path, method, operation in operations:
+        assert "security" in operation, (method, path)
+        if path.startswith("/api/v1/me/"):
+            assert operation["security"] == [{"BearerBidder": []}]
+        if path.startswith("/api/v1/admin/"):
+            assert operation["security"] == [{"BearerStaff": []}]
+
+
+def test_representative_fixtures_are_runtime_envelopes():
+    for name, payload in REPRESENTATIVE_SUCCESS_PAYLOADS.items():
+        assert set(payload) == {"data"}, name
+        assert payload["data"] is not None, name
+
+
+def test_openapi_does_not_contain_sensitive_field_markers():
+    document = json.dumps(app.openapi()).lower()
+    for marker in SENSITIVE_FIELD_MARKERS:
+        assert f'"{marker}' not in document
+
+
+def test_checked_in_openapi_artifact_is_present():
+    artifact = Path(__file__).parents[1] / "docs" / "openapi.json"
+    assert artifact.exists()
+    assert json.loads(artifact.read_text(encoding="utf-8"))["openapi"].startswith("3.")

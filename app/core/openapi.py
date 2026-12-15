@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi.routing import APIRoute
 from fastapi.openapi.utils import get_openapi
 
 
@@ -24,6 +25,43 @@ REPLAY_SENSITIVE = {
     ("POST", "/api/v1/admin/bank-transfers/{transfer_id}/confirm"),
     ("POST", "/api/v1/admin/refunds/{refund_id}/payout"),
 }
+
+
+def build_route_inventory(app) -> list[dict[str, Any]]:
+    """Return a stable, reviewable inventory of application operations.
+
+    This is deliberately metadata-only. It does not execute handlers or
+    query the database, which makes it useful for contract tests and later
+    response-model migrations.
+    """
+    inventory: list[dict[str, Any]] = []
+
+    def walk(routes, prefix: str = "") -> None:
+        for route in routes:
+            included_router = getattr(route, "original_router", None)
+            if included_router is not None:
+                include_context = getattr(route, "include_context", None)
+                walk(included_router.routes, prefix + (getattr(include_context, "prefix", "") if include_context else ""))
+                continue
+            if not isinstance(route, APIRoute) or not (prefix + route.path).startswith("/api/v1/"):
+                continue
+            path = prefix + route.path
+            for method in sorted(route.methods or []):
+                body_type = getattr(getattr(route, "body_field", None), "type_", None)
+                inventory.append(
+                    {
+                        "method": method,
+                        "path": path,
+                        "tags": list(route.tags or []),
+                        "endpoint": f"{route.endpoint.__module__}.{route.endpoint.__qualname__}",
+                        "request_model": getattr(body_type, "__name__", None),
+                        "response_model": getattr(route.response_model, "__name__", None),
+                        "status_code": route.status_code or 200,
+                    }
+                )
+
+    walk(app.routes)
+    return sorted(inventory, key=lambda item: (item["path"], item["method"]))
 
 
 def _error_response(description: str, schema_ref: str) -> dict[str, Any]:
