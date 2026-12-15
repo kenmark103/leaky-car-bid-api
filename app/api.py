@@ -15,6 +15,9 @@ MODULES = [
     "documents",
     "imports",
     "consignors",
+    "auctions",
+    "lots",
+    "watchlist",
 ]
 
 
