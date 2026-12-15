@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import logging
+from decimal import Decimal
 
 from sqlalchemy import text
 
@@ -9,6 +10,7 @@ from app.core.context import RequestContext
 from app.core.db import tx
 from app.core.deps import TxHandle
 from app.modules.live import repo
+from app.integrations.mpesa import get_mpesa
 
 logger = logging.getLogger("leakeybid.worker")
 
@@ -46,7 +48,7 @@ async def run_once() -> dict:
     Each item gets its own transaction so one bad row never rolls back the batch
     and lot locks are released before the next close.
     """
-    summary: dict = {"opened": [], "closed": [], "finished": [], "errors": []}
+    summary: dict = {"opened": [], "closed": [], "finished": [], "refunds": [], "errors": []}
 
     for auction_id in await _ids(PUBLISHED_AUCTIONS_SQL):
         try:
@@ -74,7 +76,36 @@ async def run_once() -> dict:
             logger.exception("finishing auction %s failed", auction_id)
             summary["errors"].append({"job": "finish_auction", "id": auction_id, "error": str(exc)})
 
+    for refund_id in await _refund_ids():
+        try:
+            attempt_id = await _call(_start_refund, refund_id)
+            details = await _refund_details(refund_id)
+            response = await get_mpesa().b2c_payout(
+                msisdn=details["msisdn"], amount=Decimal(str(details["amount"])),
+                reference=f"REFUND-{refund_id}", remarks="LeakeyBid refund",
+            )
+            await _call(_record_refund, attempt_id, "success", response.get("response_code"))
+            summary["refunds"].append(refund_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("refund %s failed", refund_id)
+            summary["errors"].append({"job": "refund", "id": refund_id, "error": str(exc)})
+
     return summary
+
+async def _refund_ids() -> list[str]:
+    return await _ids("SELECT id FROM lb.refunds WHERE status = 'initiated' AND due_by >= clock_timestamp() ORDER BY due_by, id LIMIT 50")
+
+async def _start_refund(handle, refund_id):
+    return str((await handle.conn.execute(text("SELECT lb.start_refund_payout(CAST(:id AS uuid))"), {"id": refund_id})).scalar_one())
+
+async def _record_refund(handle, attempt_id, result, code):
+    await handle.conn.execute(text("SELECT lb.record_payout_result(CAST(:id AS uuid), :result, :code, true)"), {"id": attempt_id, "result": result, "code": code})
+
+async def _refund_details(refund_id: str) -> dict:
+    ctx = RequestContext(actor_type="system")
+    async with tx("worker", ctx) as conn:
+        row = (await conn.execute(text("SELECT r.amount, p.source_msisdn_e164 AS msisdn FROM lb.refunds r JOIN lb.payments p ON p.id = r.original_payment_id WHERE r.id = CAST(:id AS uuid)"), {"id": refund_id})).mappings().one()
+        return {"amount": row["amount"], "msisdn": row["msisdn"]}
 
 
 _task: asyncio.Task | None = None
