@@ -58,6 +58,24 @@ def test_public_json_reads_use_operation_specific_response_models():
         assert "SuccessEnvelope" not in schema.get("$ref", ""), path
 
 
+def test_bidder_and_financial_json_operations_use_operation_specific_models():
+    _, operations = _operations()
+    selected = [
+        (path, method, operation)
+        for path, method, operation in operations
+        if (path.startswith("/api/v1/me/") or path.startswith("/api/v1/auth/bidder/"))
+        and not path.endswith("/stream")
+        and "application/json" in operation.get("responses", {}).get("200", operation.get("responses", {}).get("201", {})).get("content", {})
+    ]
+    assert selected
+    for path, method, operation in selected:
+        responses = operation["responses"]
+        success = responses.get("200") or responses.get("201")
+        schema = success["content"]["application/json"]["schema"]
+        assert schema.get("$ref") and "SuccessEnvelope" not in schema["$ref"], (method, path)
+        assert "SuccessEnvelope" not in schema.get("$ref", ""), (method, path)
+
+
 def test_cross_cutting_contract_is_present():
     schema, operations = _operations()
     assert {"BearerBidder", "BearerStaff"} <= set(schema["components"]["securitySchemes"])

@@ -51,7 +51,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/RegisterResponse"
                 }
               }
             }
@@ -103,7 +103,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/OtpResponse"
                 }
               }
             }
@@ -155,7 +155,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/AuthResponse"
                 }
               }
             }
@@ -207,7 +207,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/TokenResponse"
                 }
               }
             }
@@ -266,7 +266,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ActionResponse"
                 }
               }
             }
@@ -308,7 +308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ProfileResponse"
                 }
               }
             }
@@ -372,7 +372,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ProfileResponse"
                 }
               }
             }
@@ -438,7 +438,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DeviceListResponse"
                 }
               }
             }
@@ -505,7 +505,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ActionResponse"
                 }
               }
             }
@@ -1918,7 +1918,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DataRequestListResponse"
                 }
               }
             }
@@ -1982,7 +1982,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DataRequestResponse"
                 }
               }
             }
@@ -5116,7 +5116,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/TermsAcceptanceResponse"
                 }
               }
             }
@@ -5192,7 +5192,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/TermsAcceptanceListResponse"
                 }
               }
             }
@@ -10167,7 +10167,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DocumentListResponse"
                 }
               }
             }
@@ -14198,7 +14198,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/WatchlistListResponse"
                 }
               }
             }
@@ -14262,7 +14262,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/WatchlistResponse"
                 }
               }
             }
@@ -14339,7 +14339,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ActionResponse"
                 }
               }
             }
@@ -14530,7 +14530,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DepositListResponse"
                 }
               }
             }
@@ -14594,7 +14594,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DepositCreationResponse"
                 }
               }
             }
@@ -14684,7 +14684,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/DepositResponse"
                 }
               }
             }
@@ -14788,7 +14788,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/MpesaIntentResponse"
                 }
               }
             }
@@ -15197,7 +15197,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/PaymentIntentListResponse"
                 }
               }
             }
@@ -15264,7 +15264,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/PaymentIntentResponse"
                 }
               }
             }
@@ -15376,7 +15376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/PaymentListResponse"
                 }
               }
             }
@@ -15442,7 +15442,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BankTransferResponse"
                 }
               }
             }
@@ -15532,7 +15532,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/PaymentResponse"
                 }
               }
             }
@@ -15644,7 +15644,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BankTransferListResponse"
                 }
               }
             }
@@ -15711,7 +15711,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BankTransferResponse"
                 }
               }
             }
@@ -17288,7 +17288,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BidResponse"
                 }
               }
             }
@@ -17376,7 +17376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/EligibilityResponse"
                 }
               }
             }
@@ -17472,7 +17472,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BidListResponse"
                 }
               }
             }
@@ -18654,7 +18654,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/SaleListResponse"
                 }
               }
             }
@@ -18721,7 +18721,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/SaleResponse"
                 }
               }
             }
@@ -18818,7 +18818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/SalePaymentIntentResponse"
                 }
               }
             }
@@ -18951,7 +18951,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GatePassListResponse"
                 }
               }
             }
@@ -19015,7 +19015,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GatePassResponse"
                 }
               }
             }
@@ -19081,7 +19081,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GatePassListResponse"
                 }
               }
             }
@@ -19147,7 +19147,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GateScanResponse"
                 }
               }
             }
@@ -19234,7 +19234,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GatePassResponse"
                 }
               }
             }
@@ -19331,7 +19331,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GatePassResponse"
                 }
               }
             }
@@ -19418,7 +19418,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/GateQrResponse"
                 }
               }
             }
@@ -19494,7 +19494,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/RefundResponse"
                 }
               }
             }
@@ -19845,7 +19845,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BookingListResponse"
                 }
               }
             }
@@ -19909,7 +19909,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/BookingResponse"
                 }
               }
             }
@@ -20401,7 +20401,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/NotificationListResponse"
                 }
               }
             }
@@ -21231,6 +21231,18 @@
   },
   "components": {
     "schemas": {
+      "ActionResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BooleanAction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ActionResponse"
+      },
       "ActivateRequest": {
         "properties": {
           "invite_token": {
@@ -21245,6 +21257,12 @@
           "invite_token"
         ],
         "title": "ActivateRequest"
+      },
+      "ApiModel": {
+        "properties": {},
+        "type": "object",
+        "title": "ApiModel",
+        "description": "Base for public DTOs; unknown database columns are never serialized."
       },
       "ApiResponse_DepositQuote_": {
         "properties": {
@@ -22072,6 +22090,56 @@
         ],
         "title": "AuctionYardsAssign"
       },
+      "AuthResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AuthResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "AuthResponse"
+      },
+      "AuthResult": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type"
+          },
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In"
+          },
+          "bidder": {
+            "$ref": "#/components/schemas/BidderProfile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "bidder"
+        ],
+        "title": "AuthResult"
+      },
       "BankAccountCreate": {
         "properties": {
           "bank_name": {
@@ -22136,6 +22204,83 @@
           "reason"
         ],
         "title": "BankAccountCreate"
+      },
+      "BankTransfer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "payment_intent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Intent Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "transfer_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfer Date"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "BankTransfer"
       },
       "BankTransferClaim": {
         "properties": {
@@ -22240,6 +22385,18 @@
         "type": "object",
         "title": "BankTransferConfirmRequest"
       },
+      "BankTransferListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_BankTransfer_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BankTransferListResponse"
+      },
       "BankTransferMatchRequest": {
         "properties": {
           "statement_line_id": {
@@ -22252,6 +22409,18 @@
           "statement_line_id"
         ],
         "title": "BankTransferMatchRequest"
+      },
+      "BankTransferResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BankTransfer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BankTransferResponse"
       },
       "BidCreate": {
         "properties": {
@@ -22301,6 +22470,421 @@
           "amount"
         ],
         "title": "BidCreate"
+      },
+      "BidListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_MyBid_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BidListResponse"
+      },
+      "BidResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BidResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BidResponse"
+      },
+      "BidResult": {
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          },
+          "bid_id": {
+            "type": "integer",
+            "title": "Bid Id"
+          },
+          "seq_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seq No"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close At"
+          },
+          "lot": {
+            "$ref": "#/components/schemas/ApiModel"
+          },
+          "server_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "bid_id",
+          "amount",
+          "status",
+          "lot"
+        ],
+        "title": "BidResult"
+      },
+      "BidderDataRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "request_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Type"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "BidderDataRequest"
+      },
+      "BidderProfile": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "bidder_number": {
+            "type": "integer",
+            "title": "Bidder Number"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "mobile_e164": {
+            "type": "string",
+            "title": "Mobile E164"
+          },
+          "mobile_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mobile Verified At"
+          },
+          "id_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Type"
+          },
+          "id_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Last4"
+          },
+          "id_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Country"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "last_sign_in_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sign In At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "kra_pin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kra Pin"
+          },
+          "registration_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration No"
+          },
+          "authorised_person_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorised Person Role"
+          },
+          "suspended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended At"
+          },
+          "suspension_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspension Reason"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "bidder_number",
+          "kind",
+          "full_name",
+          "mobile_e164",
+          "status"
+        ],
+        "title": "BidderProfile"
       },
       "Body_create_import_api_v1_admin_imports_post": {
         "properties": {
@@ -22532,6 +23116,71 @@
         ],
         "title": "Body_yard_upload_media_api_v1_yard__yard_id__listings__listing_id__media_post"
       },
+      "Booking": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "yard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Yard Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "yard_id",
+          "kind",
+          "starts_at",
+          "ends_at",
+          "status"
+        ],
+        "title": "Booking"
+      },
       "BookingCancel": {
         "properties": {
           "reason": {
@@ -22580,6 +23229,30 @@
           "starts_at"
         ],
         "title": "BookingCreate"
+      },
+      "BookingListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Booking_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BookingListResponse"
+      },
+      "BookingResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Booking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BookingResponse"
       },
       "BookingRules": {
         "properties": {
@@ -22686,6 +23359,57 @@
           "no_show_limit"
         ],
         "title": "BookingRulesUpsert"
+      },
+      "BooleanAction": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "logged_out": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logged Out"
+          },
+          "revoked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "title": "BooleanAction"
       },
       "ChangeRoleRequest": {
         "properties": {
@@ -23506,6 +24230,18 @@
         ],
         "title": "DataRequestCreate"
       },
+      "DataRequestListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_BidderDataRequest_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataRequestListResponse"
+      },
       "DataRequestResolve": {
         "properties": {
           "status": {
@@ -23541,6 +24277,18 @@
         ],
         "title": "DataRequestResolve"
       },
+      "DataRequestResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BidderDataRequest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataRequestResponse"
+      },
       "DeactivateRequest": {
         "properties": {
           "reason": {
@@ -23555,6 +24303,195 @@
           "reason"
         ],
         "title": "DeactivateRequest"
+      },
+      "Deposit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "auction_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Id"
+          },
+          "bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "deposit_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Amount"
+          },
+          "lots_covered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots Covered"
+          },
+          "lots_held": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots Held"
+          },
+          "lots_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots Remaining"
+          },
+          "usage_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage Label"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "holds": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holds"
+          },
+          "payment_intents": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Intents"
+          },
+          "payments": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "Deposit"
       },
       "DepositCreate": {
         "properties": {
@@ -23587,6 +24524,60 @@
           "method"
         ],
         "title": "DepositCreate"
+      },
+      "DepositCreation": {
+        "properties": {
+          "deposit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deposit Id"
+          },
+          "payment_intent_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Payment Intent Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deposit_id",
+          "payment_intent_id",
+          "reference",
+          "replayed"
+        ],
+        "title": "DepositCreation"
+      },
+      "DepositCreationResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DepositCreation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DepositCreationResponse"
+      },
+      "DepositListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Deposit_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DepositListResponse"
       },
       "DepositQuote": {
         "properties": {
@@ -23839,6 +24830,18 @@
         ],
         "title": "DepositQuoteVehicle"
       },
+      "DepositResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Deposit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DepositResponse"
+      },
       "DepositTier": {
         "properties": {
           "id": {
@@ -24032,6 +25035,228 @@
         ],
         "title": "DepositTierUpdate"
       },
+      "Device": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "device_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Name"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Device"
+      },
+      "DeviceListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Device_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DeviceListResponse"
+      },
+      "Document": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "owner_type": {
+            "type": "string",
+            "title": "Owner Type"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "visibility": {
+            "type": "string",
+            "title": "Visibility"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "signed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner_type",
+          "owner_id",
+          "kind",
+          "visibility"
+        ],
+        "title": "Document"
+      },
+      "DocumentListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Document_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DocumentListResponse"
+      },
       "DocumentUpdate": {
         "properties": {
           "signed": {
@@ -24068,6 +25293,226 @@
           "row_version"
         ],
         "title": "DocumentUpdate"
+      },
+      "Eligibility": {
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lot Id"
+          },
+          "auction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Auction Id"
+          },
+          "auction_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Name"
+          },
+          "auction_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Status"
+          },
+          "bidding_opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidding Opens At"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "lot_status": {
+            "type": "string",
+            "title": "Lot Status"
+          },
+          "opening_bid": {
+            "type": "string",
+            "title": "Opening Bid"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "high_bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Bidder Id"
+          },
+          "bid_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid Count"
+          },
+          "current_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Close At"
+          },
+          "server_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Time"
+          },
+          "increment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Increment"
+          },
+          "minimum_next_bid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum Next Bid"
+          },
+          "anti_snipe_window_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Snipe Window S"
+          },
+          "anti_snipe_extension_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Snipe Extension S"
+          },
+          "can_bid": {
+            "type": "boolean",
+            "title": "Can Bid"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "has_cleared_deposit": {
+            "type": "boolean",
+            "title": "Has Cleared Deposit"
+          },
+          "terms_accepted": {
+            "type": "boolean",
+            "title": "Terms Accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lot_id",
+          "auction_id",
+          "lot_number",
+          "lot_status",
+          "opening_bid",
+          "can_bid",
+          "has_cleared_deposit",
+          "terms_accepted"
+        ],
+        "title": "Eligibility"
+      },
+      "EligibilityResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Eligibility"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "EligibilityResponse"
       },
       "FAQ": {
         "properties": {
@@ -24283,6 +25728,117 @@
         ],
         "title": "FaqUpdate"
       },
+      "GatePass": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "sale_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "yard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Yard Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued At"
+          },
+          "collector_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector Name"
+          },
+          "collector_id_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector Id Last4"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "yard_id",
+          "status"
+        ],
+        "title": "GatePass"
+      },
       "GatePassCancel": {
         "properties": {
           "reason": {
@@ -24335,6 +25891,18 @@
         ],
         "title": "GatePassCreate"
       },
+      "GatePassListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_GatePass_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GatePassListResponse"
+      },
       "GatePassReissue": {
         "properties": {
           "yard_id": {
@@ -24371,6 +25939,54 @@
           "approval_id"
         ],
         "title": "GatePassReissue"
+      },
+      "GatePassResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GatePass"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GatePassResponse"
+      },
+      "GateQr": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "payload": {
+            "type": "string",
+            "title": "Payload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "payload"
+        ],
+        "title": "GateQr"
+      },
+      "GateQrResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GateQr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GateQrResponse"
       },
       "GateScan": {
         "properties": {
@@ -24422,6 +26038,36 @@
           "yard_id"
         ],
         "title": "GateScan"
+      },
+      "GateScanResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GateScanResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GateScanResponse"
+      },
+      "GateScanResult": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "released": {
+            "type": "boolean",
+            "title": "Released"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result",
+          "released"
+        ],
+        "title": "GateScanResult"
       },
       "HTTPValidationError": {
         "properties": {
@@ -25966,6 +27612,54 @@
         ],
         "title": "ModelUpdate"
       },
+      "MpesaIntentCreation": {
+        "properties": {
+          "payment_intent_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Payment Intent Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          },
+          "stk_push": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stk Push"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_intent_id",
+          "reference",
+          "replayed"
+        ],
+        "title": "MpesaIntentCreation"
+      },
+      "MpesaIntentResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MpesaIntentCreation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "MpesaIntentResponse"
+      },
       "MpesaRetryRequest": {
         "properties": {
           "msisdn_e164": {
@@ -25983,6 +27677,396 @@
         "type": "object",
         "title": "MpesaRetryRequest"
       },
+      "MyBid": {
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lot Id"
+          },
+          "auction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Auction Id"
+          },
+          "auction_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Name"
+          },
+          "auction_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Status"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "lot_status": {
+            "type": "string",
+            "title": "Lot Status"
+          },
+          "lot_result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Result"
+          },
+          "opening_bid": {
+            "type": "string",
+            "title": "Opening Bid"
+          },
+          "current_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Close At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "high_bidder_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Bidder Number"
+          },
+          "my_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Amount"
+          },
+          "my_seq_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Seq No"
+          },
+          "my_bid_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Bid Id"
+          },
+          "my_bid_attempts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Bid Attempts"
+          },
+          "last_bid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Bid At"
+          },
+          "sale_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Id"
+          },
+          "sale_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Status"
+          },
+          "reserve_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Decision"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "is_high_bidder": {
+            "type": "boolean",
+            "title": "Is High Bidder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lot_id",
+          "auction_id",
+          "lot_number",
+          "lot_status",
+          "opening_bid",
+          "outcome",
+          "is_high_bidder"
+        ],
+        "title": "MyBid"
+      },
+      "Notification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "template_code": {
+            "type": "string",
+            "title": "Template Code"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payload"
+          },
+          "to_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Address"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "queued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queued At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "related_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Type"
+          },
+          "related_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "template_code",
+          "channel",
+          "status"
+        ],
+        "title": "Notification"
+      },
+      "NotificationListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Notification_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "NotificationListResponse"
+      },
+      "OtpChallenge": {
+        "properties": {
+          "otp_challenge_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Otp Challenge Id"
+          },
+          "mobile_e164": {
+            "type": "string",
+            "title": "Mobile E164"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "title": "Expires In Seconds"
+          },
+          "dev_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mobile_e164",
+          "expires_in_seconds"
+        ],
+        "title": "OtpChallenge"
+      },
       "OtpRequestBody": {
         "properties": {
           "mobile_e164": {
@@ -25996,6 +28080,18 @@
           "mobile_e164"
         ],
         "title": "OtpRequestBody"
+      },
+      "OtpResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OtpChallenge"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "OtpResponse"
       },
       "OtpVerifyRequest": {
         "properties": {
@@ -26035,6 +28131,168 @@
         ],
         "title": "OtpVerifyRequest"
       },
+      "Page_BankTransfer_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BankTransfer"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[BankTransfer]"
+      },
+      "Page_BidderDataRequest_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BidderDataRequest"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[BidderDataRequest]"
+      },
+      "Page_Booking_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Booking"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Booking]"
+      },
+      "Page_Deposit_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Deposit"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Deposit]"
+      },
+      "Page_Device_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Device"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Device]"
+      },
+      "Page_Document_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Document]"
+      },
       "Page_FAQ_": {
         "properties": {
           "items": {
@@ -26061,6 +28319,33 @@
           "items"
         ],
         "title": "Page[FAQ]"
+      },
+      "Page_GatePass_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GatePass"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[GatePass]"
       },
       "Page_Make_": {
         "properties": {
@@ -26115,6 +28400,114 @@
           "items"
         ],
         "title": "Page[Model]"
+      },
+      "Page_MyBid_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyBid"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[MyBid]"
+      },
+      "Page_Notification_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Notification]"
+      },
+      "Page_PaymentIntent_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentIntent"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[PaymentIntent]"
+      },
+      "Page_Payment_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Payment]"
       },
       "Page_PublicAuction_": {
         "properties": {
@@ -26197,6 +28590,60 @@
         ],
         "title": "Page[PublicSettings]"
       },
+      "Page_Sale_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Sale"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Sale]"
+      },
+      "Page_TermsAcceptance_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TermsAcceptance"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[TermsAcceptance]"
+      },
       "Page_TermsVersion_": {
         "properties": {
           "items": {
@@ -26251,6 +28698,33 @@
         ],
         "title": "Page[Vehicle]"
       },
+      "Page_WatchlistItem_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WatchlistItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[WatchlistItem]"
+      },
       "Page_Yard_": {
         "properties": {
           "items": {
@@ -26293,6 +28767,216 @@
         ],
         "title": "PauseRequest"
       },
+      "Payment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "amount",
+          "method",
+          "status"
+        ],
+        "title": "Payment"
+      },
+      "PaymentIntent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "msisdn_e164": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Msisdn E164"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "PaymentIntent"
+      },
+      "PaymentIntentListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_PaymentIntent_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "PaymentIntentListResponse"
+      },
+      "PaymentIntentResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PaymentIntent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "PaymentIntentResponse"
+      },
+      "PaymentListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Payment_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "PaymentListResponse"
+      },
+      "PaymentResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Payment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "PaymentResponse"
+      },
       "PayoutResult": {
         "properties": {
           "result": {
@@ -26321,6 +29005,18 @@
           "result"
         ],
         "title": "PayoutResult"
+      },
+      "ProfileResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BidderProfile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ProfileResponse"
       },
       "ProfileUpdateRequest": {
         "properties": {
@@ -27203,6 +29899,106 @@
         ],
         "title": "RefreshRequest"
       },
+      "Refund": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "deposit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "destination_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Masked"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "initiated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initiated At"
+          },
+          "due_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due By"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "Refund"
+      },
       "RefundCreate": {
         "properties": {
           "deposit_id": {
@@ -27215,6 +30011,18 @@
           "deposit_id"
         ],
         "title": "RefundCreate"
+      },
+      "RefundResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Refund"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RefundResponse"
       },
       "RegisterRequest": {
         "properties": {
@@ -27333,6 +30141,69 @@
           "id_number"
         ],
         "title": "RegisterRequest"
+      },
+      "RegisterResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RegistrationResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RegisterResponse"
+      },
+      "RegistrationResult": {
+        "properties": {
+          "bidder_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Bidder Id"
+          },
+          "bidder_number": {
+            "type": "integer",
+            "title": "Bidder Number"
+          },
+          "mobile_e164": {
+            "type": "string",
+            "title": "Mobile E164"
+          },
+          "otp_challenge_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Otp Challenge Id"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "title": "Expires In Seconds"
+          },
+          "next": {
+            "type": "string",
+            "title": "Next"
+          },
+          "dev_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bidder_id",
+          "bidder_number",
+          "mobile_e164",
+          "otp_challenge_id",
+          "expires_in_seconds",
+          "next"
+        ],
+        "title": "RegistrationResult"
       },
       "ReinstateRequest": {
         "properties": {
@@ -27507,6 +30378,136 @@
         ],
         "title": "RevokeRoleRequest"
       },
+      "Sale": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "lot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Id"
+          },
+          "bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "hammer_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hammer Price"
+          },
+          "total_due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Due"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "Sale"
+      },
+      "SaleListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Sale_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "SaleListResponse"
+      },
+      "SalePaymentIntent": {
+        "properties": {
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          },
+          "payment_intent": {
+            "$ref": "#/components/schemas/PaymentIntent"
+          },
+          "stk_push": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stk Push"
+          }
+        },
+        "type": "object",
+        "required": [
+          "replayed",
+          "payment_intent"
+        ],
+        "title": "SalePaymentIntent"
+      },
+      "SalePaymentIntentResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SalePaymentIntent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "SalePaymentIntentResponse"
+      },
       "SalePaymentRequest": {
         "properties": {
           "instalment_id": {
@@ -27535,6 +30536,18 @@
           "instalment_id"
         ],
         "title": "SalePaymentRequest"
+      },
+      "SaleResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Sale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "SaleResponse"
       },
       "SettingsVersionCreate": {
         "properties": {
@@ -28099,6 +31112,91 @@
         ],
         "title": "TemplateIn"
       },
+      "TermsAcceptance": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "bidder_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Bidder Id"
+          },
+          "terms_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Terms Version Id"
+          },
+          "version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version No"
+          },
+          "accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "bidder_id",
+          "terms_version_id"
+        ],
+        "title": "TermsAcceptance"
+      },
+      "TermsAcceptanceListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_TermsAcceptance_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "TermsAcceptanceListResponse"
+      },
+      "TermsAcceptanceResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TermsAcceptance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "TermsAcceptanceResponse"
+      },
       "TermsCreate": {
         "properties": {
           "body_md": {
@@ -28340,6 +31438,52 @@
           "must_accept_before_bid"
         ],
         "title": "TermsVersion"
+      },
+      "TokenPair": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type"
+          },
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type"
+        ],
+        "title": "TokenPair"
+      },
+      "TokenResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TokenPair"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "TokenResponse"
       },
       "ValidationError": {
         "properties": {
@@ -29043,6 +32187,84 @@
         },
         "type": "object",
         "title": "WatchlistAdd"
+      },
+      "WatchlistItem": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "listing_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Id"
+          },
+          "lot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "title": "WatchlistItem"
+      },
+      "WatchlistListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_WatchlistItem_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "WatchlistListResponse"
+      },
+      "WatchlistResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WatchlistItem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "WatchlistResponse"
       },
       "WithdrawRequest": {
         "properties": {

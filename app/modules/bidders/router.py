@@ -4,16 +4,17 @@ from app.core.deps import TxHandle, current_bidder, require_any_permission, requ
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.bidders import schemas, service
+from app.api_contracts.bidder import ActionResponse, DataRequestListResponse, DataRequestResponse
 
 router = APIRouter(tags=["bidders"])
 
 
-@router.post("/me/data-requests", summary="Submit a data request", status_code=201)
+@router.post("/me/data-requests", summary="Submit a data request", status_code=201, response_model=DataRequestResponse)
 async def create_my_data_request(payload: schemas.DataRequestCreate, handle: TxHandle = Depends(current_bidder)):
     return ok(await service.create_my_data_request(handle, payload), status_code=201)
 
 
-@router.get("/me/data-requests", summary="List my data requests")
+@router.get("/me/data-requests", summary="List my data requests", response_model=DataRequestListResponse)
 async def list_my_data_requests(handle: TxHandle = Depends(current_bidder)):
     return ok({"items": await service.list_my_data_requests(handle), "next_cursor": None})
 

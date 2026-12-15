@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from app.core.deps import TxHandle, current_bidder, require_permission
 from app.core.http import ok
+from app.api_contracts.bidder import NotificationListResponse
 router = APIRouter(tags=["notifications"])
 
 class TemplateIn(BaseModel):
@@ -11,7 +12,7 @@ class TemplateIn(BaseModel):
     subject: str | None = None
     body: str = Field(min_length=1)
     row_version: int | None = Field(default=None, ge=1)
-@router.get("/me/notifications")
+@router.get("/me/notifications", response_model=NotificationListResponse)
 async def mine(handle: TxHandle = Depends(current_bidder)):
     rows = (await handle.conn.execute(text("SELECT id, template_code, channel, payload, to_address, status, queued_at, sent_at, delivered_at, related_type, related_id, created_at FROM lb.notifications WHERE recipient_type = 'bidder' AND recipient_id = CAST(:bidder AS uuid) ORDER BY queued_at DESC, id DESC"), {"bidder": str(handle.bidder["id"])})).mappings().all()
     return ok({"items": [dict(x) for x in rows], "next_cursor": None})

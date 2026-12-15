@@ -5,6 +5,7 @@ from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.deposits import schemas, service
 from app.api_contracts.public import DepositQuoteResponse
+from app.api_contracts.bidder import DepositCreationResponse, DepositListResponse, DepositResponse, MpesaIntentResponse
 
 router = APIRouter(tags=["deposits"])
 
@@ -14,7 +15,7 @@ async def deposit_quote(lot_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.quote_for_lot(handle, lot_id))
 
 
-@router.get("/me/deposits", summary="List my deposits")
+@router.get("/me/deposits", summary="List my deposits", response_model=DepositListResponse)
 async def my_deposits(
     status: str | None = Query(default=None),
     auction_id: str | None = Query(default=None),
@@ -24,7 +25,7 @@ async def my_deposits(
     return ok(await service.list_my_deposits(handle, page, status=status, auction_id=auction_id))
 
 
-@router.post("/me/deposits", summary="Start a deposit for an auction lot", status_code=201)
+@router.post("/me/deposits", summary="Start a deposit for an auction lot", status_code=201, response_model=DepositCreationResponse)
 async def create_deposit(
     payload: schemas.DepositCreate,
     handle: TxHandle = Depends(current_bidder),
@@ -34,12 +35,12 @@ async def create_deposit(
     return ok(body, status_code=200 if body["replayed"] else 201)
 
 
-@router.get("/me/deposits/{deposit_id}", summary="View a deposit with balances, holds and payment history")
+@router.get("/me/deposits/{deposit_id}", summary="View a deposit with balances, holds and payment history", response_model=DepositResponse)
 async def my_deposit(deposit_id: str, handle: TxHandle = Depends(current_bidder)):
     return ok(await service.get_my_deposit(handle, deposit_id))
 
 
-@router.post("/me/deposits/{deposit_id}/mpesa", summary="Retry M-Pesa STK push for an unpaid deposit", status_code=201)
+@router.post("/me/deposits/{deposit_id}/mpesa", summary="Retry M-Pesa STK push for an unpaid deposit", status_code=201, response_model=MpesaIntentResponse)
 async def retry_deposit_mpesa(
     deposit_id: str,
     payload: schemas.MpesaRetryRequest | None = None,

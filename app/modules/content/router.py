@@ -5,6 +5,7 @@ from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.content import schemas, service
 from app.api_contracts.public import FAQListResponse, TermsListResponse, TermsResponse
+from app.api_contracts.bidder import TermsAcceptanceListResponse, TermsAcceptanceResponse
 
 router = APIRouter(tags=["content"])
 
@@ -24,12 +25,12 @@ async def public_get_terms(version_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_get_terms(handle, version_id))
 
 
-@router.post("/me/terms/{version_id}/accept", summary="Accept a published terms version")
+@router.post("/me/terms/{version_id}/accept", summary="Accept a published terms version", response_model=TermsAcceptanceResponse)
 async def accept_terms(version_id: str, handle: TxHandle = Depends(current_bidder)):
     return ok(await service.accept_terms(handle, version_id))
 
 
-@router.get("/me/terms/acceptances", summary="List my terms acceptances")
+@router.get("/me/terms/acceptances", summary="List my terms acceptances", response_model=TermsAcceptanceListResponse)
 async def my_acceptances(handle: TxHandle = Depends(current_bidder)):
     return ok({"items": await service.list_acceptances(handle), "next_cursor": None})
 
