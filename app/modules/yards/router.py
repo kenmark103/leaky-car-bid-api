@@ -6,11 +6,12 @@ from app.core.deps import TxHandle, app_tx, assert_yard_access, require_permissi
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.yards import schemas, service
+from app.api_contracts.public import YardListResponse, YardResponse
 
 router = APIRouter(tags=["yards"])
 
 
-@router.get("/public/yards", summary="List active yards")
+@router.get("/public/yards", summary="List active yards", response_model=YardListResponse)
 async def public_yards(
     q: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
@@ -19,7 +20,7 @@ async def public_yards(
     return ok(await service.public_list(handle, page, q))
 
 
-@router.get("/public/yards/{yard_id}", summary="View a yard with hours, booking rules and closures")
+@router.get("/public/yards/{yard_id}", summary="View a yard with hours, booking rules and closures", response_model=YardResponse)
 async def public_yard(yard_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_get(handle, yard_id))
 

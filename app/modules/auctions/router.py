@@ -4,13 +4,14 @@ from app.core.deps import TxHandle, app_tx, require_any_permission, require_perm
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.auctions import schemas, service
+from app.api_contracts.public import AuctionListResponse, AuctionResponse
 
 router = APIRouter(tags=["auctions"])
 
 READERS = ("auctions.manage", "lots.manage", "bidding.control")
 
 
-@router.get("/public/auctions", summary="List upcoming and live public auctions")
+@router.get("/public/auctions", summary="List upcoming and live public auctions", response_model=AuctionListResponse)
 async def public_auctions(
     q: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
@@ -19,7 +20,7 @@ async def public_auctions(
     return ok(await service.public_list_auctions(handle, page, q))
 
 
-@router.get("/public/auctions/{auction_id}", summary="View a public auction with its lots")
+@router.get("/public/auctions/{auction_id}", summary="View a public auction with its lots", response_model=AuctionResponse)
 async def public_auction(auction_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_get_auction(handle, auction_id))
 

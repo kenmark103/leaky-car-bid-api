@@ -4,11 +4,12 @@ from app.core.deps import TxHandle, app_tx, current_bidder, idempotency_key, req
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.deposits import schemas, service
+from app.api_contracts.public import DepositQuoteResponse
 
 router = APIRouter(tags=["deposits"])
 
 
-@router.get("/public/lots/{lot_id}/deposit-quote", summary="Quote the required deposit tier for a lot")
+@router.get("/public/lots/{lot_id}/deposit-quote", summary="Quote the required deposit tier for a lot", response_model=DepositQuoteResponse)
 async def deposit_quote(lot_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.quote_for_lot(handle, lot_id))
 

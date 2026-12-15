@@ -4,21 +4,22 @@ from app.core.deps import TxHandle, app_tx, current_bidder, require_permission
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.content import schemas, service
+from app.api_contracts.public import FAQListResponse, TermsListResponse, TermsResponse
 
 router = APIRouter(tags=["content"])
 
 
-@router.get("/public/terms", summary="List published terms versions")
+@router.get("/public/terms", summary="List published terms versions", response_model=TermsListResponse)
 async def public_terms(page: PageParams = Depends(page_params), handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_terms(handle, page))
 
 
-@router.get("/public/terms/current", summary="Current published terms version")
+@router.get("/public/terms/current", summary="Current published terms version", response_model=TermsResponse)
 async def public_current_terms(handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_current_terms(handle))
 
 
-@router.get("/public/terms/{version_id}", summary="View a published terms version")
+@router.get("/public/terms/{version_id}", summary="View a published terms version", response_model=TermsResponse)
 async def public_get_terms(version_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_get_terms(handle, version_id))
 
@@ -33,7 +34,7 @@ async def my_acceptances(handle: TxHandle = Depends(current_bidder)):
     return ok({"items": await service.list_acceptances(handle), "next_cursor": None})
 
 
-@router.get("/public/faqs", summary="List published FAQs")
+@router.get("/public/faqs", summary="List published FAQs", response_model=FAQListResponse)
 async def public_faqs(topic: str | None = Query(default=None), page: PageParams = Depends(page_params), handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_faqs(handle, page, topic))
 

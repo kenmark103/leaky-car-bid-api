@@ -6,13 +6,14 @@ from app.core.deps import TxHandle, app_tx, require_any_permission, require_perm
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.lots import schemas, service
+from app.api_contracts.public import LotListResponse, LotResponse
 
 router = APIRouter(tags=["lots"])
 
 READERS = ("auctions.manage", "lots.manage", "bidding.control")
 
 
-@router.get("/public/lots", summary="Search public lots with combined filters")
+@router.get("/public/lots", summary="Search public lots with combined filters", response_model=LotListResponse)
 async def public_lots(
     q: str | None = Query(default=None),
     make_id: int | None = Query(default=None),
@@ -47,7 +48,7 @@ async def public_lots(
     ))
 
 
-@router.get("/public/lots/{lot_id}", summary="View a public lot with media and condition notes")
+@router.get("/public/lots/{lot_id}", summary="View a public lot with media and condition notes", response_model=LotResponse)
 async def public_lot(lot_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.public_get_lot(handle, lot_id))
 

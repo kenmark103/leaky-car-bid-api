@@ -40,6 +40,24 @@ def test_success_responses_are_non_empty_and_currently_enveloped():
         assert success.get("content"), (method, path)
 
 
+def test_public_json_reads_use_operation_specific_response_models():
+    _, operations = _operations()
+    public_reads = [
+        (path, operation)
+        for path, method, operation in operations
+        if method == "GET"
+        and path.startswith("/api/v1/public/")
+        and not path.endswith("/stream")
+        and "application/json" in operation["responses"].get("200", {}).get("content", {})
+    ]
+    assert public_reads
+    for path, operation in public_reads:
+        success = operation["responses"].get("200")
+        schema = success["content"]["application/json"]["schema"]
+        assert schema.get("$ref", "").startswith("#/components/schemas/ApiResponse_"), path
+        assert "SuccessEnvelope" not in schema.get("$ref", ""), path
+
+
 def test_cross_cutting_contract_is_present():
     schema, operations = _operations()
     assert {"BearerBidder", "BearerStaff"} <= set(schema["components"]["securitySchemes"])

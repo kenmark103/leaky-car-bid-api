@@ -3002,7 +3002,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_Make__"
                 }
               }
             }
@@ -3096,7 +3096,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_Model__"
                 }
               }
             }
@@ -3206,7 +3206,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_Vehicle__"
                 }
               }
             }
@@ -3249,7 +3249,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Vehicle_"
                 }
               }
             }
@@ -4017,7 +4017,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_PublicSettings_"
                 }
               }
             }
@@ -4085,7 +4085,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_PublicSettings__"
                 }
               }
             }
@@ -4998,7 +4998,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_TermsVersion__"
                 }
               }
             }
@@ -5030,7 +5030,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_TermsVersion_"
                 }
               }
             }
@@ -5063,7 +5063,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_TermsVersion_"
                 }
               }
             }
@@ -5294,7 +5294,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_FAQ__"
                 }
               }
             }
@@ -6064,7 +6064,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_Yard__"
                 }
               }
             }
@@ -6107,7 +6107,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Yard_"
                 }
               }
             }
@@ -12227,7 +12227,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_PublicAuction__"
                 }
               }
             }
@@ -12270,7 +12270,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_PublicAuction_"
                 }
               }
             }
@@ -13575,7 +13575,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_Page_PublicLot__"
                 }
               }
             }
@@ -13618,7 +13618,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_PublicLot_"
                 }
               }
             }
@@ -14426,7 +14426,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_DepositQuote_"
                 }
               }
             }
@@ -17539,7 +17539,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_LiveLotSnapshot_"
                 }
               }
             }
@@ -17645,7 +17645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessEnvelope"
+                  "$ref": "#/components/schemas/ApiResponse_LiveAuctionSnapshot_"
                 }
               }
             }
@@ -21246,6 +21246,222 @@
         ],
         "title": "ActivateRequest"
       },
+      "ApiResponse_DepositQuote_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DepositQuote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[DepositQuote]"
+      },
+      "ApiResponse_LiveAuctionSnapshot_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LiveAuctionSnapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[LiveAuctionSnapshot]"
+      },
+      "ApiResponse_LiveLotSnapshot_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LiveLotSnapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[LiveLotSnapshot]"
+      },
+      "ApiResponse_Page_FAQ__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_FAQ_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[FAQ]]"
+      },
+      "ApiResponse_Page_Make__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Make_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[Make]]"
+      },
+      "ApiResponse_Page_Model__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Model_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[Model]]"
+      },
+      "ApiResponse_Page_PublicAuction__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_PublicAuction_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[PublicAuction]]"
+      },
+      "ApiResponse_Page_PublicLot__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_PublicLot_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[PublicLot]]"
+      },
+      "ApiResponse_Page_PublicSettings__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_PublicSettings_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[PublicSettings]]"
+      },
+      "ApiResponse_Page_TermsVersion__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_TermsVersion_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[TermsVersion]]"
+      },
+      "ApiResponse_Page_Vehicle__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Vehicle_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[Vehicle]]"
+      },
+      "ApiResponse_Page_Yard__": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Page_Yard_"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Page[Yard]]"
+      },
+      "ApiResponse_PublicAuction_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicAuction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PublicAuction]"
+      },
+      "ApiResponse_PublicLot_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicLot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PublicLot]"
+      },
+      "ApiResponse_PublicSettings_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicSettings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[PublicSettings]"
+      },
+      "ApiResponse_TermsVersion_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TermsVersion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[TermsVersion]"
+      },
+      "ApiResponse_Vehicle_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Vehicle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Vehicle]"
+      },
+      "ApiResponse_Yard_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Yard"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Yard]"
+      },
       "ApprovalAction": {
         "properties": {
           "approval_id": {
@@ -21816,6 +22032,30 @@
         ],
         "title": "AuctionUpdate"
       },
+      "AuctionYard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "title": "AuctionYard"
+      },
       "AuctionYardsAssign": {
         "properties": {
           "yard_ids": {
@@ -22340,6 +22580,50 @@
           "starts_at"
         ],
         "title": "BookingCreate"
+      },
+      "BookingRules": {
+        "properties": {
+          "yard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Yard Id"
+          },
+          "visit_minutes": {
+            "type": "integer",
+            "title": "Visit Minutes"
+          },
+          "people_per_visit": {
+            "type": "integer",
+            "title": "People Per Visit"
+          },
+          "video_minutes": {
+            "type": "integer",
+            "title": "Video Minutes"
+          },
+          "video_clerks": {
+            "type": "integer",
+            "title": "Video Clerks"
+          },
+          "cutoff_hours": {
+            "type": "integer",
+            "title": "Cutoff Hours"
+          },
+          "no_show_limit": {
+            "type": "integer",
+            "title": "No Show Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yard_id",
+          "visit_minutes",
+          "people_per_visit",
+          "video_minutes",
+          "video_clerks",
+          "cutoff_hours",
+          "no_show_limit"
+        ],
+        "title": "BookingRules"
       },
       "BookingRulesUpsert": {
         "properties": {
@@ -23304,6 +23588,341 @@
         ],
         "title": "DepositCreate"
       },
+      "DepositQuote": {
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lot Id"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "lot_status": {
+            "type": "string",
+            "title": "Lot Status"
+          },
+          "listing_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Listing Id"
+          },
+          "auction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Auction Id"
+          },
+          "auction_name": {
+            "type": "string",
+            "title": "Auction Name"
+          },
+          "auction_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Auction Date"
+          },
+          "auction_status": {
+            "type": "string",
+            "title": "Auction Status"
+          },
+          "auction": {
+            "$ref": "#/components/schemas/DepositQuoteAuction"
+          },
+          "vehicle": {
+            "$ref": "#/components/schemas/DepositQuoteVehicle"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/DepositQuoteTier"
+          },
+          "tier_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tier Id"
+          },
+          "deposit_amount": {
+            "type": "string",
+            "title": "Deposit Amount"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "lots_covered": {
+            "type": "integer",
+            "title": "Lots Covered"
+          },
+          "mpesa_deposit_deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mpesa Deposit Deadline"
+          },
+          "bank_deposit_deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Deposit Deadline"
+          },
+          "mpesa_open": {
+            "type": "boolean",
+            "title": "Mpesa Open"
+          },
+          "bank_open": {
+            "type": "boolean",
+            "title": "Bank Open"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lot_id",
+          "lot_number",
+          "lot_status",
+          "listing_id",
+          "auction_id",
+          "auction_name",
+          "auction_date",
+          "auction_status",
+          "auction",
+          "vehicle",
+          "tier",
+          "tier_id",
+          "deposit_amount",
+          "methods",
+          "lots_covered",
+          "mpesa_open",
+          "bank_open",
+          "server_time"
+        ],
+        "title": "DepositQuote"
+      },
+      "DepositQuoteAuction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "auction_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Auction Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "auction_date",
+          "status"
+        ],
+        "title": "DepositQuoteAuction"
+      },
+      "DepositQuoteTier": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tier_no": {
+            "type": "integer",
+            "title": "Tier No"
+          },
+          "valuation_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Max"
+          },
+          "deposit_amount": {
+            "type": "string",
+            "title": "Deposit Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tier_no",
+          "deposit_amount"
+        ],
+        "title": "DepositQuoteTier"
+      },
+      "DepositQuoteVehicle": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "make_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Name"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "year_of_manufacture": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Of Manufacture"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "DepositQuoteVehicle"
+      },
+      "DepositTier": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "settings_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Settings Version Id"
+          },
+          "tier_no": {
+            "type": "integer",
+            "title": "Tier No"
+          },
+          "valuation_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Max"
+          },
+          "deposit_amount": {
+            "type": "string",
+            "title": "Deposit Amount"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Methods"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "settings_version_id",
+          "tier_no",
+          "deposit_amount",
+          "methods"
+        ],
+        "title": "DepositTier"
+      },
       "DepositTierCreate": {
         "properties": {
           "tier_no": {
@@ -23449,6 +24068,92 @@
           "row_version"
         ],
         "title": "DocumentUpdate"
+      },
+      "FAQ": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "answer",
+          "status"
+        ],
+        "title": "FAQ"
       },
       "FaqCreate": {
         "properties": {
@@ -23758,6 +24463,82 @@
           "column_mapping"
         ],
         "title": "ImportMappingRequest"
+      },
+      "IncrementBand": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "settings_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Settings Version Id"
+          },
+          "from_amount": {
+            "type": "string",
+            "title": "From Amount"
+          },
+          "to_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Amount"
+          },
+          "increment": {
+            "type": "string",
+            "title": "Increment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "settings_version_id",
+          "from_amount",
+          "increment"
+        ],
+        "title": "IncrementBand"
       },
       "IncrementBandCreate": {
         "properties": {
@@ -24323,6 +25104,349 @@
         ],
         "title": "ListingUpdate"
       },
+      "LiveAuction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "auction_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Auction Date"
+          },
+          "bidding_opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidding Opens At"
+          },
+          "first_lot_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Lot Closes At"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LiveLotSummary"
+            },
+            "type": "array",
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "auction_date",
+          "lots"
+        ],
+        "title": "LiveAuction"
+      },
+      "LiveAuctionSnapshot": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "auction": {
+            "$ref": "#/components/schemas/LiveAuction"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "auction",
+          "server_time"
+        ],
+        "title": "LiveAuctionSnapshot"
+      },
+      "LiveLot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "auction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Auction Id"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "opening_bid": {
+            "type": "string",
+            "title": "Opening Bid"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "high_bidder_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Bidder Number"
+          },
+          "bid_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid Count"
+          },
+          "increment": {
+            "type": "string",
+            "title": "Increment"
+          },
+          "minimum_next_bid": {
+            "type": "string",
+            "title": "Minimum Next Bid"
+          },
+          "current_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Close At"
+          },
+          "scheduled_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Close At"
+          },
+          "extensions_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extensions Count"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "auction_id",
+          "lot_number",
+          "sequence",
+          "status",
+          "opening_bid",
+          "increment",
+          "minimum_next_bid"
+        ],
+        "title": "LiveLot"
+      },
+      "LiveLotSnapshot": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "lot": {
+            "$ref": "#/components/schemas/LiveLot"
+          },
+          "auction": {
+            "$ref": "#/components/schemas/LiveAuction"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "lot",
+          "auction",
+          "server_time"
+        ],
+        "title": "LiveLotSnapshot"
+      },
+      "LiveLotSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "opening_bid": {
+            "type": "string",
+            "title": "Opening Bid"
+          },
+          "bid_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid Count"
+          },
+          "current_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Close At"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "high_bidder_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Bidder Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "lot_number",
+          "sequence",
+          "status",
+          "opening_bid"
+        ],
+        "title": "LiveLotSummary"
+      },
       "LogoutRequest": {
         "properties": {
           "refresh_token": {
@@ -24494,6 +25618,60 @@
         ],
         "title": "LotWithdraw"
       },
+      "Make": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Make"
+      },
       "MakeCreate": {
         "properties": {
           "id": {
@@ -24624,6 +25802,87 @@
           "code"
         ],
         "title": "MfaVerifyRequest"
+      },
+      "Model": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "make_id": {
+            "type": "integer",
+            "title": "Make Id"
+          },
+          "make_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Name"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "body_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "make_id",
+          "name"
+        ],
+        "title": "Model"
       },
       "ModelCreate": {
         "properties": {
@@ -24776,6 +26035,249 @@
         ],
         "title": "OtpVerifyRequest"
       },
+      "Page_FAQ_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FAQ"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[FAQ]"
+      },
+      "Page_Make_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Make"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Make]"
+      },
+      "Page_Model_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Model"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Model]"
+      },
+      "Page_PublicAuction_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicAuction"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[PublicAuction]"
+      },
+      "Page_PublicLot_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicLot"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[PublicLot]"
+      },
+      "Page_PublicSettings_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSettings"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[PublicSettings]"
+      },
+      "Page_TermsVersion_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TermsVersion"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[TermsVersion]"
+      },
+      "Page_Vehicle_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Vehicle"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Vehicle]"
+      },
+      "Page_Yard_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Yard"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[Yard]"
+      },
       "PauseRequest": {
         "properties": {
           "reason": {
@@ -24849,6 +26351,788 @@
         },
         "type": "object",
         "title": "ProfileUpdateRequest"
+      },
+      "PublicAuction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "auction_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Auction Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "bidding_opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidding Opens At"
+          },
+          "first_lot_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Lot Closes At"
+          },
+          "lot_gap_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Gap Seconds"
+          },
+          "anti_snipe_window_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Snipe Window S"
+          },
+          "anti_snipe_extension_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Snipe Extension S"
+          },
+          "viewing_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewing From"
+          },
+          "viewing_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewing To"
+          },
+          "lots_per_deposit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots Per Deposit"
+          },
+          "description_public": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Public"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "lot_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Count"
+          },
+          "yards": {
+            "items": {
+              "$ref": "#/components/schemas/AuctionYard"
+            },
+            "type": "array",
+            "title": "Yards",
+            "default": []
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicLot"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "auction_date",
+          "status"
+        ],
+        "title": "PublicAuction"
+      },
+      "PublicLot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "auction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Auction Id"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "opening_bid": {
+            "type": "string",
+            "title": "Opening Bid"
+          },
+          "scheduled_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Close At"
+          },
+          "current_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Close At"
+          },
+          "extensions_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extensions Count"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "bid_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid Count"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "auction_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Name"
+          },
+          "auction_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Date"
+          },
+          "auction_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Status"
+          },
+          "bidding_opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidding Opens At"
+          },
+          "first_lot_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Lot Closes At"
+          },
+          "listing_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Listing Id"
+          },
+          "yard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Yard Id"
+          },
+          "yard_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Name"
+          },
+          "yard_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Code"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vehicle Id"
+          },
+          "make_id": {
+            "type": "integer",
+            "title": "Make Id"
+          },
+          "make_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Name"
+          },
+          "model_id": {
+            "type": "integer",
+            "title": "Model Id"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "year_of_manufacture": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Of Manufacture"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "body_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Type"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel"
+          },
+          "transmission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmission"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drive"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs"
+          },
+          "sale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Reason"
+          },
+          "notes_public": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Public"
+          },
+          "price_guide_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Guide Min"
+          },
+          "price_guide_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Guide Max"
+          },
+          "open_for_viewings": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open For Viewings"
+          },
+          "watcher_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watcher Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "auction_id",
+          "lot_number",
+          "sequence",
+          "opening_bid",
+          "status",
+          "listing_id",
+          "yard_id",
+          "vehicle_id",
+          "make_id",
+          "model_id"
+        ],
+        "title": "PublicLot"
+      },
+      "PublicSettings": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "version_no": {
+            "type": "integer",
+            "title": "Version No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "lots_per_deposit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots Per Deposit"
+          },
+          "mpesa_limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mpesa Limit"
+          },
+          "premium_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premium Rate"
+          },
+          "vat_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Rate"
+          },
+          "first_payment_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Payment Pct"
+          },
+          "first_payment_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Payment Hours"
+          },
+          "balance_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Days"
+          },
+          "reminder_offsets_h": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Offsets H"
+          },
+          "bank_deposit_lead_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Deposit Lead Days"
+          },
+          "bidder_retention_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Retention Years"
+          },
+          "deposit_tiers": {
+            "items": {
+              "$ref": "#/components/schemas/DepositTier"
+            },
+            "type": "array",
+            "title": "Deposit Tiers",
+            "default": []
+          },
+          "increment_bands": {
+            "items": {
+              "$ref": "#/components/schemas/IncrementBand"
+            },
+            "type": "array",
+            "title": "Increment Bands",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version_no",
+          "status"
+        ],
+        "title": "PublicSettings"
       },
       "PublishRequest": {
         "properties": {
@@ -25941,6 +28225,122 @@
         ],
         "title": "TermsUpdate"
       },
+      "TermsVersion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "version_no": {
+            "type": "integer",
+            "title": "Version No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "body_md": {
+            "type": "string",
+            "title": "Body Md"
+          },
+          "summary_for_bidders": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary For Bidders"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "must_accept_before_bid": {
+            "type": "boolean",
+            "title": "Must Accept Before Bid"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version_no",
+          "status",
+          "body_md",
+          "must_accept_before_bid"
+        ],
+        "title": "TermsVersion"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -25980,6 +28380,230 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Vehicle": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "chassis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chassis Number"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
+          },
+          "make_id": {
+            "type": "integer",
+            "title": "Make Id"
+          },
+          "make_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Name"
+          },
+          "model_id": {
+            "type": "integer",
+            "title": "Model Id"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "year_of_manufacture": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Of Manufacture"
+          },
+          "first_registration_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Registration Year"
+          },
+          "body_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Type"
+          },
+          "doors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doors"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          },
+          "engine_cc": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Cc"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel"
+          },
+          "transmission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmission"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drive"
+          },
+          "steering": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steering"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "make_id",
+          "model_id"
+        ],
+        "title": "Vehicle"
       },
       "VehicleCreate": {
         "properties": {
@@ -26462,6 +29086,211 @@
         ],
         "title": "WithdrawRequest"
       },
+      "Yard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "gate_pass_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Pass Address"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/YardHours"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "booking_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookingRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closures": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/YardClosure"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status"
+        ],
+        "title": "Yard"
+      },
+      "YardClosure": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "yard_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "bookings_moved": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bookings Moved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "reason"
+        ],
+        "title": "YardClosure"
+      },
       "YardCreate": {
         "properties": {
           "code": {
@@ -26614,6 +29443,54 @@
           "weekday"
         ],
         "title": "YardDay"
+      },
+      "YardHours": {
+        "properties": {
+          "yard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Yard Id"
+          },
+          "weekday": {
+            "type": "integer",
+            "title": "Weekday"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens At"
+          },
+          "closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yard_id",
+          "weekday",
+          "open"
+        ],
+        "title": "YardHours"
       },
       "YardHoursUpdate": {
         "properties": {

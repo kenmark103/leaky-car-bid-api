@@ -4,6 +4,7 @@ from fastapi.responses import StreamingResponse
 from app.core.deps import TxHandle, app_tx, require_any_permission, require_permission
 from app.core.http import ok
 from app.modules.live import schemas, service
+from app.api_contracts.public import LiveAuctionSnapshotResponse, LiveLotSnapshotResponse
 
 router = APIRouter(tags=["live"])
 
@@ -17,7 +18,7 @@ CONTROL_READERS = ("bidding.control", "auctions.manage", "lots.manage")
 
 
 # ---------------------------------------------------------------- public
-@router.get("/public/lots/{lot_id}/live", summary="Current live state of a lot (snapshot, no stream)")
+@router.get("/public/lots/{lot_id}/live", summary="Current live state of a lot (snapshot, no stream)", response_model=LiveLotSnapshotResponse)
 async def public_lot_state(lot_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.lot_snapshot(handle, lot_id))
 
@@ -28,7 +29,7 @@ async def public_lot_stream(lot_id: str, request: Request):
     return StreamingResponse(stream, media_type="text/event-stream", headers=SSE_HEADERS)
 
 
-@router.get("/public/auctions/{auction_id}/live", summary="Current live state of an auction (snapshot, no stream)")
+@router.get("/public/auctions/{auction_id}/live", summary="Current live state of an auction (snapshot, no stream)", response_model=LiveAuctionSnapshotResponse)
 async def public_auction_state(auction_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.auction_snapshot(handle, auction_id))
 

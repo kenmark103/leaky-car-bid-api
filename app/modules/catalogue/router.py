@@ -4,16 +4,17 @@ from app.core.deps import TxHandle, app_tx, require_permission
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.catalogue import schemas, service
+from app.api_contracts.public import MakeListResponse, ModelListResponse, VehicleListResponse, VehicleResponse
 
 router = APIRouter(tags=["catalogue"])
 
 
-@router.get("/public/makes", summary="List vehicle makes")
+@router.get("/public/makes", summary="List vehicle makes", response_model=MakeListResponse)
 async def public_makes(q: str | None = Query(default=None), page: PageParams = Depends(page_params), handle: TxHandle = Depends(app_tx)):
     return ok(await service.list_makes(handle, page, q))
 
 
-@router.get("/public/models", summary="List vehicle models")
+@router.get("/public/models", summary="List vehicle models", response_model=ModelListResponse)
 async def public_models(
     make_id: int | None = Query(default=None),
     q: str | None = Query(default=None),
@@ -23,7 +24,7 @@ async def public_models(
     return ok(await service.list_models(handle, page, make_id, q))
 
 
-@router.get("/public/vehicles", summary="List vehicles")
+@router.get("/public/vehicles", summary="List vehicles", response_model=VehicleListResponse)
 async def public_vehicles(
     make_id: int | None = Query(default=None),
     model_id: int | None = Query(default=None),
@@ -34,7 +35,7 @@ async def public_vehicles(
     return ok(await service.list_vehicles(handle, page, make_id, model_id, q))
 
 
-@router.get("/public/vehicles/{vehicle_id}", summary="View a vehicle")
+@router.get("/public/vehicles/{vehicle_id}", summary="View a vehicle", response_model=VehicleResponse)
 async def public_vehicle(vehicle_id: str, handle: TxHandle = Depends(app_tx)):
     return ok(await service.get_vehicle(handle, vehicle_id))
 

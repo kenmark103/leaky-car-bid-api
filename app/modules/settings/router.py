@@ -4,16 +4,17 @@ from app.core.deps import TxHandle, app_tx, require_permission
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.settings import schemas, service
+from app.api_contracts.public import SettingsListResponse, SettingsResponse
 
 router = APIRouter(tags=["settings"])
 
 
-@router.get("/public/settings", summary="Current money rules, deposit tiers and increment bands")
+@router.get("/public/settings", summary="Current money rules, deposit tiers and increment bands", response_model=SettingsResponse)
 async def public_settings(handle: TxHandle = Depends(app_tx)):
     return ok(await service.current(handle))
 
 
-@router.get("/public/settings/versions", summary="List settings versions (public read of rules history)")
+@router.get("/public/settings/versions", summary="List settings versions (public read of rules history)", response_model=SettingsListResponse)
 async def public_settings_versions(
     status: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
