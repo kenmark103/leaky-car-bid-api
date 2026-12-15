@@ -202,7 +202,7 @@ async def test_terms_acceptance_and_faqs(client):
     accepted = await client.post(f"/api/v1/me/terms/{tid}/accept", headers=bheaders)
     assert accepted.status_code == 200, accepted.text
     twice = await client.post(f"/api/v1/me/terms/{tid}/accept", headers=bheaders)
-    assert twice.status_code == 200 and twice.json()["id"] == accepted.json()["id"]
+    assert twice.status_code == 200 and response_data(twice)["id"] == response_data(accepted)["id"]
     mine = await client.get("/api/v1/me/terms/acceptances", headers=bheaders)
     assert any(a["terms_version_id"] == tid for a in mine.json()["items"])
 

@@ -420,7 +420,7 @@ async def test_reserve_change_approval_and_document_versions(client):
     assert bdoc.status_code == 201, bdoc.text
     mine = await client.get("/api/v1/me/documents", headers=auth_header(bidder["access_token"]))
     assert mine.status_code == 200, mine.text
-    assert [d["id"] for d in mine.json()["items"]] == [bdoc.json()["id"]]
+    assert [d["id"] for d in response_data(mine)["items"]] == [bdoc.json()["id"]]
 
 
 async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
