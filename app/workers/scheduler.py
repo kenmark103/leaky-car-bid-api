@@ -48,7 +48,7 @@ async def run_once() -> dict:
     Each item gets its own transaction so one bad row never rolls back the batch
     and lot locks are released before the next close.
     """
-    summary: dict = {"opened": [], "closed": [], "finished": [], "refunds": [], "errors": []}
+    summary: dict = {"opened": [], "closed": [], "finished": [], "refunds": [], "audit_sealed": None, "outbox_published": 0, "errors": []}
 
     for auction_id in await _ids(PUBLISHED_AUCTIONS_SQL):
         try:
@@ -90,6 +90,13 @@ async def run_once() -> dict:
             logger.exception("refund %s failed", refund_id)
             summary["errors"].append({"job": "refund", "id": refund_id, "error": str(exc)})
 
+    try:
+        summary["audit_sealed"] = await _call(_seal_audit)
+        summary["outbox_published"] = await _call(_publish_outbox)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("audit/outbox worker failed")
+        summary["errors"].append({"job": "audit_outbox", "error": str(exc)})
+
     return summary
 
 async def _refund_ids() -> list[str]:
@@ -107,6 +114,14 @@ async def _refund_details(refund_id: str) -> dict:
         row = (await conn.execute(text("SELECT r.amount, p.source_msisdn_e164 AS msisdn FROM lb.refunds r JOIN lb.payments p ON p.id = r.original_payment_id WHERE r.id = CAST(:id AS uuid)"), {"id": refund_id})).mappings().one()
         return {"amount": row["amount"], "msisdn": row["msisdn"]}
 
+async def _seal_audit(handle):
+    value = (await handle.conn.execute(text("SELECT audit.seal_batch()"))).scalar()
+    return int(value) if value is not None else None
+
+async def _publish_outbox(handle):
+    value = (await handle.conn.execute(text("WITH pending AS (SELECT id FROM audit.outbox_events WHERE published_at IS NULL ORDER BY id LIMIT 100) UPDATE audit.outbox_events o SET published_at = clock_timestamp(), attempts = o.attempts + 1 FROM pending WHERE o.id = pending.id RETURNING o.id"))).all()
+    return len(value)
+
 
 _task: asyncio.Task | None = None
 
@@ -116,7 +131,7 @@ async def _loop() -> None:
     while True:
         try:
             summary = await run_once()
-            if any(summary[key] for key in ("opened", "closed", "finished", "errors")):
+            if any(summary[key] for key in ("opened", "closed", "finished", "refunds", "audit_sealed", "outbox_published", "errors")):
                 logger.info("worker pass: %s", summary)
         except asyncio.CancelledError:
             raise
