@@ -67,7 +67,7 @@ async def _create_test_db() -> None:
     try:
         files = [DB_DIR / "LeakeyBid_schema.sql"]
         files.append(DB_DIR / "seed" / "00_logins.sql")
-        files.extend(sorted((DB_DIR / "seed").glob("0[12]_*.sql")))
+        files.extend(sorted((DB_DIR / "seed").glob("0[1-9]_*.sql")))
         files.extend(sorted((DB_DIR / "extensions").glob("*.sql")))
         files.extend(sorted((DB_DIR / "views").glob("*.sql")))
         for file in files:

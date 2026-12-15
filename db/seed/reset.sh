@@ -23,8 +23,8 @@ psql_run \
   -v lb_reporting_password="${LB_REPORTING_DB_PASSWORD}" \
   -v lb_auditor_password="${LB_AUDITOR_DB_PASSWORD}" \
   -f /db/seed/00_logins.sql
-for f in /db/seed/01_reference.sql /db/seed/02_bootstrap.sql; do
-  if [ -e "$f" ]; then psql_run -f "$f"; fi
+for f in $(ls /db/seed/0[1-9]_*.sql 2>/dev/null | sort); do
+  psql_run -f "$f"
 done
 for f in /db/extensions/*.sql /db/views/*.sql; do
   if [ -e "$f" ]; then psql_run -f "$f"; fi

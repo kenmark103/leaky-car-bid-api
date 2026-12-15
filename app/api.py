@@ -5,6 +5,10 @@ MODULES = [
     "auth_staff",
     "staff",
     "bidders",
+    "catalogue",
+    "settings",
+    "content",
+    "yards",
 ]
 
 
