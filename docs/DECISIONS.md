@@ -17,3 +17,9 @@ One line per ambiguity resolved while implementing; schema wins over blueprint/m
 - Settings publish requires an approved `settings_change` approval id; draft/tier/band edits are only allowed while a settings version is `draft` (DB trigger also enforces this).
 - Yards: weekday is 0=Monday..6=Sunday; PUT hours and booking rules accept optional `row_version` and return 409 `stale_version` on mismatch; closures with `yard_id = NULL` apply to all yards and are returned in public yard detail.
 - Public yards list/detail hide yards whose status is `closed` (admin endpoints list all).
+- Import `column_mapping` maps target field -> CSV column name; upload auto-maps only CSV headers whose lower-case form exactly equals a target field name; `defaults` is optional JSON and must include an active `yard_id`; planned auction may come from the form field or defaults.
+- Import row check reports all field errors per row plus in-batch duplicate chassis and chassis already present in `vehicles`; commit creates draft listings with `import_row_id` and a `created by import` status event.
+- Listing publish with missing required shots creates a `missing_shots` approval and publishes when the approval action runs; reserve changes use `reserve_change` approvals and document uploads create new versions via `supersedes_id`.
+- Media uploads validate mime type, size and shot type, strip JPEG EXIF locally, and store files under `STORAGE_LOCAL_DIR` served at `/storage/<key>`; documents never expose `sha256`, storage keys or provider metadata.
+- Approval decide endpoints pre-check self-approval and approver permission before inserting the step so error codes are deterministic (`self_approval_forbidden` before `approver_not_allowed`).
+- Consignor commission terms and bank accounts start `pending` behind `commission_change` / `consignor_bank` approvals; activation supersedes prior `in_force` rows and bank account numbers are encrypted at rest and never returned.

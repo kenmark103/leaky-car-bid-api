@@ -1,0 +1,54 @@
+from datetime import datetime
+from typing import Literal
+
+from fastapi import APIRouter, Depends, File, Form, UploadFile
+
+from app.core.deps import TxHandle, require_permission
+from app.core.http import ok
+from app.modules.media import schemas, service
+
+router = APIRouter(tags=["media"])
+
+
+@router.post("/admin/listings/{listing_id}/media", summary="Upload listing media (photo or video)", status_code=201)
+async def upload_media(
+    listing_id: str,
+    file: UploadFile = File(...),
+    kind: Literal["photo", "video"] = Form(default="photo"),
+    shot_type_code: str | None = Form(default=None),
+    sort_order: int | None = Form(default=None),
+    handle: TxHandle = Depends(require_permission("media.manage")),
+):
+    data = await file.read()
+    mime = (file.content_type or "application/octet-stream").lower()
+    return ok(await service.upload_media(handle, listing_id, kind, shot_type_code, sort_order, data, file.filename, mime), status_code=201)
+
+
+@router.get("/admin/listings/{listing_id}/media", summary="List listing media")
+async def list_media(listing_id: str, handle: TxHandle = Depends(require_permission("media.manage"))):
+    return ok({"items": await service.list_media(handle, listing_id), "next_cursor": None})
+
+
+@router.patch("/admin/media/{media_id}", summary="Reorder, reclassify or reject media")
+async def update_media(media_id: str, payload: schemas.MediaUpdate, handle: TxHandle = Depends(require_permission("media.manage"))):
+    return ok(await service.update_media(handle, media_id, payload))
+
+
+@router.post("/admin/listings/{listing_id}/damage-points", summary="Add a damage point", status_code=201)
+async def create_damage_point(listing_id: str, payload: schemas.DamagePointCreate, handle: TxHandle = Depends(require_permission("media.manage"))):
+    return ok(await service.create_damage_point(handle, listing_id, payload), status_code=201)
+
+
+@router.patch("/admin/damage-points/{damage_id}", summary="Update a damage point")
+async def update_damage_point(damage_id: str, payload: schemas.DamagePointUpdate, handle: TxHandle = Depends(require_permission("media.manage"))):
+    return ok(await service.update_damage_point(handle, damage_id, payload))
+
+
+@router.post("/admin/listings/{listing_id}/condition-items", summary="Add a condition item", status_code=201)
+async def create_condition_item(listing_id: str, payload: schemas.ConditionItemCreate, handle: TxHandle = Depends(require_permission("media.manage"))):
+    return ok(await service.create_condition_item(handle, listing_id, payload), status_code=201)
+
+
+@router.patch("/admin/condition-items/{item_id}", summary="Update a condition item")
+async def update_condition_item(item_id: str, payload: schemas.ConditionItemUpdate, handle: TxHandle = Depends(require_permission("media.manage"))):
+    return ok(await service.update_condition_item(handle, item_id, payload))

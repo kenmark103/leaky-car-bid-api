@@ -9,6 +9,12 @@ MODULES = [
     "settings",
     "content",
     "yards",
+    "approvals",
+    "listings",
+    "media",
+    "documents",
+    "imports",
+    "consignors",
 ]
 
 
