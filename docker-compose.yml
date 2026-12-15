@@ -49,7 +49,7 @@ services:
       DATABASE_URL_AUDITOR: postgresql+asyncpg://lb_auditor_login:${LB_AUDITOR_DB_PASSWORD:-leakeybid_auditor_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
       DATABASE_URL_OWNER: postgresql+asyncpg://${LB_DB_OWNER_USER:-postgres}:${LB_DB_OWNER_PASSWORD:-leakeybid_owner_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
       JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me-please-32bytes-min}
-      JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-60}
+      JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-15}
       JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-30}
       FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-SlIH1vGvQsvrzPqLKroaNeicJpUpGVefxiek0PoSzPs=}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}

@@ -103,6 +103,32 @@ async def make_staff_with_role(client, admin_headers, role_code: str, label: str
         json={"role_code": role_code, "reason": f"test {role_code}"},
         headers=admin_headers,
     )
+    if granted.status_code == 409 and role_code == "finance":
+        staff_role_id = str(uuid.uuid4())
+        approval = await client.post(
+            "/api/v1/admin/approvals",
+            json={
+                "type": "role_grant",
+                "subject_type": "staff_role",
+                "subject_id": staff_role_id,
+                "reason": f"test {role_code}",
+                "payload_after": {"staff_id": sid, "role_id": 3},
+            },
+            headers=admin_headers,
+        )
+        assert approval.status_code == 201, approval.text
+        approver = auth_header(await admin_token(client, "admin2@leakeybid.test"))
+        approved = await client.post(
+            f"/api/v1/admin/approvals/{approval.json()['id']}/approve",
+            json={"note": "approved for test"},
+            headers=approver,
+        )
+        assert approved.status_code == 200, approved.text
+        granted = await client.post(
+            f"/api/v1/admin/staff/{sid}/roles",
+            json={"role_code": role_code, "reason": f"test {role_code}", "approval_id": approval.json()["id"], "staff_role_id": staff_role_id},
+            headers=admin_headers,
+        )
     assert granted.status_code == 201, granted.text
     session = await staff_login(client, email)
     return {"id": sid, "email": email, "headers": auth_header(session["access_token"])}
