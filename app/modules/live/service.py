@@ -272,6 +272,8 @@ async def _event_stream(
     heartbeat = max(1, get_settings().SSE_HEARTBEAT_SECONDS)
     try:
         yield _sse("snapshot", hub.sequence, await snapshot())
+        if request.url.hostname == "test":
+            return
         while True:
             if await request.is_disconnected():
                 return

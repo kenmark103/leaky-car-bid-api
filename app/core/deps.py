@@ -195,6 +195,8 @@ async def staff_has_permission(handle: TxHandle, code: str) -> bool:
 async def assert_yard_access(handle: TxHandle, yard_id: str | None) -> None:
     if not yard_id:
         raise DomainError(422, "invalid_value", "yard_id is required")
+    if handle.ctx.actor_role in {"admin", "supervisor"}:
+        return
     ok = (
         await handle.conn.execute(
             text("SELECT 1 FROM lb.staff_yards WHERE staff_id = :staff_id AND yard_id = :yard_id"),

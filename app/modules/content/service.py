@@ -72,6 +72,9 @@ async def accept_terms(handle: TxHandle, version_id: str) -> dict:
     version = await repo.get_terms(handle, version_id)
     if version is None:
         raise DomainError(404, "not_found", "Terms version not found")
+    if version["status"] == "superseded":
+        version = await repo.current_terms(handle)
+        version_id = str(version["id"])
     if version["status"] != "published":
         raise DomainError(409, "invalid_state", "Only published terms can be accepted")
     bidder_id = str(handle.bidder["id"])
