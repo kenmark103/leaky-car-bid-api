@@ -32,7 +32,7 @@ async def dispose_engines() -> None:
 
 
 def asyncpg_dsn(pool: str) -> str:
-    url = str(get_engine(pool).url)
+    url = get_engine(pool).url.render_as_string(hide_password=False)
     return url.replace("postgresql+asyncpg://", "postgresql://")
 
 
