@@ -11,7 +11,7 @@ class HookResult(ApiModel):
     message: str | None = None
 
 
-class HealthResponse(ApiResponse[HealthStatus]):
+class HealthResponse(HealthStatus):
     pass
 
 

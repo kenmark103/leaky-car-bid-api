@@ -3,7 +3,7 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, app_tx, require_any_permission, require_permission
-from app.core.http import ok
+from app.core.http import COMMON_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.lots import schemas, service
 from app.api_contracts.public import LotListResponse, LotResponse
@@ -13,7 +13,7 @@ router = APIRouter(tags=["lots"])
 READERS = ("auctions.manage", "lots.manage", "bidding.control")
 
 
-@router.get("/public/lots", summary="Search public lots with combined filters", response_model=LotListResponse)
+@router.get("/public/lots", summary="Search public lots with combined filters", response_model=LotListResponse, responses=COMMON_ERROR_RESPONSES)
 async def public_lots(
     q: str | None = Query(default=None),
     make_id: int | None = Query(default=None),
@@ -30,7 +30,7 @@ async def public_lots(
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(app_tx),
 ):
-    return ok(await service.public_search(
+    return wrap(await service.public_search(
         handle,
         page,
         q=q,
@@ -48,9 +48,9 @@ async def public_lots(
     ))
 
 
-@router.get("/public/lots/{lot_id}", summary="View a public lot with media and condition notes", response_model=LotResponse)
+@router.get("/public/lots/{lot_id}", summary="View a public lot with media and condition notes", response_model=LotResponse, responses=COMMON_ERROR_RESPONSES)
 async def public_lot(lot_id: str, handle: TxHandle = Depends(app_tx)):
-    return ok(await service.public_get_lot(handle, lot_id))
+    return wrap(await service.public_get_lot(handle, lot_id))
 
 
 @router.get("/admin/auctions/{auction_id}/lots", summary="List the lots of an auction")

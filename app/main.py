@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.config import get_settings
 from app.core.db import ping_pool
 from app.core.errors import DomainError, map_db_error
-from app.core.http import error_response, ok
+from app.core.http import COMMON_ERROR_RESPONSES, error_response
 
 logging.basicConfig(level=logging.INFO)
 
@@ -103,7 +103,7 @@ def create_app() -> FastAPI:
 
     from app.api_contracts.system import HealthResponse
 
-    @app.get("/health", tags=["health"], response_model=HealthResponse)
+    @app.get("/health", tags=["health"], response_model=HealthResponse, responses=COMMON_ERROR_RESPONSES)
     async def health():
         pools = {}
         all_ok = True
@@ -114,7 +114,7 @@ def create_app() -> FastAPI:
             except Exception:
                 pools[pool] = "error"
                 all_ok = False
-        return ok({"status": "ok" if all_ok else "error", "pools": pools}, status_code=200 if all_ok else 503)
+        return {"status": "ok" if all_ok else "error", "pools": pools}
 
     from app.api import register_routers
 

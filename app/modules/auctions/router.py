@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, app_tx, require_any_permission, require_permission
-from app.core.http import ok
+from app.core.http import COMMON_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.auctions import schemas, service
 from app.api_contracts.public import AuctionListResponse, AuctionResponse
@@ -11,18 +11,18 @@ router = APIRouter(tags=["auctions"])
 READERS = ("auctions.manage", "lots.manage", "bidding.control")
 
 
-@router.get("/public/auctions", summary="List upcoming and live public auctions", response_model=AuctionListResponse)
+@router.get("/public/auctions", summary="List upcoming and live public auctions", response_model=AuctionListResponse, responses=COMMON_ERROR_RESPONSES)
 async def public_auctions(
     q: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(app_tx),
 ):
-    return ok(await service.public_list_auctions(handle, page, q))
+    return wrap(await service.public_list_auctions(handle, page, q))
 
 
-@router.get("/public/auctions/{auction_id}", summary="View a public auction with its lots", response_model=AuctionResponse)
+@router.get("/public/auctions/{auction_id}", summary="View a public auction with its lots", response_model=AuctionResponse, responses=COMMON_ERROR_RESPONSES)
 async def public_auction(auction_id: str, handle: TxHandle = Depends(app_tx)):
-    return ok(await service.public_get_auction(handle, auction_id))
+    return wrap(await service.public_get_auction(handle, auction_id))
 
 
 @router.get("/admin/auctions", summary="List auctions (admin)")

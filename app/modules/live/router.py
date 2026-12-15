@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 
 from app.core.deps import TxHandle, app_tx, require_any_permission, require_permission
-from app.core.http import ok
+from app.core.http import COMMON_ERROR_RESPONSES, wrap, ok
 from app.modules.live import schemas, service
 from app.api_contracts.public import LiveAuctionSnapshotResponse, LiveLotSnapshotResponse
 
@@ -18,9 +18,9 @@ CONTROL_READERS = ("bidding.control", "auctions.manage", "lots.manage")
 
 
 # ---------------------------------------------------------------- public
-@router.get("/public/lots/{lot_id}/live", summary="Current live state of a lot (snapshot, no stream)", response_model=LiveLotSnapshotResponse)
+@router.get("/public/lots/{lot_id}/live", summary="Current live state of a lot (snapshot, no stream)", response_model=LiveLotSnapshotResponse, responses=COMMON_ERROR_RESPONSES)
 async def public_lot_state(lot_id: str, handle: TxHandle = Depends(app_tx)):
-    return ok(await service.lot_snapshot(handle, lot_id))
+    return wrap(await service.lot_snapshot(handle, lot_id))
 
 
 @router.get("/public/lots/{lot_id}/stream", summary="SSE stream of price, bid count, close time and status")
@@ -29,9 +29,9 @@ async def public_lot_stream(lot_id: str, request: Request):
     return StreamingResponse(stream, media_type="text/event-stream", headers=SSE_HEADERS)
 
 
-@router.get("/public/auctions/{auction_id}/live", summary="Current live state of an auction (snapshot, no stream)", response_model=LiveAuctionSnapshotResponse)
+@router.get("/public/auctions/{auction_id}/live", summary="Current live state of an auction (snapshot, no stream)", response_model=LiveAuctionSnapshotResponse, responses=COMMON_ERROR_RESPONSES)
 async def public_auction_state(auction_id: str, handle: TxHandle = Depends(app_tx)):
-    return ok(await service.auction_snapshot(handle, auction_id))
+    return wrap(await service.auction_snapshot(handle, auction_id))
 
 
 @router.get("/public/auctions/{auction_id}/stream", summary="SSE stream of pause/resume and lot closures")
