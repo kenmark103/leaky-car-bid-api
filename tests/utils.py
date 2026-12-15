@@ -47,7 +47,7 @@ async def register_bidder(client, *, mobile: str | None = None, email: str | Non
     }
     resp = await client.post("/api/v1/auth/bidder/register", json=payload)
     assert resp.status_code == 201, resp.text
-    reg = resp.json()
+    reg = resp.json()["data"]
     verified = await client.post(
         "/api/v1/auth/bidder/otp/verify",
         json={
@@ -58,7 +58,7 @@ async def register_bidder(client, *, mobile: str | None = None, email: str | Non
         },
     )
     assert verified.status_code == 200, verified.text
-    return verified.json()
+    return verified.json()["data"]
 
 
 async def owner_conn():

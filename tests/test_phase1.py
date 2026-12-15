@@ -1,4 +1,4 @@
-from tests.utils import admin_token, auth_header, register_bidder, staff_login, unique_email, unique_mobile
+from tests.utils import admin_token, auth_header, register_bidder, response_data, staff_login, unique_email, unique_mobile
 
 
 async def test_bidder_register_otp_token_refresh_logout(client):
@@ -16,8 +16,9 @@ async def test_bidder_register_otp_token_refresh_logout(client):
         },
     )
     assert reg.status_code == 201, reg.text
-    reg_body = reg.json()
+    reg_body = response_data(reg)
     assert reg_body["otp_challenge_id"] and reg_body["dev_code"]
+    assert "secret" not in reg_body and "otp" not in reg_body
     assert "id_number_enc" not in reg.text and "id_number_hash" not in reg.text
 
     bad = await client.post(
@@ -32,7 +33,9 @@ async def test_bidder_register_otp_token_refresh_logout(client):
         json={"otp_challenge_id": reg_body["otp_challenge_id"], "mobile_e164": mobile, "code": reg_body["dev_code"], "device_id": "d1"},
     )
     assert verified.status_code == 200, verified.text
-    tokens = verified.json()
+    tokens = response_data(verified)
+    assert set(tokens) == {"access_token", "refresh_token", "token_type", "expires_in", "bidder"}
+    assert "secret" not in tokens and "id_number_enc" not in tokens and "id_number_hash" not in tokens
     assert tokens["bidder"]["mobile_verified_at"] is not None
     assert tokens["bidder"]["status"] == "active"
 
@@ -44,12 +47,12 @@ async def test_bidder_register_otp_token_refresh_logout(client):
 
     me = await client.get("/api/v1/me/profile", headers=auth_header(tokens["access_token"]))
     assert me.status_code == 200
-    assert me.json()["bidder_number"] == tokens["bidder"]["bidder_number"]
+    assert response_data(me)["bidder_number"] == tokens["bidder"]["bidder_number"]
     assert "id_number_hash" not in me.text and "id_number_enc" not in me.text
 
     refreshed = await client.post("/api/v1/auth/bidder/refresh", json={"refresh_token": tokens["refresh_token"]})
     assert refreshed.status_code == 200
-    new_access = refreshed.json()["access_token"]
+    new_access = response_data(refreshed)["access_token"]
     old_refresh = await client.post("/api/v1/auth/bidder/refresh", json={"refresh_token": tokens["refresh_token"]})
     assert old_refresh.status_code == 401
 
@@ -60,22 +63,22 @@ async def test_bidder_register_otp_token_refresh_logout(client):
 
     # every login requires an OTP
     req = await client.post("/api/v1/auth/bidder/otp/request", json={"mobile_e164": mobile})
-    assert req.status_code == 200 and req.json()["dev_code"]
+    assert req.status_code == 200 and response_data(req)["dev_code"]
     # an OTP issued for one mobile cannot be verified against another bidder's mobile
     other = await client.post("/api/v1/auth/bidder/otp/request", json={"mobile_e164": mobile})
     mismatch = await client.post(
         "/api/v1/auth/bidder/otp/verify",
-        json={"otp_challenge_id": req.json()["otp_challenge_id"], "mobile_e164": "+254799999999", "code": req.json()["dev_code"]},
+        json={"otp_challenge_id": response_data(req)["otp_challenge_id"], "mobile_e164": "+254799999999", "code": response_data(req)["dev_code"]},
     )
     assert mismatch.status_code == 422
     login = await client.post(
         "/api/v1/auth/bidder/otp/verify",
-        json={"otp_challenge_id": other.json()["otp_challenge_id"], "mobile_e164": mobile, "code": other.json()["dev_code"]},
+        json={"otp_challenge_id": response_data(other)["otp_challenge_id"], "mobile_e164": mobile, "code": response_data(other)["dev_code"]},
     )
     assert login.status_code == 200
 
-    devices = await client.get("/api/v1/me/devices", headers=auth_header(login.json()["access_token"]))
-    assert devices.status_code == 200 and len(devices.json()["items"]) >= 1
+    devices = await client.get("/api/v1/me/devices", headers=auth_header(response_data(login)["access_token"]))
+    assert devices.status_code == 200 and len(response_data(devices)["items"]) >= 1
     assert "device_hash" not in devices.text
 
 
