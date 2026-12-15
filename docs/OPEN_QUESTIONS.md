@@ -6,10 +6,10 @@
 - M-Pesa: fake/sandbox only until production credentials exist.
 - Images: local-disk Storage behind a Protocol until the senior's server is ready.
 - Notifications: per-user channel, SMS fake + in-app rows now, email stub.
-- Live updates: SSE + LISTEN/NOTIFY via an extension file.
+- Live updates: resolved with SSE + LISTEN/NOTIFY via `db/extensions/realtime.sql`; the senior schema was not edited.
 - Seeding: raw SQL; vehicles CSV supplied later.
 - Retention (`bidder_retention_years`): deferred, not enforced.
-- Reports: overview tiles only; more later.
+- Reports: overview tiles and sales CSV are implemented; exact future role-specific figures remain open.
 
 # Still open for the senior
 

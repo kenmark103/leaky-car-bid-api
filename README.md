@@ -15,5 +15,5 @@ Configuration is supplied through `.env`: the five pool URLs, `JWT_SECRET`, `FIE
 
 Surfaces are public, bidder (`me`), admin, yard, gate and provider hooks. Roles include auction manager, finance, listing clerk, yard clerk, gate officer, supervisor, admin and auditor. Money, bidding, approvals, gate release and refunds are enforced by database functions; the API does not write money tables directly.
 
-P1 items are intentionally lightweight: statement composition/export, notification delivery workers, and richer reporting tiles remain stubs beyond the overview/read endpoints. Production provider credentials, the senior's image server, and final retention policy remain open.
+P1 items are intentionally lightweight: statement line composition, outbound notification delivery, and richer reporting tiles remain stubs beyond the implemented statement workflow, bidder notification rows, CSV sales export, and overview endpoint. Production provider credentials, the senior's image server, and final retention policy remain open.
 
