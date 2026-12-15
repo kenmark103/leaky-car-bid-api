@@ -8,7 +8,7 @@ from app.integrations.mpesa import callback_signature
 from tests.test_phase3 import make_base, make_staff_with_role
 from tests.test_phase4 import auction_payload, publish_listing
 from tests.test_phase5 import callback_payload, start_deposit
-from tests.utils import admin_token, auth_header, owner_conn, register_bidder
+from tests.utils import admin_token, auth_header, owner_conn, register_bidder, response_data
 
 TERMS_ID = "33333333-3333-3333-3333-333333333331"
 
@@ -162,18 +162,18 @@ async def test_concurrent_bids_have_one_winner_sequential_seq_and_idempotent_rep
 
     live = await client.get(f"/api/v1/public/lots/{lot_id}/live")
     assert live.status_code == 200, live.text
-    state = live.json()
+    state = response_data(live)
     assert state["lot"]["bid_count"] == 3
     assert state["lot"]["high_amount"] == "110000.00"
     assert state["lot"]["minimum_next_bid"] == "115000.00"
 
     # a bid inside the anti-snipe window moves the close later
     await sql_close(lot_id, 30)
-    before = (await client.get(f"/api/v1/public/lots/{lot_id}/live")).json()["lot"]["current_close_at"]
+    before = response_data(await client.get(f"/api/v1/public/lots/{lot_id}/live"))["lot"]["current_close_at"]
     late = await place_bid(client, loser_headers, lot_id, "115000.00")
     assert late["accepted"] is True
     assert late["close_at"] > before
-    extended = (await client.get(f"/api/v1/public/lots/{lot_id}/live")).json()
+    extended = response_data(await client.get(f"/api/v1/public/lots/{lot_id}/live"))
     assert extended["lot"]["extensions_count"] >= 1
     assert extended["lot"]["current_close_at"] > late["server_time"]
 
@@ -355,7 +355,7 @@ async def test_worker_closes_lots_and_finishes_the_auction(client):
 
     opened = await run_once()
     assert auction_id in opened["opened"]
-    live = (await client.get(f"/api/v1/public/auctions/{auction_id}/live")).json()
+    live = response_data(await client.get(f"/api/v1/public/auctions/{auction_id}/live"))
     assert live["auction"]["status"] == "live"
 
     bid = await place_bid(client, bidder_headers, lot_id, "300000.00")
@@ -367,7 +367,7 @@ async def test_worker_closes_lots_and_finishes_the_auction(client):
     assert row is not None and row["sale_id"]
     assert auction_id in closed["finished"]
 
-    finished = (await client.get(f"/api/v1/public/auctions/{auction_id}/live")).json()
+    finished = response_data(await client.get(f"/api/v1/public/auctions/{auction_id}/live"))
     assert finished["auction"]["status"] == "closed"
     assert finished["auction"]["lots"][0]["result"] == "sold"
 

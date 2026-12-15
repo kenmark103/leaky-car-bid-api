@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from tests.test_phase3 import REQUIRED_SHOTS, make_base, make_staff_with_role, upload_photo
-from tests.utils import admin_token, auth_header, register_bidder
+from tests.utils import admin_token, auth_header, register_bidder, response_data
 
 
 def dt(value: str) -> datetime:
@@ -365,10 +365,10 @@ async def test_public_search_watchlist_and_visibility(client):
     hidden_lot_id = draft_lot_resp.json()["id"]
     assert (await client.get(f"/api/v1/public/lots/{hidden_lot_id}")).status_code == 404
     hidden_search = await client.get("/api/v1/public/lots", params={"auction_id": draft_id})
-    assert hidden_search.status_code == 200 and hidden_search.json()["items"] == []
+    assert hidden_search.status_code == 200 and response_data(hidden_search)["items"] == []
     public_auctions = await client.get("/api/v1/public/auctions")
     assert public_auctions.status_code == 200
-    assert all(a["id"] != draft_id for a in public_auctions.json()["items"])
+    assert all(a["id"] != draft_id for a in response_data(public_auctions)["items"])
     assert (await client.get(f"/api/v1/public/auctions/{draft_id}")).status_code == 404
 
     # add two lots to the public auction and publish
@@ -391,8 +391,8 @@ async def test_public_search_watchlist_and_visibility(client):
     # public auction detail includes both lots
     pub_auction = await client.get(f"/api/v1/public/auctions/{aid}")
     assert pub_auction.status_code == 200, pub_auction.text
-    assert len(pub_auction.json()["lots"]) == 2
-    assert {l["id"] for l in pub_auction.json()["lots"]} == {lot_a["id"], lot_b["id"]}
+    assert len(response_data(pub_auction)["lots"]) == 2
+    assert {l["id"] for l in response_data(pub_auction)["lots"]} == {lot_a["id"], lot_b["id"]}
 
     # combined filters
     listing_a_detail = await client.get(f"/api/v1/admin/listings/{listing_a['id']}", headers=admin_headers)
@@ -414,7 +414,7 @@ async def test_public_search_watchlist_and_visibility(client):
         },
     )
     assert combined.status_code == 200, combined.text
-    assert [l["id"] for l in combined.json()["items"]] == [lot_a["id"]]
+    assert [l["id"] for l in response_data(combined)["items"]] == [lot_a["id"]]
 
     pickup = await client.get(
         "/api/v1/public/lots",
@@ -427,25 +427,25 @@ async def test_public_search_watchlist_and_visibility(client):
         },
     )
     assert pickup.status_code == 200, pickup.text
-    assert [l["id"] for l in pickup.json()["items"]] == [lot_b["id"]]
+    assert [l["id"] for l in response_data(pickup)["items"]] == [lot_b["id"]]
 
     none_match = await client.get(
         "/api/v1/public/lots", params={"auction_id": aid, "yard_id": base_a["yard_id"], "price_max": "300000"}
     )
-    assert none_match.status_code == 200 and none_match.json()["items"] == []
+    assert none_match.status_code == 200 and response_data(none_match)["items"] == []
 
     # sort and pagination
     desc = await client.get("/api/v1/public/lots", params={"auction_id": aid, "sort": "price_desc"})
-    assert [l["id"] for l in desc.json()["items"]] == [lot_b["id"], lot_a["id"]]
+    assert [l["id"] for l in response_data(desc)["items"]] == [lot_b["id"], lot_a["id"]]
     asc = await client.get("/api/v1/public/lots", params={"auction_id": aid, "sort": "price_asc"})
-    assert [l["id"] for l in asc.json()["items"]] == [lot_a["id"], lot_b["id"]]
+    assert [l["id"] for l in response_data(asc)["items"]] == [lot_a["id"], lot_b["id"]]
     page1 = await client.get("/api/v1/public/lots", params={"auction_id": aid, "limit": 1})
-    assert len(page1.json()["items"]) == 1 and page1.json()["next_cursor"]
+    assert len(response_data(page1)["items"]) == 1 and response_data(page1)["next_cursor"]
     page2 = await client.get(
-        "/api/v1/public/lots", params={"auction_id": aid, "limit": 1, "cursor": page1.json()["next_cursor"]}
+        "/api/v1/public/lots", params={"auction_id": aid, "limit": 1, "cursor": response_data(page1)["next_cursor"]}
     )
-    assert len(page2.json()["items"]) == 1 and page2.json()["items"][0]["id"] != page1.json()["items"][0]["id"]
-    assert page2.json()["next_cursor"] is None
+    assert len(response_data(page2)["items"]) == 1 and response_data(page2)["items"][0]["id"] != response_data(page1)["items"][0]["id"]
+    assert response_data(page2)["next_cursor"] is None
 
     # invalid filters
     assert (await client.get("/api/v1/public/lots", params={"condition": "weird"})).status_code == 422
@@ -455,7 +455,7 @@ async def test_public_search_watchlist_and_visibility(client):
     # public lot detail hides reserve internals and includes media/conditions/watcher count
     detail_resp = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
     assert detail_resp.status_code == 200, detail_resp.text
-    detail = detail_resp.json()
+    detail = response_data(detail_resp)
     for key in ("reserve_snapshot", "reserve_amount", "reserve_decisions", "sha256", "storage_key"):
         assert key not in detail
     assert detail["watcher_count"] == 0
@@ -486,9 +486,9 @@ async def test_public_search_watchlist_and_visibility(client):
     assert mine.status_code == 200, mine.text
     assert [i["listing_id"] for i in mine.json()["items"]] == [listing_a["id"]]
     detail_after = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
-    assert detail_after.json()["watcher_count"] == 1
+    assert response_data(detail_after)["watcher_count"] == 1
     detail_b = await client.get(f"/api/v1/public/lots/{lot_b['id']}")
-    assert detail_b.json()["watcher_count"] == 1
+    assert response_data(detail_b)["watcher_count"] == 1
 
     # adding an unpublished/draft listing is refused
     draft_base = await make_base(client, admin_headers, with_listing=True)
@@ -503,4 +503,4 @@ async def test_public_search_watchlist_and_visibility(client):
     removed_again = await client.delete(f"/api/v1/me/watchlist/{listing_a['id']}", headers=b1h)
     assert removed_again.status_code == 404
     detail_final = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
-    assert detail_final.json()["watcher_count"] == 0
+    assert response_data(detail_final)["watcher_count"] == 0

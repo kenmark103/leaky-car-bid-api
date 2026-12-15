@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from app.integrations.mpesa import callback_signature
 from tests.test_phase3 import make_base, make_staff_with_role
 from tests.test_phase4 import auction_payload, publish_listing
-from tests.utils import admin_token, auth_header, register_bidder
+from tests.utils import admin_token, auth_header, register_bidder, response_data
 
 
 async def auction_with_lot(client, admin_headers, reviewer_headers, label: str) -> tuple[str, str]:
@@ -74,7 +74,7 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
 
     quote = await client.get(f"/api/v1/public/lots/{lot_id}/deposit-quote", headers=headers)
     assert quote.status_code == 200, quote.text
-    amount = quote.json()["deposit_amount"]
+    amount = response_data(quote)["deposit_amount"]
 
     key = f"dep-{uuid.uuid4()}"
     created = await start_deposit(client, headers, lot_id, "mpesa", bidder["bidder"]["mobile_e164"], key)
@@ -218,7 +218,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
     assert (await client.get(f"/api/v1/me/payment-intents/{intent_id}", headers=other_headers)).status_code == 404
     payment_id = confirmed.json()["payment"]["id"]
     assert (await client.get(f"/api/v1/me/payments/{payment_id}", headers=other_headers)).status_code == 404
-    assert (await client.get("/api/v1/me/payments", headers=other_headers)).json()["items"] == []
+    assert response_data(await client.get("/api/v1/me/payments", headers=other_headers))["items"] == []
 
 
 async def test_deposit_writes_require_idempotency_key(client):

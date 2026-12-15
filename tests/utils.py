@@ -68,3 +68,7 @@ async def owner_conn():
 
 async def _unused():
     return None
+def response_data(response):
+    body = response.json()
+    return body["data"] if set(body) == {"data"} else body
+

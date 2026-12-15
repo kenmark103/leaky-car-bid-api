@@ -5,11 +5,19 @@ from uuid import UUID
 from .common import ApiModel, ApiResponse, IdVersioned, Page
 
 
-class Make(IdVersioned):
+class Make(ApiModel):
+    id: int
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
     name: str
 
 
-class Model(IdVersioned):
+class Model(ApiModel):
+    id: int
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
     make_id: int
     make_name: str | None = None
     name: str
@@ -84,6 +92,40 @@ class PublicLot(ApiModel):
     price_guide_max: Decimal | None = None
     open_for_viewings: bool | None = None
     watcher_count: int | None = None
+    media: list["PublicMedia"] = []
+    condition_items: list["PublicConditionItem"] = []
+    damage_points: list["PublicDamagePoint"] = []
+
+
+class PublicMedia(ApiModel):
+    id: UUID
+    kind: str
+    shot_type_code: str | None = None
+    damage_point_id: UUID | None = None
+    mime_type: str | None = None
+    size_bytes: int | None = None
+    width: int | None = None
+    height: int | None = None
+    duration_s: int | None = None
+    sort_order: int | None = None
+    url: str | None = None
+
+
+class PublicConditionItem(ApiModel):
+    id: UUID
+    kind: str
+    text: str
+    sort_order: int | None = None
+
+
+class PublicDamagePoint(ApiModel):
+    id: UUID
+    number: int
+    view: str
+    x_pct: Decimal
+    y_pct: Decimal
+    label: str | None = None
+    note: str | None = None
 
 
 class PublicAuction(ApiModel):
@@ -280,6 +322,14 @@ class LiveLot(ApiModel):
     closed_at: datetime | None = None
 
 
+class LiveLotAuction(ApiModel):
+    id: UUID
+    name: str
+    status: str
+    bidding_opens_at: datetime | None = None
+    first_lot_closes_at: datetime | None = None
+
+
 class LiveAuction(ApiModel):
     id: UUID
     name: str
@@ -309,7 +359,7 @@ LiveAuction.model_rebuild()
 class LiveLotSnapshot(ApiModel):
     type: str
     lot: LiveLot
-    auction: LiveAuction
+    auction: LiveLotAuction
     server_time: datetime
 
 

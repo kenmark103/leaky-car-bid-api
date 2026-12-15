@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from tests.utils import admin_token, auth_header, register_bidder, owner_conn
+from tests.utils import admin_token, auth_header, register_bidder, owner_conn, response_data
 
 SEED_SQL = (Path(__file__).resolve().parent.parent / "db" / "seed" / "03_vehicles.sql").read_text(encoding="utf-8")
 
@@ -8,7 +8,7 @@ SEED_SQL = (Path(__file__).resolve().parent.parent / "db" / "seed" / "03_vehicle
 async def test_public_catalogue_and_seed_idempotent(client):
     makes = await client.get("/api/v1/public/makes")
     assert makes.status_code == 200, makes.text
-    body = makes.json()
+    body = response_data(makes)
     assert body["items"] and "next_cursor" in body
     names = [m["name"] for m in body["items"]]
     assert any(n.lower() == "toyota" for n in names)
@@ -16,7 +16,7 @@ async def test_public_catalogue_and_seed_idempotent(client):
     toyota = next(m for m in body["items"] if m["name"] == "Toyota")
     models = await client.get("/api/v1/public/models", params={"make_id": toyota["id"]})
     assert models.status_code == 200
-    assert any(m["name"] == "Corolla" for m in models.json()["items"])
+    assert any(m["name"] == "Corolla" for m in response_data(models)["items"])
 
     # Seed is idempotent: running it twice leaves counts unchanged.
     conn = await owner_conn()
@@ -81,7 +81,7 @@ async def test_admin_catalogue_crud_and_stale_version(client):
     v = vehicle.json()
     assert v["chassis_number"] == "JT1234567890TEST"
     pub = await client.get(f"/api/v1/public/vehicles/{v['id']}")
-    assert pub.status_code == 200 and pub.json()["make_name"] == "TestMarque2"
+    assert pub.status_code == 200 and response_data(pub)["make_name"] == "TestMarque2"
 
     bad_vehicle = await client.post(
         "/api/v1/admin/vehicles",
@@ -110,14 +110,14 @@ def toyota_make_id_from(items):
 
 async def toyota_make_id(client):
     makes = await client.get("/api/v1/public/makes", params={"q": "Toyota"})
-    return toyota_make_id_from(makes.json()["items"])
+    return toyota_make_id_from(response_data(makes)["items"])
 
 
 async def test_settings_draft_tiers_bands_and_publish_needs_approval(client):
     admin = await admin_token(client)
     headers = auth_header(admin)
     current = await client.get("/api/v1/public/settings")
-    assert current.status_code == 200 and current.json()["status"] == "in_force"
+    assert current.status_code == 200 and response_data(current)["status"] == "in_force"
 
     created = await client.post(
         "/api/v1/admin/settings/versions",
@@ -172,7 +172,7 @@ async def test_settings_draft_tiers_bands_and_publish_needs_approval(client):
 
     # the in-force version is still the seeded one
     current_after = await client.get("/api/v1/public/settings")
-    assert current_after.json()["version_no"] == 1
+    assert response_data(current_after)["version_no"] == 1
 
 
 async def test_terms_acceptance_and_faqs(client):
@@ -182,7 +182,7 @@ async def test_terms_acceptance_and_faqs(client):
     bheaders = auth_header(bidder["access_token"])
 
     cur = await client.get("/api/v1/public/terms/current")
-    assert cur.status_code == 200 and cur.json()["status"] == "published"
+    assert cur.status_code == 200 and response_data(cur)["status"] == "published"
 
     created = await client.post(
         "/api/v1/admin/terms",
@@ -197,7 +197,7 @@ async def test_terms_acceptance_and_faqs(client):
     pub = await client.post(f"/api/v1/admin/terms/{tid}/publish", headers=headers)
     assert pub.status_code == 200 and pub.json()["status"] == "published"
     old = await client.get("/api/v1/public/terms/current")
-    assert old.json()["id"] == tid
+    assert response_data(old)["id"] == tid
 
     accepted = await client.post(f"/api/v1/me/terms/{tid}/accept", headers=bheaders)
     assert accepted.status_code == 200, accepted.text
@@ -213,7 +213,7 @@ async def test_terms_acceptance_and_faqs(client):
     )
     assert faq.status_code == 201, faq.text
     public = await client.get("/api/v1/public/faqs", params={"topic": "Deposits"})
-    assert any(f["id"] == faq.json()["id"] for f in public.json()["items"])
+    assert any(f["id"] == faq.json()["id"] for f in response_data(public)["items"])
     changed = await client.patch(
         f"/api/v1/admin/faqs/{faq.json()['id']}",
         json={"answer": "Deposits start at KES 25,000.", "row_version": 1},
@@ -293,14 +293,14 @@ async def test_yards_admin_crud_and_public_read(client):
 
     pub = await client.get(f"/api/v1/public/yards/{yid}")
     assert pub.status_code == 200, pub.text
-    body = pub.json()
+    body = response_data(pub)
     assert body["name"] == "Nairobi Main Yard"
     assert len(body["hours"]) == 2
     assert body["booking_rules"]["visit_minutes"] == 45
     assert len(body["closures"]) == 1
 
     listed = await client.get("/api/v1/public/yards")
-    assert any(y["id"] == yid for y in listed.json()["items"])
+    assert any(y["id"] == yid for y in response_data(listed)["items"])
 
     updated = await client.patch(
         f"/api/v1/admin/yards/{yid}",

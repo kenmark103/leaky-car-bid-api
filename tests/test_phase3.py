@@ -1,7 +1,7 @@
 import json
 import uuid
 
-from tests.utils import admin_token, auth_header, register_bidder, staff_login, unique_email, unique_mobile
+from tests.utils import admin_token, auth_header, register_bidder, response_data, staff_login, unique_email, unique_mobile
 
 REQUIRED_SHOTS = ["front_3_4", "rear_3_4", "left_side", "right_side", "interior_dashboard", "engine_bay", "vin_plate"]
 
@@ -18,9 +18,9 @@ def unique_chassis(prefix: str = "CH") -> str:
 
 async def make_catalogue_refs(client) -> tuple[int, int]:
     makes = await client.get("/api/v1/public/makes", params={"q": "Toyota"})
-    toyota = next(m for m in makes.json()["items"] if m["name"] == "Toyota")
+    toyota = next(m for m in response_data(makes)["items"] if m["name"] == "Toyota")
     models = await client.get("/api/v1/public/models", params={"make_id": toyota["id"]})
-    corolla = next(m for m in models.json()["items"] if m["name"] == "Corolla")
+    corolla = next(m for m in response_data(models)["items"] if m["name"] == "Corolla")
     return toyota["id"], corolla["id"]
 
 
