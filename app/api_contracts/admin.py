@@ -14,6 +14,8 @@ from uuid import UUID
 from pydantic import create_model
 
 from .common import ApiModel, ApiResponse, Page
+from .bidder import BankTransfer, BidderDataRequest, Booking, Deposit, Document, Payment, PaymentIntent, Refund, Sale
+from .public import FAQ, Make, Model, PublicAuction, PublicLot, PublicSettings, TermsVersion, Vehicle, Yard
 
 
 class AdminResource(ApiModel):
@@ -144,7 +146,50 @@ def response_model_for(path: str, method: str):
     is_collection = method == "GET" and (
         "{" not in path or path.rstrip("/").split("/")[-1] in {"lots", "changes", "media", "documents", "rows", "incidents", "statements", "terms", "faqs", "roles", "staff", "yards", "payments", "refunds", "bookings", "sales"}
     )
-    base = AdminCollection if is_collection else AdminResource
+    resource = AdminResource
+    if "/auctions" in path and "/changes" not in path and "/live" not in path:
+        resource = PublicAuction
+    elif "/lots" in path and "/reserve-decision" not in path and "/live" not in path:
+        resource = PublicLot
+    elif "/vehicles" in path:
+        resource = Vehicle
+    elif "/makes" in path:
+        resource = Make
+    elif "/models" in path:
+        resource = Model
+    elif "/yards" in path and "/yard-closures" not in path:
+        resource = Yard
+    elif "/bidders" in path and "/data-requests" not in path:
+        from .bidder import BidderProfile
+        resource = BidderProfile
+    elif "/data-requests" in path:
+        resource = BidderDataRequest
+    elif "/payment-intents" in path:
+        resource = PaymentIntent
+    elif "/payments" in path and "/payment-intents" not in path:
+        resource = Payment
+    elif "/bank-transfers" in path:
+        resource = BankTransfer
+    elif "/sales" in path:
+        resource = Sale
+    elif "/bookings" in path:
+        resource = Booking
+    elif "/staff" in path:
+        resource = StaffProfile
+    elif "/documents" in path:
+        resource = Document
+    elif "/terms" in path:
+        resource = TermsVersion
+    elif "/faqs" in path:
+        resource = FAQ
+    elif "/settings" in path:
+        resource = PublicSettings
+    elif "/gate-passes" in path:
+        from .bidder import GatePass
+        resource = GatePass
+    elif "/refund" in path:
+        resource = Refund
+    base = Page[resource] if is_collection else resource
     return create_model(name, __base__=ApiResponse[base])
 
 
