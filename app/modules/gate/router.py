@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.core.deps import TxHandle, assert_yard_access, current_bidder, require_permission
-from app.core.http import ok
+from app.core.http import ME_ERROR_RESPONSES, wrap, ok
 from . import schemas, service
 from app.api_contracts.bidder import GatePassListResponse, GatePassResponse, GateQrResponse, GateScanResponse
 
@@ -10,8 +10,8 @@ router = APIRouter(tags=["gate"])
 async def issue(payload: schemas.GatePassCreate, handle: TxHandle = Depends(require_permission("gate.issue"))):
     await assert_yard_access(handle, payload.yard_id)
     return ok(await service.issue(handle, payload), 201)
-@router.get("/me/gate-passes", response_model=GatePassListResponse)
-async def mine(handle: TxHandle = Depends(current_bidder)): return ok(await service.passes(handle, str(handle.bidder["id"])))
+@router.get("/me/gate-passes", response_model=GatePassListResponse, responses=ME_ERROR_RESPONSES)
+async def mine(handle: TxHandle = Depends(current_bidder)): return wrap(await service.passes(handle, str(handle.bidder["id"])))
 @router.post("/gate/scans", response_model=GateScanResponse)
 async def scan(payload: schemas.GateScan, handle: TxHandle = Depends(require_permission("gate.scan"))):
     await assert_yard_access(handle, payload.yard_id)
