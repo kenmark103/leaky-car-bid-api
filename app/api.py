@@ -29,6 +29,7 @@ MODULES = [
     "reports",
     "notifications",
     "audit",
+    "statements",
 ]
 
 

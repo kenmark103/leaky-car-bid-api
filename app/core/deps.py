@@ -215,3 +215,19 @@ async def reporting_tx(handle: TxHandle = Depends(current_staff)):
 async def auditor_tx(handle: TxHandle = Depends(current_staff)):
     async with tx("auditor", handle.ctx) as conn:
         yield TxHandle(conn=conn, ctx=handle.ctx, pool="auditor", staff=handle.staff)
+
+def require_reporting_permission(code: str):
+    async def _dep(handle: TxHandle = Depends(reporting_tx)) -> TxHandle:
+        if code not in (handle.staff or {}).get("permissions", set()):
+            raise forbidden(f"Missing permission: {code}")
+        return handle
+    _dep.__name__ = f"require_reporting_{code.replace('.', '_')}"
+    return _dep
+
+def require_auditor_permission(code: str):
+    async def _dep(handle: TxHandle = Depends(auditor_tx)) -> TxHandle:
+        if code not in (handle.staff or {}).get("permissions", set()):
+            raise forbidden(f"Missing permission: {code}")
+        return handle
+    _dep.__name__ = f"require_auditor_{code.replace('.', '_')}"
+    return _dep
