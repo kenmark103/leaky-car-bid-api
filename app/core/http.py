@@ -8,6 +8,30 @@ from uuid import UUID
 from fastapi.responses import Response
 
 
+COMMON_ERROR_RESPONSES = {
+    401: {
+        "description": "Missing, expired, or invalid authentication.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    403: {
+        "description": "Authenticated but not allowed to perform this operation.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    404: {
+        "description": "The resource does not exist or is not accessible.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    409: {
+        "description": "The request conflicts with current state or an earlier idempotent request.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    422: {
+        "description": "Request validation failed.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+}
+
+
 def json_default(value):
     if isinstance(value, Decimal):
         return format(value, "f")
@@ -35,6 +59,10 @@ class LBJSONResponse(Response):
 
 def ok(data=None, status_code: int = 200, headers: dict | None = None) -> LBJSONResponse:
     return LBJSONResponse(content=data, status_code=status_code, headers=headers)
+
+
+def wrap(data=None) -> dict:
+    return {"data": data}
 
 
 def error_body(code: str, message: str, details=None, request_id: str | None = None) -> dict:
