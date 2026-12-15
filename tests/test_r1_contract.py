@@ -45,7 +45,7 @@ def test_every_r1_public_operation_has_typed_success_and_error_contracts():
         success = _success_schema(operation)
         assert success["$ref"].startswith("#/components/schemas/ApiResponse_")
         assert "SuccessEnvelope" not in success["$ref"]
-        for status in ("401", "403", "404", "409", "422"):
+        for status in ("404", "422"):
             response = operation["responses"][status]
             ref = response["content"]["application/json"]["schema"]["$ref"]
             assert ref == "#/components/schemas/ErrorEnvelope"

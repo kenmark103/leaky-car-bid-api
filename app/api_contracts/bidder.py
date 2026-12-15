@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from .common import ApiModel, ApiResponse, Page
@@ -9,7 +9,7 @@ from .common import ApiModel, ApiResponse, Page
 class TokenPair(ApiModel):
     access_token: str
     refresh_token: str
-    token_type: str
+    token_type: Literal["bearer"]
     expires_in: int | None = None
 
 
@@ -44,7 +44,7 @@ class RegistrationResult(ApiModel):
     mobile_e164: str
     otp_challenge_id: UUID
     expires_in_seconds: int
-    next: str
+    next: Literal["verify_otp"]
     dev_code: str | None = None
 
 
@@ -87,10 +87,10 @@ class BidContext(ApiModel):
     lot_id: UUID
     auction_id: UUID
     auction_name: str | None = None
-    auction_status: str | None = None
+    auction_status: Literal["draft", "published", "live", "paused", "closed", "cancelled"] | None = None
     bidding_opens_at: datetime | None = None
     lot_number: str
-    lot_status: str
+    lot_status: Literal["scheduled", "open", "paused", "closed", "withdrawn", "cancelled"]
     opening_bid: Decimal
     high_amount: Decimal | None = None
     high_bidder_id: UUID | None = None
@@ -103,18 +103,42 @@ class BidContext(ApiModel):
     anti_snipe_extension_s: int | None = None
 
 
+class BidLotSummary(ApiModel):
+    id: UUID
+    auction_id: UUID
+    lot_number: str
+    status: str
+
+
 class BidResult(ApiModel):
     accepted: bool
     bid_id: int
     seq_no: int | None = None
     amount: Decimal
-    status: str
+    status: Literal["accepted", "rejected"]
     reason: str | None = None
-    reason_code: str | None = None
+    reason_code: Literal[
+        "price_changed",
+        "below_increment",
+        "already_leading",
+        "lot_closed",
+        "auction_not_live",
+        "auction_paused",
+        "lot_withdrawn",
+        "bidding_not_open",
+        "lot_not_open",
+        "not_eligible",
+        "deposit_missing",
+        "deposit_full",
+        "deposit_insufficient",
+        "phone_not_verified",
+        "suspended",
+        "terms_not_accepted",
+    ] | None = None
     message: str | None = None
     high_amount: Decimal | None = None
     close_at: datetime | None = None
-    lot: ApiModel
+    lot: "BidLotSummary"
     server_time: datetime | None = None
 
 
@@ -130,10 +154,10 @@ class MyBid(ApiModel):
     lot_id: UUID
     auction_id: UUID
     auction_name: str | None = None
-    auction_status: str | None = None
+    auction_status: Literal["draft", "published", "live", "paused", "closed", "cancelled"] | None = None
     lot_number: str
-    lot_status: str
-    lot_result: str | None = None
+    lot_status: Literal["scheduled", "open", "paused", "closed", "withdrawn", "cancelled"]
+    lot_result: Literal["sold", "unsold", "withdrawn", "cancelled"] | None = None
     opening_bid: Decimal
     current_close_at: datetime | None = None
     closed_at: datetime | None = None
@@ -155,7 +179,7 @@ class Deposit(ApiModel):
     id: UUID
     auction_id: UUID | None = None
     bidder_id: UUID | None = None
-    status: str
+    status: Literal["pending", "awaiting_finance", "cleared", "applied", "refund_due", "refunded", "forfeited", "carried_over"]
     amount: Decimal | None = None
     deposit_amount: Decimal | None = None
     lots_covered: int | None = None
@@ -165,9 +189,26 @@ class Deposit(ApiModel):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     row_version: int | None = None
-    holds: list[dict[str, Any]] | None = None
-    payment_intents: list[dict[str, Any]] | None = None
-    payments: list[dict[str, Any]] | None = None
+    holds: list["DepositHold"] | None = None
+    payment_intents: list["DepositPaymentIntent"] | None = None
+    payments: list["DepositPayment"] | None = None
+
+
+class DepositHold(ApiModel):
+    id: UUID
+    deposit_id: UUID
+    lot_id: UUID
+    state: Literal["leading", "won", "released"]
+    held_at: datetime | None = None
+    released_at: datetime | None = None
+    release_reason: Literal["outbid", "lost", "declined", "withdrawn"] | None = None
+    created_at: datetime | None = None
+    created_by: UUID | None = None
+    updated_at: datetime | None = None
+    updated_by: UUID | None = None
+    row_version: int | None = None
+    lot_number: str | None = None
+    lot_status: str | None = None
 
 
 class DepositCreation(ApiModel):
@@ -188,9 +229,9 @@ class PaymentIntent(ApiModel):
     id: UUID
     reference: str | None = None
     amount: Decimal | None = None
-    status: str
-    method: str | None = None
-    purpose: str | None = None
+    status: Literal["created", "sent", "waiting_pin", "checking", "succeeded", "failed", "expired", "cancelled"]
+    method: Literal["mpesa_stk", "paybill", "bank"] | None = None
+    purpose: Literal["deposit", "first_payment", "balance"] | None = None
     msisdn_e164: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -199,18 +240,39 @@ class PaymentIntent(ApiModel):
 class Payment(ApiModel):
     id: UUID
     amount: Decimal
-    method: str
-    status: str
+    method: Literal["mpesa", "bank"]
+    status: Literal["confirmed"] | None = None
     reference: str | None = None
     confirmed_at: datetime | None = None
     created_at: datetime | None = None
+
+
+class DepositPaymentIntent(PaymentIntent):
+    bidder_id: UUID | None = None
+    purpose: str | None = None
+    deposit_id: UUID | None = None
+    sale_id: UUID | None = None
+    msisdn_e164: str | None = None
+    expires_at: datetime | None = None
+    failure_reason: str | None = None
+    row_version: int | None = None
+
+
+class DepositPayment(Payment):
+    bidder_id: UUID | None = None
+    payment_intent_id: UUID | None = None
+    source_msisdn_e164: str | None = None
+    source_account_masked: str | None = None
+    mpesa_transaction_id: UUID | None = None
+    bank_transfer_id: UUID | None = None
+    ledger_transaction_id: UUID | None = None
 
 
 class BankTransfer(ApiModel):
     id: UUID
     payment_intent_id: UUID | None = None
     amount: Decimal | None = None
-    status: str
+    status: Literal["reported", "matched", "queried", "confirmed", "rejected"]
     reference: str | None = None
     transfer_date: date | None = None
     created_at: datetime | None = None
@@ -220,9 +282,9 @@ class Refund(ApiModel):
     id: UUID
     deposit_id: UUID | None = None
     amount: Decimal | None = None
-    method: str | None = None
+    method: Literal["mpesa_b2c", "bank"] | None = None
     destination_masked: str | None = None
-    status: str
+    status: Literal["initiated", "sent", "received", "failed", "exception", "completed", "cancelled"]
     initiated_at: datetime | None = None
     due_by: date | None = None
     completed_at: datetime | None = None
@@ -241,11 +303,11 @@ class Sale(ApiModel):
 class Booking(ApiModel):
     id: UUID
     yard_id: UUID
-    kind: str
+    kind: Literal["yard_visit", "video_tour"]
     starts_at: datetime
     ends_at: datetime
-    status: str
-    channel: str | None = None
+    status: Literal["booked", "checked_in", "attended", "no_show", "cancelled", "moved"]
+    channel: Literal["web", "phone_staff"] | None = None
     created_at: datetime | None = None
 
 
@@ -259,10 +321,10 @@ class WatchlistItem(ApiModel):
 class Notification(ApiModel):
     id: UUID
     template_code: str
-    channel: str
+    channel: Literal["sms", "email", "in_app"]
     payload: dict[str, Any] | None = None
     to_address: str | None = None
-    status: str
+    status: Literal["queued", "sent", "delivered", "failed"]
     queued_at: datetime | None = None
     sent_at: datetime | None = None
     delivered_at: datetime | None = None
@@ -284,8 +346,12 @@ class Document(ApiModel):
     id: UUID
     owner_type: str
     owner_id: UUID
-    kind: str
-    visibility: str
+    kind: Literal[
+        "valuation_report", "inspection_report", "instruction_letter", "bank_slip", "agreement",
+        "sale_confirmation", "bill_of_sale", "release_letter", "statement", "terms", "spreadsheet",
+        "data_export", "other",
+    ]
+    visibility: Literal["public", "staff", "owner"]
     filename: str | None = None
     mime_type: str | None = None
     size_bytes: int | None = None
@@ -303,7 +369,7 @@ class GatePass(ApiModel):
     valid_from: datetime | None = None
     valid_until: datetime | None = None
     yard_id: UUID
-    status: str
+    status: Literal["active", "used", "expired", "revoked", "replaced"]
     issued_at: datetime | None = None
     collector_name: str | None = None
     collector_id_last4: str | None = None
