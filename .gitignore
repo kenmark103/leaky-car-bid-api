@@ -6,3 +6,4 @@ storage/
 var/
 *.egg-info/
 .venv/
+mockup.html
