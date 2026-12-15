@@ -12,4 +12,7 @@ REPRESENTATIVE_SUCCESS_PAYLOADS = {
 }
 
 
-SENSITIVE_FIELD_MARKERS = ("_enc", "_hash", "raw", "secret", "password")
+# `secret` is intentionally excluded here because staff MFA enrollment returns
+# a one-time TOTP bootstrap secret to the enrolling staff member. Encrypted
+# storage fields, hashes, provider payloads, and passwords remain prohibited.
+SENSITIVE_FIELD_MARKERS = ("_enc", "_hash", "raw", "password")
