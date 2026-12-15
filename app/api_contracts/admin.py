@@ -65,7 +65,6 @@ class StaffOtpChallenge(ApiModel):
     challenge_token: str
     expires_in_seconds: int
     mfa_required: bool
-    dev_code: str | None = None
 
 
 class StaffAuth(ApiModel):
