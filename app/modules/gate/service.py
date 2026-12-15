@@ -1,3 +1,6 @@
+import secrets
+from app.core.errors import DomainError
+from app.core.deps import assert_yard_access, bind_actor
 from app.core.security import sha256_hex
 from . import repo
 
@@ -11,4 +14,26 @@ async def scan(handle, payload):
     data["plate"] = data.pop("plate_seen")
     return await repo.use(handle, data)
 async def passes(handle, bidder_id=None): return {"items": await repo.list_passes(handle, bidder_id), "next_cursor": None}
+
+async def cancel(handle, pass_id, payload):
+    existing = await repo.get_pass(handle, pass_id)
+    if existing:
+        await assert_yard_access(handle, str(existing["yard_id"]))
+    row = await repo.cancel(handle, pass_id, payload.reason)
+    if not row: raise DomainError(404, "not_found", "Active gate pass not found")
+    return row
+
+async def qr(handle, pass_id):
+    row = await repo.get_pass(handle, pass_id)
+    if not row: raise DomainError(404, "not_found", "Gate pass not found")
+    return {"id": str(row["id"]), "code": row["code"], "payload": f"LEAKEYBID:{row['code']}"}
+
+async def reissue(handle, pass_id, payload):
+    old = await repo.get_pass(handle, pass_id)
+    if not old: raise DomainError(404, "not_found", "Gate pass not found")
+    if old["status"] != "active": raise DomainError(409, "invalid_state", "Only an active gate pass can be reissued")
+    handle.ctx.approval_id = payload.approval_id
+    await bind_actor(handle)
+    token = secrets.token_urlsafe(32)
+    return await repo.reissue(handle, old, payload.model_dump(), token, "GP-" + secrets.token_hex(2).upper())
 

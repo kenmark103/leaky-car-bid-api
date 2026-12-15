@@ -113,3 +113,8 @@ async def update_closure(handle: TxHandle, closure_id: str, payload) -> dict:
     if row is None:
         raise DomainError(409, "stale_version", "Yard closure was changed by someone else; reload and retry")
     return row
+
+async def todays_bookings(handle: TxHandle, yard_id: str) -> dict:
+    if not is_uuid(yard_id): raise DomainError(404, "not_found", "Yard not found")
+    if await repo.get_yard(handle, yard_id) is None: raise DomainError(404, "not_found", "Yard not found")
+    return {"items": await repo.todays_bookings(handle, yard_id), "next_cursor": None}

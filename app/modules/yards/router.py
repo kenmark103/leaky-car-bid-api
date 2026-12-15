@@ -81,3 +81,8 @@ async def create_closure(payload: schemas.ClosureCreate, handle: TxHandle = Depe
 @router.patch("/admin/yard-closures/{closure_id}", summary="Update a yard closure")
 async def update_closure(closure_id: str, payload: schemas.ClosureUpdate, handle: TxHandle = Depends(require_permission("yard.manage"))):
     return ok(await service.update_closure(handle, closure_id, payload))
+
+@router.get("/yard/{yard_id}/viewings/today")
+async def todays_viewings(yard_id: str, handle: TxHandle = Depends(require_permission("bookings.manage"))):
+    await assert_yard_access(handle, yard_id)
+    return ok(await service.todays_bookings(handle, yard_id))

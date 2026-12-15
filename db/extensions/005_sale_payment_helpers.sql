@@ -40,3 +40,29 @@ END $$;
 
 REVOKE ALL ON FUNCTION lb.api_create_sale_payment_intent(uuid, uuid, uuid, text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION lb.api_create_sale_payment_intent(uuid, uuid, uuid, text, text, text) TO leakeybid_app;
+
+CREATE OR REPLACE FUNCTION lb.api_reissue_gate_pass(
+  p_old uuid, p_code text, p_token_hash text, p_collector text, p_last4 text, p_id_hash text, p_yard uuid, p_approval uuid
+) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, lb, audit, public AS $$
+DECLARE old_pass lb.gate_passes; new_id uuid;
+BEGIN
+  SELECT * INTO old_pass FROM lb.gate_passes WHERE id = p_old FOR UPDATE;
+  IF NOT FOUND OR old_pass.status <> 'active' THEN RAISE EXCEPTION 'only an active gate pass can be reissued' USING ERRCODE = 'P0001'; END IF;
+  INSERT INTO lb.gate_passes (sale_id, code, qr_token_hash, collector_name, collector_id_last4, collector_id_hash, valid_from, valid_until, yard_id, status, issued_at, replaces_id, reissue_approval_id)
+  VALUES (old_pass.sale_id, p_code, p_token_hash, p_collector, p_last4, p_id_hash, clock_timestamp(), clock_timestamp() + interval '3 days', p_yard, 'active', clock_timestamp(), p_old, p_approval)
+  RETURNING id INTO new_id;
+  UPDATE lb.gate_passes SET status = 'replaced' WHERE id = p_old;
+  RETURN new_id;
+END $$;
+
+CREATE OR REPLACE FUNCTION lb.api_cancel_gate_pass(p_pass uuid, p_reason text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, lb, audit, public AS $$
+DECLARE v_id uuid;
+BEGIN
+  UPDATE lb.gate_passes SET status = 'revoked', revoked_at = clock_timestamp(), revoked_by = audit.actor(), revoke_reason = p_reason
+   WHERE id = p_pass AND status = 'active' RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+
+REVOKE ALL ON FUNCTION lb.api_reissue_gate_pass(uuid, text, text, text, text, text, uuid, uuid), lb.api_cancel_gate_pass(uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lb.api_reissue_gate_pass(uuid, text, text, text, text, text, uuid, uuid), lb.api_cancel_gate_pass(uuid, text) TO leakeybid_backoffice;

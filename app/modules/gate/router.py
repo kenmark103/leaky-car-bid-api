@@ -17,4 +17,13 @@ async def scan(payload: schemas.GateScan, handle: TxHandle = Depends(require_per
     return ok(await service.scan(handle, payload))
 @router.get("/admin/gate-passes")
 async def admin(handle: TxHandle = Depends(require_permission("gate.issue"))): return ok(await service.passes(handle))
+@router.post("/admin/gate-passes/{pass_id}/reissue", status_code=201)
+async def reissue(pass_id: str, payload: schemas.GatePassReissue, handle: TxHandle = Depends(require_permission("gate.issue"))):
+    await assert_yard_access(handle, payload.yard_id)
+    handle.ctx.approval_id = payload.approval_id
+    return ok(await service.reissue(handle, pass_id, payload), 201)
+@router.post("/admin/gate-passes/{pass_id}/cancel")
+async def cancel(pass_id: str, payload: schemas.GatePassCancel, handle: TxHandle = Depends(require_permission("gate.issue"))): return ok(await service.cancel(handle, pass_id, payload))
+@router.get("/admin/gate-passes/{pass_id}/qr")
+async def qr(pass_id: str, handle: TxHandle = Depends(require_permission("gate.issue"))): return ok(await service.qr(handle, pass_id))
 

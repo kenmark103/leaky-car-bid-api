@@ -13,6 +13,7 @@ RULES_COLS = (
     "created_at, updated_at, row_version"
 )
 CLOSURE_COLS = "id, yard_id, date, reason, bookings_moved, created_at, updated_at, row_version"
+BOOKING_COLS = "b.id, b.bidder_id, b.yard_id, b.kind, b.starts_at, b.ends_at, b.status, b.channel, b.booked_by_staff_id, b.created_at"
 
 
 async def list_yards(handle: TxHandle, page: PageParams, active_only: bool, q: str | None) -> dict:
@@ -157,6 +158,10 @@ async def get_closure(handle: TxHandle, closure_id: str) -> dict | None:
         text(f"SELECT {CLOSURE_COLS} FROM lb.yard_closures WHERE id = :id"), {"id": closure_id}
     )).mappings().first()
     return dict(row) if row else None
+
+async def todays_bookings(handle: TxHandle, yard_id: str) -> list[dict]:
+    rows = (await handle.conn.execute(text(f"SELECT {BOOKING_COLS}, u.full_name AS bidder_name FROM lb.viewing_bookings b LEFT JOIN lb.bidders u ON u.id = b.bidder_id WHERE b.yard_id = CAST(:yard AS uuid) AND b.starts_at::date = current_date AND b.status IN ('booked','checked_in') ORDER BY b.starts_at, b.id"), {"yard": yard_id})).mappings().all()
+    return [dict(r) for r in rows]
 
 
 async def insert_closure(handle: TxHandle, data: dict) -> dict:

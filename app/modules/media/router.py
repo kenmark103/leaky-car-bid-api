@@ -3,7 +3,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 
-from app.core.deps import TxHandle, require_permission
+from app.core.deps import TxHandle, assert_yard_access, require_permission
 from app.core.http import ok
 from app.modules.media import schemas, service
 
@@ -22,6 +22,15 @@ async def upload_media(
     data = await file.read()
     mime = (file.content_type or "application/octet-stream").lower()
     return ok(await service.upload_media(handle, listing_id, kind, shot_type_code, sort_order, data, file.filename, mime), status_code=201)
+
+@router.post("/yard/{yard_id}/listings/{listing_id}/media", summary="Capture listing media in an assigned yard", status_code=201)
+async def yard_upload_media(
+    yard_id: str, listing_id: str, file: UploadFile = File(...), shot_type_code: str | None = Form(default=None), sort_order: int | None = Form(default=None),
+    handle: TxHandle = Depends(require_permission("yard.media")),
+):
+    await assert_yard_access(handle, yard_id)
+    data = await file.read()
+    return ok(await service.upload_media(handle, listing_id, "photo", shot_type_code, sort_order, data, file.filename, (file.content_type or "image/jpeg").lower()), status_code=201)
 
 
 @router.get("/admin/listings/{listing_id}/media", summary="List listing media")
