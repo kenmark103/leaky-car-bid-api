@@ -1,0 +1,14 @@
+from fastapi import APIRouter, Depends
+from app.core.deps import TxHandle, current_bidder, idempotency_key, require_permission
+from app.core.http import ok
+from . import schemas, service
+router = APIRouter(tags=["refunds"])
+@router.post("/me/refunds", status_code=201)
+async def create(payload: schemas.RefundCreate, key: str = Depends(idempotency_key), handle: TxHandle = Depends(current_bidder)): return ok(await service.create(handle, payload, key), 201)
+@router.get("/admin/refunds/{refund_id}")
+async def get(refund_id: str, handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.get(handle, refund_id))
+@router.post("/admin/refunds/{refund_id}/payout")
+async def start(refund_id: str, handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.start(handle, refund_id))
+@router.post("/admin/refund-attempts/{attempt_id}/result")
+async def result(attempt_id: str, payload: schemas.PayoutResult, handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.record(handle, attempt_id, payload))
+

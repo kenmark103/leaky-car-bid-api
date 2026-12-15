@@ -7,6 +7,7 @@ DOC_COLS = (
     "id, owner_type, owner_id, kind, visibility, storage_key, filename, mime_type, size_bytes, signed, signed_at, "
     "supersedes_id, created_at, created_by, updated_at, updated_by, row_version"
 )
+DOC_CHAIN_COLS = "d.id, d.owner_type, d.owner_id, d.kind, d.visibility, d.storage_key, d.filename, d.mime_type, d.size_bytes, d.signed, d.signed_at, d.supersedes_id, d.created_at, d.updated_at, d.row_version"
 
 
 async def insert_document(handle: TxHandle, data: dict) -> dict:
@@ -61,8 +62,8 @@ async def newer_versions(handle: TxHandle, document_id: str) -> list[dict]:
     rows = (await handle.conn.execute(
         text(
             "WITH RECURSIVE chain AS ("
-            "SELECT d.* , 0 AS depth FROM lb.documents d WHERE d.supersedes_id = :id "
-            "UNION ALL SELECT d.*, c.depth + 1 FROM lb.documents d JOIN chain c ON d.supersedes_id = c.id WHERE c.depth < 50) "
+            f"SELECT {DOC_CHAIN_COLS}, 0 AS depth FROM lb.documents d WHERE d.supersedes_id = :id "
+            f"UNION ALL SELECT {DOC_CHAIN_COLS}, c.depth + 1 FROM lb.documents d JOIN chain c ON d.supersedes_id = c.id WHERE c.depth < 50) "
             "SELECT id, owner_type, owner_id, kind, visibility, storage_key, filename, mime_type, size_bytes, signed, "
             "signed_at, supersedes_id, created_at, updated_at, row_version FROM chain ORDER BY depth"
         ),
@@ -75,8 +76,8 @@ async def older_versions(handle: TxHandle, document_id: str) -> list[dict]:
     rows = (await handle.conn.execute(
         text(
             "WITH RECURSIVE chain AS ("
-            "SELECT d.*, 0 AS depth FROM lb.documents d WHERE d.id = :id "
-            "UNION ALL SELECT d.*, c.depth + 1 FROM lb.documents d JOIN chain c ON d.id = c.supersedes_id WHERE c.depth < 50) "
+            f"SELECT {DOC_CHAIN_COLS}, 0 AS depth FROM lb.documents d WHERE d.id = :id "
+            f"UNION ALL SELECT {DOC_CHAIN_COLS}, c.depth + 1 FROM lb.documents d JOIN chain c ON d.id = c.supersedes_id WHERE c.depth < 50) "
             "SELECT id, owner_type, owner_id, kind, visibility, storage_key, filename, mime_type, size_bytes, signed, "
             "signed_at, supersedes_id, created_at, updated_at, row_version FROM chain WHERE depth > 0 ORDER BY depth"
         ),
