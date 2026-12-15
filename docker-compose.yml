@@ -1,0 +1,93 @@
+name: leakeybid
+
+services:
+  db:
+    image: postgres:16
+    container_name: leakeybid-db
+    environment:
+      POSTGRES_USER: ${LB_DB_OWNER_USER:-postgres}
+      POSTGRES_PASSWORD: ${LB_DB_OWNER_PASSWORD:-leakeybid_owner_dev_pw}
+      POSTGRES_DB: ${LB_DB_NAME:-leakeybid}
+      LB_DB_OWNER_USER: ${LB_DB_OWNER_USER:-postgres}
+      LB_DB_NAME: ${LB_DB_NAME:-leakeybid}
+      LB_DB_OWNER_PASSWORD: ${LB_DB_OWNER_PASSWORD:-leakeybid_owner_dev_pw}
+      LB_APP_DB_PASSWORD: ${LB_APP_DB_PASSWORD:-leakeybid_app_dev_pw}
+      LB_BACKOFFICE_DB_PASSWORD: ${LB_BACKOFFICE_DB_PASSWORD:-leakeybid_backoffice_dev_pw}
+      LB_WORKER_DB_PASSWORD: ${LB_WORKER_DB_PASSWORD:-leakeybid_worker_dev_pw}
+      LB_REPORTING_DB_PASSWORD: ${LB_REPORTING_DB_PASSWORD:-leakeybid_reporting_dev_pw}
+      LB_AUDITOR_DB_PASSWORD: ${LB_AUDITOR_DB_PASSWORD:-leakeybid_auditor_dev_pw}
+    ports:
+      - "${LB_DB_PORT:-55432}:5432"
+    volumes:
+      - leakeybid_pgdata:/var/lib/postgresql/data
+      - ./db:/db:ro
+      - ./db/seed/docker_init.sh:/docker-entrypoint-initdb.d/99_leakeybid.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${LB_DB_OWNER_USER:-postgres} -d ${LB_DB_NAME:-leakeybid}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks:
+      - leakeybid_net
+
+  api:
+    build: .
+    container_name: leakeybid-api
+    environment:
+      ENV: ${ENV:-dev}
+      LB_DB_HOST: db
+      LB_DB_NAME: ${LB_DB_NAME:-leakeybid}
+      LB_APP_DB_PASSWORD: ${LB_APP_DB_PASSWORD:-leakeybid_app_dev_pw}
+      LB_BACKOFFICE_DB_PASSWORD: ${LB_BACKOFFICE_DB_PASSWORD:-leakeybid_backoffice_dev_pw}
+      LB_WORKER_DB_PASSWORD: ${LB_WORKER_DB_PASSWORD:-leakeybid_worker_dev_pw}
+      LB_REPORTING_DB_PASSWORD: ${LB_REPORTING_DB_PASSWORD:-leakeybid_reporting_dev_pw}
+      LB_AUDITOR_DB_PASSWORD: ${LB_AUDITOR_DB_PASSWORD:-leakeybid_auditor_dev_pw}
+      DATABASE_URL_APP: postgresql+asyncpg://lb_app_login:${LB_APP_DB_PASSWORD:-leakeybid_app_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
+      DATABASE_URL_BACKOFFICE: postgresql+asyncpg://lb_backoffice_login:${LB_BACKOFFICE_DB_PASSWORD:-leakeybid_backoffice_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
+      DATABASE_URL_WORKER: postgresql+asyncpg://lb_worker_login:${LB_WORKER_DB_PASSWORD:-leakeybid_worker_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
+      DATABASE_URL_REPORTING: postgresql+asyncpg://lb_reporting_login:${LB_REPORTING_DB_PASSWORD:-leakeybid_reporting_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
+      DATABASE_URL_AUDITOR: postgresql+asyncpg://lb_auditor_login:${LB_AUDITOR_DB_PASSWORD:-leakeybid_auditor_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
+      DATABASE_URL_OWNER: postgresql+asyncpg://${LB_DB_OWNER_USER:-postgres}:${LB_DB_OWNER_PASSWORD:-leakeybid_owner_dev_pw}@db:5432/${LB_DB_NAME:-leakeybid}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me-please-32bytes-min}
+      JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-60}
+      JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-30}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-SlIH1vGvQsvrzPqLKroaNeicJpUpGVefxiek0PoSzPs=}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      MPESA_MODE: ${MPESA_MODE:-fake}
+      MPESA_CONSUMER_KEY: ${MPESA_CONSUMER_KEY:-fake-consumer-key}
+      MPESA_CONSUMER_SECRET: ${MPESA_CONSUMER_SECRET:-fake-consumer-secret}
+      MPESA_SHORTCODE: ${MPESA_SHORTCODE:-174379}
+      MPESA_PASSKEY: ${MPESA_PASSKEY:-fake-passkey}
+      MPESA_CALLBACK_URL: ${MPESA_CALLBACK_URL:-http://localhost:18080/api/v1/hooks/mpesa}
+      MPESA_CALLBACK_SECRET: ${MPESA_CALLBACK_SECRET:-fake-callback-secret}
+      MPESA_B2C_SHORTCODE: ${MPESA_B2C_SHORTCODE:-600000}
+      SMS_PROVIDER: ${SMS_PROVIDER:-fake}
+      SMS_API_KEY: ${SMS_API_KEY:-fake-sms-key}
+      SMS_SENDER_ID: ${SMS_SENDER_ID:-LEAKEYBID}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      STORAGE_LOCAL_DIR: /tmp/leakeybid_storage
+      WORKER_INTERVAL_SECONDS: ${WORKER_INTERVAL_SECONDS:-5}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-10485760}
+    ports:
+      - "${LB_API_PORT:-18080}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./app:/app/app
+      - ./tests:/app/tests
+      - ./scripts:/app/scripts
+      - ./db:/db:ro
+      - ./db:/app/db:ro
+      - ./docs:/app/docs
+    networks:
+      - leakeybid_net
+
+volumes:
+  leakeybid_pgdata:
+    name: leakeybid_pgdata
+
+networks:
+  leakeybid_net:
+    name: leakeybid_net

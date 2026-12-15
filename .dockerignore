@@ -1,0 +1,12 @@
+.git
+.env
+mockup.html
+blueprint.md
+phases.md
+schema.sql
+open_questions.md
+implementation.md
+**/__pycache__
+.pytest_cache
+storage
+var
