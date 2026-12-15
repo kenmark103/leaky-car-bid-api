@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, app_tx, require_permission
-from app.core.http import COMMON_ERROR_RESPONSES, ok, wrap
+from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.settings import schemas, service
 from app.api_contracts.public import SettingsListResponse, SettingsResponse
@@ -9,12 +9,12 @@ from app.api_contracts.public import SettingsListResponse, SettingsResponse
 router = APIRouter(tags=["settings"])
 
 
-@router.get("/public/settings", summary="Current money rules, deposit tiers and increment bands", response_model=SettingsResponse, responses=COMMON_ERROR_RESPONSES)
+@router.get("/public/settings", summary="Current money rules, deposit tiers and increment bands", response_model=SettingsResponse, responses=PUBLIC_ERROR_RESPONSES)
 async def public_settings(handle: TxHandle = Depends(app_tx)):
     return wrap(await service.current(handle))
 
 
-@router.get("/public/settings/versions", summary="List settings versions (public read of rules history)", response_model=SettingsListResponse, responses=COMMON_ERROR_RESPONSES)
+@router.get("/public/settings/versions", summary="List settings versions (public read of rules history)", response_model=SettingsListResponse, responses=PUBLIC_ERROR_RESPONSES)
 async def public_settings_versions(
     status: str | None = Query(default=None),
     page: PageParams = Depends(page_params),

@@ -1,4 +1,5 @@
 import json
+import ast
 from decimal import Decimal
 
 import httpx
@@ -53,6 +54,25 @@ def test_every_r1_public_operation_has_typed_success_and_error_contracts():
         assert "AdminResource" not in operation_text
 
 
+def test_migrated_public_handlers_use_wrap_not_ok():
+    for module_name in ("catalogue", "auctions", "lots", "content", "settings", "yards", "deposits", "live"):
+        tree = ast.parse(__import__("pathlib").Path(f"app/modules/{module_name}/router.py").read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            route_paths = [
+                ast.literal_eval(dec.args[0])
+                for dec in node.decorator_list
+                if isinstance(dec, ast.Call)
+                and isinstance(dec.func, ast.Attribute)
+                and isinstance(dec.func.value, ast.Name)
+                and dec.func.value.id == "router"
+                and dec.args
+            ]
+            if route_paths and any(path.startswith("/public/") for path in route_paths):
+                assert not any(isinstance(call, ast.Name) and call.id == "ok" for call in ast.walk(node)), node.name
+
+
 @pytest.mark.asyncio
 async def test_fastapi_validates_and_filters_a_migrated_envelope():
     local = FastAPI()
@@ -104,3 +124,12 @@ def test_decimal_wire_policy_is_string_for_modelled_response():
         "server_time": "2026-01-01T00:00:00Z",
     })
     assert '"deposit_amount":"12.30"' in payload.model_dump_json()
+
+
+@pytest.mark.asyncio
+async def test_public_settings_versions_is_runtime_enveloped(client):
+    response = await client.get("/api/v1/public/settings/versions")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert set(body) == {"data"}
+    assert set(body["data"]) == {"items", "next_cursor"}

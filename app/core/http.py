@@ -8,7 +8,18 @@ from uuid import UUID
 from fastapi.responses import Response
 
 
-COMMON_ERROR_RESPONSES = {
+PUBLIC_ERROR_RESPONSES = {
+    404: {
+        "description": "The resource does not exist or is not accessible.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    422: {
+        "description": "Request validation failed.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+}
+
+ME_ERROR_RESPONSES = {
     401: {
         "description": "Missing, expired, or invalid authentication.",
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
@@ -30,6 +41,8 @@ COMMON_ERROR_RESPONSES = {
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
     },
 }
+
+COMMON_ERROR_RESPONSES = ME_ERROR_RESPONSES
 
 
 def json_default(value):

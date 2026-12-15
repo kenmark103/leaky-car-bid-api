@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, app_tx, current_bidder, idempotency_key, require_permission
-from app.core.http import COMMON_ERROR_RESPONSES, wrap, ok
+from app.core.http import PUBLIC_ERROR_RESPONSES, wrap, ok
 from app.core.pagination import PageParams, page_params
 from app.modules.deposits import schemas, service
 from app.api_contracts.public import DepositQuoteResponse
@@ -10,7 +10,7 @@ from app.api_contracts.bidder import DepositCreationResponse, DepositListRespons
 router = APIRouter(tags=["deposits"])
 
 
-@router.get("/public/lots/{lot_id}/deposit-quote", summary="Quote the required deposit tier for a lot", response_model=DepositQuoteResponse, responses=COMMON_ERROR_RESPONSES)
+@router.get("/public/lots/{lot_id}/deposit-quote", summary="Quote the required deposit tier for a lot", response_model=DepositQuoteResponse, responses=PUBLIC_ERROR_RESPONSES)
 async def deposit_quote(lot_id: str, handle: TxHandle = Depends(app_tx)):
     return wrap(await service.quote_for_lot(handle, lot_id))
 

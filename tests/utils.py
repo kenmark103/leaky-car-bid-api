@@ -70,5 +70,6 @@ async def _unused():
     return None
 def response_data(response):
     body = response.json()
-    return body["data"] if set(body) == {"data"} else body
+    assert set(body) == {"data"}, body
+    return body["data"]
 

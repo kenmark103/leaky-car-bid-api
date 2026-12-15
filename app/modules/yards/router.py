@@ -3,7 +3,7 @@ from datetime import date as DateType
 from fastapi import APIRouter, Depends, Query
 
 from app.core.deps import TxHandle, app_tx, assert_yard_access, require_permission
-from app.core.http import COMMON_ERROR_RESPONSES, ok, wrap
+from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.yards import schemas, service
 from app.api_contracts.public import YardListResponse, YardResponse
@@ -11,7 +11,7 @@ from app.api_contracts.public import YardListResponse, YardResponse
 router = APIRouter(tags=["yards"])
 
 
-@router.get("/public/yards", summary="List active yards", response_model=YardListResponse, responses=COMMON_ERROR_RESPONSES)
+@router.get("/public/yards", summary="List active yards", response_model=YardListResponse, responses=PUBLIC_ERROR_RESPONSES)
 async def public_yards(
     q: str | None = Query(default=None),
     page: PageParams = Depends(page_params),
@@ -20,7 +20,7 @@ async def public_yards(
     return wrap(await service.public_list(handle, page, q))
 
 
-@router.get("/public/yards/{yard_id}", summary="View a yard with hours, booking rules and closures", response_model=YardResponse, responses=COMMON_ERROR_RESPONSES)
+@router.get("/public/yards/{yard_id}", summary="View a yard with hours, booking rules and closures", response_model=YardResponse, responses=PUBLIC_ERROR_RESPONSES)
 async def public_yard(yard_id: str, handle: TxHandle = Depends(app_tx)):
     return wrap(await service.public_get(handle, yard_id))
 
