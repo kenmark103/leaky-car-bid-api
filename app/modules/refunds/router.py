@@ -8,7 +8,7 @@ async def create(payload: schemas.RefundCreate, key: str = Depends(idempotency_k
 @router.get("/admin/refunds/{refund_id}")
 async def get(refund_id: str, handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.get(handle, refund_id))
 @router.post("/admin/refunds/{refund_id}/payout")
-async def start(refund_id: str, handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.start(handle, refund_id))
+async def start(refund_id: str, key: str = Depends(idempotency_key), handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.start(handle, refund_id, key))
 @router.post("/admin/refund-attempts/{attempt_id}/result")
 async def result(attempt_id: str, payload: schemas.PayoutResult, handle: TxHandle = Depends(require_permission("refunds.manage"))): return ok(await service.record(handle, attempt_id, payload))
 

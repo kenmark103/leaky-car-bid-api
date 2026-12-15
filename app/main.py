@@ -116,6 +116,12 @@ def create_app() -> FastAPI:
     from app.api import register_routers
 
     register_routers(app)
+
+    # Build the contract after all module routers have been registered.
+    # FastAPI caches the result, so this remains cheap for /docs and /redoc.
+    from app.core.openapi import build_openapi
+
+    app.openapi = lambda: build_openapi(app)
     return app
 
 
