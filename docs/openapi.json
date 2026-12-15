@@ -4174,6 +4174,46 @@
         }
       }
     },
+    "/api/v1/yard/{yard_id}/viewings/today": {
+      "get": {
+        "tags": [
+          "yards"
+        ],
+        "summary": "Todays Viewings",
+        "operationId": "todays_viewings_api_v1_yard__yard_id__viewings_today_get",
+        "parameters": [
+          {
+            "name": "yard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Yard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/approval-types": {
       "get": {
         "tags": [
@@ -5314,6 +5354,65 @@
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/yard/{yard_id}/listings/{listing_id}/media": {
+      "post": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Capture listing media in an assigned yard",
+        "operationId": "yard_upload_media_api_v1_yard__yard_id__listings__listing_id__media_post",
+        "parameters": [
+          {
+            "name": "yard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Yard Id"
+            }
+          },
+          {
+            "name": "listing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Listing Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_yard_upload_media_api_v1_yard__yard_id__listings__listing_id__media_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -10890,6 +10989,56 @@
         }
       }
     },
+    "/api/v1/me/sales/{sale_id}/payment-intents": {
+      "post": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "Sale Payment Intent",
+        "operationId": "sale_payment_intent_api_v1_me_sales__sale_id__payment_intents_post",
+        "parameters": [
+          {
+            "name": "sale_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sale Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalePaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/sales": {
       "get": {
         "tags": [
@@ -11001,6 +11150,146 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/gate-passes/{pass_id}/reissue": {
+      "post": {
+        "tags": [
+          "gate"
+        ],
+        "summary": "Reissue",
+        "operationId": "reissue_api_v1_admin_gate_passes__pass_id__reissue_post",
+        "parameters": [
+          {
+            "name": "pass_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pass Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GatePassReissue"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/gate-passes/{pass_id}/cancel": {
+      "post": {
+        "tags": [
+          "gate"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_api_v1_admin_gate_passes__pass_id__cancel_post",
+        "parameters": [
+          {
+            "name": "pass_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pass Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GatePassCancel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/gate-passes/{pass_id}/qr": {
+      "get": {
+        "tags": [
+          "gate"
+        ],
+        "summary": "Qr",
+        "operationId": "qr_api_v1_admin_gate_passes__pass_id__qr_get",
+        "parameters": [
+          {
+            "name": "pass_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pass Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -11265,6 +11554,133 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Staff Create",
+        "operationId": "staff_create_api_v1_admin_bookings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffBookingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/bookings/{booking_id}/cancel": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_api_v1_admin_bookings__booking_id__cancel_post",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Booking Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCancel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/bookings/{booking_id}/reminder": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Reminder",
+        "operationId": "reminder_api_v1_admin_bookings__booking_id__reminder_post",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Booking Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/admin/reports/overview": {
@@ -11280,6 +11696,27 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/sales.csv": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Sales Csv",
+        "operationId": "sales_csv_api_v1_admin_reports_sales_csv_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -11322,6 +11759,93 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Create Template",
+        "operationId": "create_template_api_v1_admin_notification_templates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/notification-templates/{code}": {
+      "patch": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Update Template",
+        "operationId": "update_template_api_v1_admin_notification_templates__code__patch",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/admin/audit": {
@@ -11356,6 +11880,226 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/consignors/{consignor_id}/statements": {
+      "get": {
+        "tags": [
+          "statements"
+        ],
+        "summary": "List Statements",
+        "operationId": "list_statements_api_v1_admin_consignors__consignor_id__statements_get",
+        "parameters": [
+          {
+            "name": "consignor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Consignor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/consignors/{consignor_id}/statements/preview": {
+      "post": {
+        "tags": [
+          "statements"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_admin_consignors__consignor_id__statements_preview_post",
+        "parameters": [
+          {
+            "name": "consignor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Consignor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatementCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/statements/{statement_id}": {
+      "get": {
+        "tags": [
+          "statements"
+        ],
+        "summary": "Get",
+        "operationId": "get_api_v1_admin_statements__statement_id__get",
+        "parameters": [
+          {
+            "name": "statement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Statement Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/statements/{statement_id}/check": {
+      "post": {
+        "tags": [
+          "statements"
+        ],
+        "summary": "Check",
+        "operationId": "check_api_v1_admin_statements__statement_id__check_post",
+        "parameters": [
+          {
+            "name": "statement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Statement Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/statements/{statement_id}/send": {
+      "post": {
+        "tags": [
+          "statements"
+        ],
+        "summary": "Send",
+        "operationId": "send_api_v1_admin_statements__statement_id__send_post",
+        "parameters": [
+          {
+            "name": "statement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Statement Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatementSend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -12388,6 +13132,60 @@
           "file"
         ],
         "title": "Body_upload_media_api_v1_admin_listings__listing_id__media_post"
+      },
+      "Body_yard_upload_media_api_v1_yard__yard_id__listings__listing_id__media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "shot_type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shot Type Code"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_yard_upload_media_api_v1_yard__yard_id__listings__listing_id__media_post"
+      },
+      "BookingCancel": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "title": "BookingCancel"
       },
       "BookingCreate": {
         "properties": {
@@ -13658,6 +14456,21 @@
         ],
         "title": "FaqUpdate"
       },
+      "GatePassCancel": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "GatePassCancel"
+      },
       "GatePassCreate": {
         "properties": {
           "sale_id": {
@@ -13694,6 +14507,43 @@
           "collector_id_number"
         ],
         "title": "GatePassCreate"
+      },
+      "GatePassReissue": {
+        "properties": {
+          "yard_id": {
+            "type": "string",
+            "title": "Yard Id"
+          },
+          "collector_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Collector Name"
+          },
+          "collector_id_last4": {
+            "type": "string",
+            "maxLength": 4,
+            "minLength": 4,
+            "title": "Collector Id Last4"
+          },
+          "collector_id_number": {
+            "type": "string",
+            "minLength": 4,
+            "title": "Collector Id Number"
+          },
+          "approval_id": {
+            "type": "string",
+            "title": "Approval Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yard_id",
+          "collector_name",
+          "collector_id_last4",
+          "collector_id_number",
+          "approval_id"
+        ],
+        "title": "GatePassReissue"
       },
       "GateScan": {
         "properties": {
@@ -15251,6 +16101,35 @@
         ],
         "title": "RevokeRoleRequest"
       },
+      "SalePaymentRequest": {
+        "properties": {
+          "instalment_id": {
+            "type": "string",
+            "title": "Instalment Id"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "mpesa"
+          },
+          "msisdn_e164": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Msisdn E164"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instalment_id"
+        ],
+        "title": "SalePaymentRequest"
+      },
       "SettingsVersionCreate": {
         "properties": {
           "effective_from": {
@@ -15555,6 +16434,43 @@
         ],
         "title": "SettingsVersionUpdate"
       },
+      "StaffBookingCreate": {
+        "properties": {
+          "yard_id": {
+            "type": "string",
+            "title": "Yard Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "default": "visit"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "listing_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Listing Ids",
+            "default": []
+          },
+          "bidder_id": {
+            "type": "string",
+            "title": "Bidder Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yard_id",
+          "starts_at",
+          "bidder_id"
+        ],
+        "title": "StaffBookingCreate"
+      },
       "StaffLoginRequest": {
         "properties": {
           "email": {
@@ -15626,6 +16542,30 @@
         ],
         "title": "StatementBatchIn"
       },
+      "StatementCreate": {
+        "properties": {
+          "auction_id": {
+            "type": "string",
+            "title": "Auction Id"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "auction_id"
+        ],
+        "title": "StatementCreate"
+      },
       "StatementLineIn": {
         "properties": {
           "value_date": {
@@ -15650,6 +16590,45 @@
         "type": "object",
         "title": "StatementLineIn"
       },
+      "StatementSend": {
+        "properties": {
+          "sent_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent To"
+          },
+          "sent_cc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent Cc"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "title": "StatementSend"
+      },
       "SuspendRequest": {
         "properties": {
           "reason": {
@@ -15664,6 +16643,55 @@
           "reason"
         ],
         "title": "SuspendRequest"
+      },
+      "TemplateIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Code"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Body"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "channel",
+          "body"
+        ],
+        "title": "TemplateIn"
       },
       "TermsCreate": {
         "properties": {
