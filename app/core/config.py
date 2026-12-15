@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     DATABASE_URL_OWNER: str
 
     JWT_SECRET: str
-    JWT_ACCESS_MINUTES: int = 60
+    JWT_ACCESS_MINUTES: int = 15
     JWT_REFRESH_DAYS: int = 30
     FIELD_ENCRYPTION_KEY: str
 

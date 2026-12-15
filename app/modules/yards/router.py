@@ -2,7 +2,7 @@ from datetime import date as DateType
 
 from fastapi import APIRouter, Depends, Query
 
-from app.core.deps import TxHandle, app_tx, require_permission
+from app.core.deps import TxHandle, app_tx, assert_yard_access, require_permission
 from app.core.http import ok
 from app.core.pagination import PageParams, page_params
 from app.modules.yards import schemas, service
@@ -40,21 +40,25 @@ async def create_yard(payload: schemas.YardCreate, handle: TxHandle = Depends(re
 
 @router.get("/admin/yards/{yard_id}", summary="View a yard")
 async def admin_yard(yard_id: str, handle: TxHandle = Depends(require_permission("yard.manage"))):
+    await assert_yard_access(handle, yard_id)
     return ok(await service.admin_get(handle, yard_id))
 
 
 @router.patch("/admin/yards/{yard_id}", summary="Update a yard")
 async def update_yard(yard_id: str, payload: schemas.YardUpdate, handle: TxHandle = Depends(require_permission("yard.manage"))):
+    await assert_yard_access(handle, yard_id)
     return ok(await service.admin_update(handle, yard_id, payload))
 
 
 @router.put("/admin/yards/{yard_id}/hours", summary="Set opening hours")
 async def set_yard_hours(yard_id: str, payload: schemas.YardHoursUpdate, handle: TxHandle = Depends(require_permission("yard.manage"))):
+    await assert_yard_access(handle, yard_id)
     return ok({"items": await service.set_hours(handle, yard_id, payload), "next_cursor": None})
 
 
 @router.put("/admin/yards/{yard_id}/booking-rules", summary="Set booking rules")
 async def set_booking_rules(yard_id: str, payload: schemas.BookingRulesUpsert, handle: TxHandle = Depends(require_permission("yard.manage"))):
+    await assert_yard_access(handle, yard_id)
     return ok(await service.set_rules(handle, yard_id, payload))
 
 

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 
 from app.core.deps import TxHandle, app_tx, bearer_token, current_bidder
+from app.core.rate_limit import auth as auth_rate_limit
 from app.core.http import ok
 from app.modules.auth_bidder import schemas, service
 
@@ -8,22 +9,26 @@ router = APIRouter(tags=["auth_bidder"])
 
 
 @router.post("/auth/bidder/register", summary="Register a bidder and send the first OTP")
-async def register(payload: schemas.RegisterRequest, handle: TxHandle = Depends(app_tx)):
+async def register(payload: schemas.RegisterRequest, request: Request, handle: TxHandle = Depends(app_tx)):
+    auth_rate_limit(request, payload.mobile_e164)
     return ok(await service.register(handle, payload), status_code=201)
 
 
 @router.post("/auth/bidder/otp/request", summary="Request a bidder login OTP (sent on every login)")
-async def request_otp(payload: schemas.OtpRequestBody, handle: TxHandle = Depends(app_tx)):
+async def request_otp(payload: schemas.OtpRequestBody, request: Request, handle: TxHandle = Depends(app_tx)):
+    auth_rate_limit(request, payload.mobile_e164)
     return ok(await service.request_otp(handle, payload))
 
 
 @router.post("/auth/bidder/otp/verify", summary="Verify a bidder OTP and receive tokens")
-async def verify_otp(payload: schemas.OtpVerifyRequest, handle: TxHandle = Depends(app_tx)):
+async def verify_otp(payload: schemas.OtpVerifyRequest, request: Request, handle: TxHandle = Depends(app_tx)):
+    auth_rate_limit(request, payload.mobile_e164)
     return ok(await service.verify_otp(handle, payload))
 
 
 @router.post("/auth/bidder/refresh", summary="Rotate bidder tokens")
-async def refresh(payload: schemas.RefreshRequest, handle: TxHandle = Depends(app_tx)):
+async def refresh(payload: schemas.RefreshRequest, request: Request, handle: TxHandle = Depends(app_tx)):
+    auth_rate_limit(request)
     return ok(await service.refresh(handle, payload.refresh_token))
 
 

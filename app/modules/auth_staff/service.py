@@ -1,4 +1,5 @@
 import hmac
+from collections import defaultdict
 from datetime import datetime, timezone
 
 from sqlalchemy import text
@@ -22,6 +23,8 @@ from app.core.security import (
 )
 from app.integrations.sms import get_sms
 from app.modules.auth_staff import repo
+
+_wrong_codes: dict[str, int] = defaultdict(int)
 
 
 def _staff_profile(row: dict, roles: list[str], perms: list[str]) -> dict:
@@ -55,8 +58,15 @@ async def login(handle: TxHandle, email: str) -> dict:
 
 async def verify_login(handle: TxHandle, challenge_token: str, code: str, totp_code: str | None) -> dict:
     payload = decode_token(challenge_token, "staff_otp")
+    challenge_id = str(payload.get("jti") or challenge_token)
+    if _wrong_codes[challenge_id] >= 5:
+        raise DomainError(429, "staff_login_locked", "Too many wrong sign-in codes; request a new code")
     if not hmac.compare_digest(sha256_hex(code), str(payload.get("code_hash", ""))):
+        _wrong_codes[challenge_id] += 1
+        if _wrong_codes[challenge_id] >= 5:
+            raise DomainError(429, "staff_login_locked", "Too many wrong sign-in codes; request a new code")
         raise DomainError(401, "invalid_code", "The sign-in code is incorrect")
+    _wrong_codes.pop(challenge_id, None)
     staff = await repo.find_staff_by_id(handle, payload["sub"], with_secret=True)
     if staff is None or staff["status"] != "active":
         raise DomainError(401, "invalid_credentials", "Staff account is not active")

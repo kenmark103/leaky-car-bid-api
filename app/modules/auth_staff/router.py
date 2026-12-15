@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from app.core.deps import TxHandle, backoffice_tx, current_staff
+from app.core.rate_limit import auth as auth_rate_limit
 from app.core.http import ok
 from app.modules.auth_staff import schemas, service
 
@@ -8,12 +9,14 @@ router = APIRouter(tags=["auth_staff"])
 
 
 @router.post("/auth/staff/login", summary="Start staff sign-in (email OTP)")
-async def login(payload: schemas.StaffLoginRequest, handle: TxHandle = Depends(backoffice_tx)):
+async def login(payload: schemas.StaffLoginRequest, request: Request, handle: TxHandle = Depends(backoffice_tx)):
+    auth_rate_limit(request, payload.email)
     return ok(await service.login(handle, str(payload.email)))
 
 
 @router.post("/auth/staff/login/verify", summary="Verify staff email OTP and optional TOTP")
-async def verify_login(payload: schemas.StaffLoginVerifyRequest, handle: TxHandle = Depends(backoffice_tx)):
+async def verify_login(payload: schemas.StaffLoginVerifyRequest, request: Request, handle: TxHandle = Depends(backoffice_tx)):
+    auth_rate_limit(request)
     return ok(await service.verify_login(handle, payload.challenge_token, payload.code, payload.totp_code))
 
 

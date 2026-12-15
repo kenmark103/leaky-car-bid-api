@@ -74,7 +74,7 @@ async def register(handle: TxHandle, payload) -> dict:
 async def request_otp(handle: TxHandle, payload) -> dict:
     bidder = await repo.find_bidder_by_mobile(handle, payload.mobile_e164)
     if bidder is None:
-        raise DomainError(404, "bidder_not_found", "No bidder account with that mobile number")
+        return {"otp_challenge_id": None, "mobile_e164": payload.mobile_e164, "expires_in_seconds": 300, "dev_code": None}
     if bidder["status"] == "suspended":
         raise DomainError(403, "bidder_suspended", "This bidder account is suspended")
     if bidder["status"] != "active":
