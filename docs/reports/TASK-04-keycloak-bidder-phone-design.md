@@ -64,8 +64,9 @@ and policy values are supplied. This does not restore the removed API routes.
 
 - `infra/keycloak/sms-extension/`: Maven Keycloak Authenticator SPI module.
 - `infra/keycloak/sms-extension/src/main/java/com/leakeybid/keycloak/sms/LeakeyBidOtpAuthenticator.java`:
-  six-digit, single-use OTPs with expiry, resend cooldown, invalidation of the
-  previous code, and persisted Keycloak authentication-session attempt counts.
+  phone-first lookup by `mobile_e164`, followed by six-digit, single-use OTPs
+  with expiry, resend cooldown, invalidation of the previous code, and persisted
+  Keycloak authentication-session attempt counts.
 - `infra/keycloak/sms-extension/src/main/java/com/leakeybid/keycloak/sms/AfricaTalkingSmsSender.java`:
   form-encoded Africa's Talking sender using environment-injected credentials.
 - `infra/keycloak/sms-extension/src/main/java/com/leakeybid/keycloak/sms/FakeSmsSender.java`:
