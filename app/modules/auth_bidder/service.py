@@ -15,6 +15,11 @@ from app.integrations.sms import get_sms
 from app.modules.auth_bidder import repo
 
 
+def _require_api_otp_disabled() -> None:
+    if get_settings().KEYCLOAK_BIDDER_PHONE_ENABLED:
+        raise DomainError(410, "keycloak_required", "Bidder phone verification is handled by Keycloak")
+
+
 def _profile(row: dict) -> dict:
     return {k: row.get(k) for k in (
         "id", "bidder_number", "kind", "full_name", "email", "mobile_e164", "mobile_verified_at",
@@ -35,6 +40,7 @@ def _tokens(bidder_id: str) -> dict:
 
 
 async def register(handle: TxHandle, payload) -> dict:
+    _require_api_otp_disabled()
     bidder_number = await repo.next_bidder_number(handle)
     normalized_id = "".join(payload.id_number.split()).upper()
     data = {
@@ -72,6 +78,7 @@ async def register(handle: TxHandle, payload) -> dict:
 
 
 async def request_otp(handle: TxHandle, payload) -> dict:
+    _require_api_otp_disabled()
     bidder = await repo.find_bidder_by_mobile(handle, payload.mobile_e164)
     if bidder is None:
         return {"otp_challenge_id": None, "mobile_e164": payload.mobile_e164, "expires_in_seconds": 300, "dev_code": None}
@@ -93,6 +100,7 @@ async def request_otp(handle: TxHandle, payload) -> dict:
 
 
 async def verify_otp(handle: TxHandle, payload) -> dict:
+    _require_api_otp_disabled()
     ctx = await repo.otp_context(handle, payload.otp_challenge_id)
     if ctx is None:
         raise DomainError(422, "invalid_otp", "Sign-in code is not valid")

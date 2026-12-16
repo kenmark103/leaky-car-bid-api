@@ -69,3 +69,30 @@ async def test_staff_oidc_token_validates_issuer_audience_signature_and_expiry(m
 
 async def _async_value(value):
     return value
+
+
+def test_production_rejects_unconfigured_keycloak_sms_flow():
+    settings = Settings(
+        ENV="prod",
+        DATABASE_URL_APP="postgresql://app",
+        DATABASE_URL_BACKOFFICE="postgresql://backoffice",
+        DATABASE_URL_WORKER="postgresql://worker",
+        DATABASE_URL_REPORTING="postgresql://reporting",
+        DATABASE_URL_AUDITOR="postgresql://auditor",
+        DATABASE_URL_OWNER="postgresql://owner",
+        JWT_SECRET="x" * 32,
+        FIELD_ENCRYPTION_KEY="x" * 32,
+        MPESA_CONSUMER_KEY="real-key",
+        MPESA_CONSUMER_SECRET="real-secret",
+        MPESA_SHORTCODE="123",
+        MPESA_PASSKEY="real-pass",
+        MPESA_CALLBACK_URL="https://api.test/callback",
+        MPESA_CALLBACK_SECRET="real-callback",
+        SMS_API_KEY="real-sms",
+        SMS_PROVIDER="fake",
+        MPESA_MODE="real",
+        STORAGE_BACKEND="s3",
+        KEYCLOAK_BIDDER_PHONE_ENABLED=True,
+    )
+    with pytest.raises(RuntimeError, match="SMS_PROVIDER must be africastalking"):
+        settings.validate_runtime()

@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     KEYCLOAK_BIDDER_ISSUER: str = ""
     KEYCLOAK_STAFF_CLIENT_ID: str = "leakeybid-backoffice"
     KEYCLOAK_BIDDER_CLIENT_ID: str = "leakeybid-marketplace"
+    KEYCLOAK_BIDDER_REALM: str = "leakeybid-bidder"
+    KEYCLOAK_BIDDER_AUDIENCE: str = ""
+    KEYCLOAK_BIDDER_JWKS_URL: str = ""
+    KEYCLOAK_BIDDER_PHONE_ENABLED: bool = False
     KEYCLOAK_STAFF_AUDIENCE: str = ""
     KEYCLOAK_STAFF_JWKS_URL: str = ""
     LEGACY_STAFF_AUTH_ENABLED: bool = True
@@ -45,6 +49,12 @@ class Settings(BaseSettings):
     SMS_PROVIDER: str = "fake"
     SMS_API_KEY: str
     SMS_SENDER_ID: str = "LEAKEYBID"
+    AFRICASTALKING_BASE_URL: str = "https://api.africastalking.com/version1/messaging"
+    AFRICASTALKING_ENV: str = "sandbox"
+    AFRICASTALKING_USERNAME: str = ""
+    AFRICASTALKING_API_KEY: str = ""
+    AFRICASTALKING_SENDER_ID: str = ""
+    AFRICASTALKING_CALLBACK_URL: str = ""
 
     STORAGE_BACKEND: str = "local"
     STORAGE_LOCAL_DIR: str = "/tmp/leakeybid_storage"
@@ -100,6 +110,17 @@ class Settings(BaseSettings):
                 failures.append("KEYCLOAK_STAFF_JWKS_URL is required when Keycloak is enabled")
             if self.LEGACY_STAFF_AUTH_ENABLED:
                 failures.append("LEGACY_STAFF_AUTH_ENABLED must be false when Keycloak is enabled")
+        if self.KEYCLOAK_BIDDER_PHONE_ENABLED:
+            if self.SMS_PROVIDER.lower() != "africastalking":
+                failures.append("SMS_PROVIDER must be africastalking when Keycloak bidder phone flow is enabled")
+            for name, value in {
+                "AFRICASTALKING_USERNAME": self.AFRICASTALKING_USERNAME,
+                "AFRICASTALKING_API_KEY": self.AFRICASTALKING_API_KEY,
+                "AFRICASTALKING_SENDER_ID": self.AFRICASTALKING_SENDER_ID,
+                "AFRICASTALKING_CALLBACK_URL": self.AFRICASTALKING_CALLBACK_URL,
+            }.items():
+                if not value:
+                    failures.append(f"{name} is required when Keycloak bidder phone flow is enabled")
 
         if failures:
             raise RuntimeError("Invalid production configuration: " + "; ".join(failures))
