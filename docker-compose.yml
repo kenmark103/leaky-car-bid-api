@@ -31,13 +31,26 @@ services:
       - leakeybid_net
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.7
+    build:
+      context: ./infra/keycloak
+      dockerfile: Dockerfile
+    image: leakeybid-keycloak:26.0.7
     container_name: leakeybid-keycloak
     command: start-dev --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-leakeybid_keycloak_dev_pw}
       KC_HEALTH_ENABLED: "true"
+      KEYCLOAK_BIDDER_PHONE_ENABLED: ${KEYCLOAK_BIDDER_PHONE_ENABLED:-false}
+      SMS_PROVIDER: ${SMS_PROVIDER:-fake}
+      AFRICASTALKING_BASE_URL: ${AFRICASTALKING_BASE_URL:-https://api.sandbox.africastalking.com/version1/messaging}
+      AFRICASTALKING_ENV: ${AFRICASTALKING_ENV:-sandbox}
+      AFRICASTALKING_USERNAME: ${AFRICASTALKING_USERNAME:-}
+      AFRICASTALKING_API_KEY: ${AFRICASTALKING_API_KEY:-}
+      AFRICASTALKING_SENDER_ID: ${AFRICASTALKING_SENDER_ID:-}
+      KEYCLOAK_BIDDER_OTP_TTL_SECONDS: ${KEYCLOAK_BIDDER_OTP_TTL_SECONDS:-300}
+      KEYCLOAK_BIDDER_OTP_RESEND_COOLDOWN_SECONDS: ${KEYCLOAK_BIDDER_OTP_RESEND_COOLDOWN_SECONDS:-60}
+      KEYCLOAK_BIDDER_OTP_MAX_ATTEMPTS: ${KEYCLOAK_BIDDER_OTP_MAX_ATTEMPTS:-5}
     ports:
       - "${KEYCLOAK_PORT:-18081}:8080"
     volumes:

@@ -57,9 +57,28 @@ the bearer token and exposes identity projections (`/auth/staff/me`,
 only as unreachable transition storage and need a separate cleanup migration
 after the Keycloak flow is accepted.
 
-No Python SMS implementation or Keycloak extension is added yet. The phone flow
-remains disabled until the provider flow and policy values are supplied. This
-does not restore the removed API routes.
+The phone flow is now implemented but remains disabled until the provider flow
+and policy values are supplied. This does not restore the removed API routes.
+
+## Implemented provider paths
+
+- `infra/keycloak/sms-extension/`: Maven Keycloak Authenticator SPI module.
+- `infra/keycloak/sms-extension/src/main/java/com/leakeybid/keycloak/sms/LeakeyBidOtpAuthenticator.java`:
+  six-digit, single-use OTPs with expiry, resend cooldown, invalidation of the
+  previous code, and persisted Keycloak authentication-session attempt counts.
+- `infra/keycloak/sms-extension/src/main/java/com/leakeybid/keycloak/sms/AfricaTalkingSmsSender.java`:
+  form-encoded Africa's Talking sender using environment-injected credentials.
+- `infra/keycloak/sms-extension/src/main/java/com/leakeybid/keycloak/sms/FakeSmsSender.java`:
+  no-network development sender that never logs or returns the code.
+- `infra/keycloak/Dockerfile` and `docker-compose.yml`: compile and install the
+  provider into the Keycloak image. The provider is loaded at startup, but the
+  phone flow is disabled by default.
+- `infra/keycloak/themes/leakeybid/login/phone-otp.ftl`: provider challenge and
+  resend form.
+
+The provider image was built successfully against Keycloak 26.0.7 and startup
+logged the `leakeybid-phone-otp` factory. The flow still needs to be attached to
+the bidder realm and acceptance-tested with a real or approved sandbox sender.
 
 ## Current verification
 
@@ -68,7 +87,7 @@ does not restore the removed API routes.
 | Bidder realm/client import | Separate bidder realm and PKCE client | `infra/keycloak/realms/bidder-realm.json` present | MOCK PASS |
 | Provider-specific placeholders | Empty, disabled, production-guarded | Added to `.env.example` and `Settings` | PASS |
 | API OTP inventory | Legacy generation, persistence, `dev_code` identified and routes removed | `auth_bidder/repo.py`, schema OTP functions; no active OTP router/service | PASS / TRANSITION CLEANUP |
-| Keycloak phone flow | Extension and provider approved/working | Not present; API identity scaffolding and bidder OIDC migration prepared | BLOCKED / EXTERNAL |
+| Keycloak phone flow | Extension and provider approved/working | Provider compiles, loads in Keycloak, and is disabled by default | MOCK / EXTERNAL |
 
 ## UI handover
 

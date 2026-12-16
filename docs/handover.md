@@ -13,3 +13,15 @@ Do not invent placeholders beyond the documented development/mock values.
 | Terms ownership and version policy | Product / Legal | Recorded terms-version decision | OPEN |
 | ID timing and company evidence | Product / Legal | Recorded policy and acceptance test | OPEN |
 | Token/cookie application boundary | Architecture owner | API is the bearer-token resource server; application server owns PKCE and secure HttpOnly cookies | DECIDED / DOCUMENTED |
+## Keycloak SMS provider handover
+
+The provider implementation is under `infra/keycloak/sms-extension/` and is
+packaged by `infra/keycloak/Dockerfile`. It reads `SMS_PROVIDER`,
+`AFRICASTALKING_BASE_URL`, `AFRICASTALKING_ENV`,
+`AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY`,
+`AFRICASTALKING_SENDER_ID`, and the `KEYCLOAK_BIDDER_OTP_*` settings from the
+Keycloak container environment. `KEYCLOAK_BIDDER_PHONE_ENABLED=false` and
+`SMS_PROVIDER=fake` remain the safe defaults. The senior must approve the
+realm-flow attachment, countries/normalization, recovery policy, and real
+Africa's Talking sender credentials before enabling it.
+
