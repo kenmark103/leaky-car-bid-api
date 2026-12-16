@@ -34,6 +34,7 @@ async def lifespan(_app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    settings.validate_runtime()
     app = FastAPI(
         title="LeakeyBid API",
         version="1.0.0",
