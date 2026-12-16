@@ -72,3 +72,27 @@ not render or expect `dev_code`, `otp_challenge_id`, or API-issued OTP tokens
 after the Keycloak flow is enabled. Provider outage, cooldown, expired-code,
 wrong-code, number-edit, and recovery states must follow the approved
 Keycloak contract.
+
+## Senior review assumptions and questions
+
+The following technical defaults are prepared so implementation can continue,
+but the identity owner must confirm the policy and production values before the
+phone flow is enabled.
+
+- Assumption: local test users may be created and bound manually for `MOCK`
+  Keycloak tests. Question: which real Entra test tenant, staff account, and
+  first-login binding rule should be used?
+- Assumption: phone numbers use E.164 format. Question: which countries are
+  supported for the first release?
+- Proposed OTP defaults: five-minute expiry, 60-second resend cooldown, five
+  failed attempts, and invalidation of older codes on resend. Question: approve
+  or replace these values and the recovery/phone-change policy.
+- Assumption: Africa’s Talking starts in sandbox. Questions: which environment,
+  username, sender ID/shortcode, callback security, and production credentials
+  are approved?
+- Proposed implementation: a Keycloak Authenticator SPI/provider with runtime
+  secret injection. Question: approve this deployment and secret-management
+  approach.
+- Question: after the Keycloak flow passes acceptance tests, may we remove the
+  API bidder OTP routes and then remove the unused database OTP functions and
+  storage in a cleanup migration?
