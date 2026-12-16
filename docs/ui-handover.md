@@ -1,0 +1,16 @@
+# UI handover
+
+This file is maintained as backend phases change. It records only the UI work
+required by the approved backend contract; UI applications are out of scope for
+this implementation.
+
+## Pending
+
+- Response-envelope adoption after Phase 2.
+- Keycloak staff callback, secure-session, logout, and error states after Phase 3.
+- Keycloak bidder phone-verification states after Phase 4.
+- Resumable onboarding, terms-version refresh, and private-document states after
+  Phase 5.
+
+Each entry must include the endpoint, expected status/body, error codes, and the
+phase report that proves the backend behavior.
