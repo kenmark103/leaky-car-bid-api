@@ -25,7 +25,7 @@ async def my_deposits(
     return wrap(await service.list_my_deposits(handle, page, status=status, auction_id=auction_id))
 
 
-@router.post("/me/deposits", summary="Start a deposit for an auction lot", status_code=201, response_model=DepositCreationResponse, responses=ME_ERROR_RESPONSES)
+@router.post("/me/deposits", summary="Start a deposit for an auction lot", response_model=DepositCreationResponse, responses=ME_ERROR_RESPONSES)
 async def create_deposit(
     payload: schemas.DepositCreate,
     response: Response,
@@ -42,7 +42,7 @@ async def my_deposit(deposit_id: str, handle: TxHandle = Depends(current_bidder)
     return wrap(await service.get_my_deposit(handle, deposit_id))
 
 
-@router.post("/me/deposits/{deposit_id}/mpesa", summary="Retry M-Pesa STK push for an unpaid deposit", status_code=201, response_model=MpesaIntentResponse, responses=ME_ERROR_RESPONSES)
+@router.post("/me/deposits/{deposit_id}/mpesa", summary="Retry M-Pesa STK push for an unpaid deposit", response_model=MpesaIntentResponse, responses=ME_ERROR_RESPONSES)
 async def retry_deposit_mpesa(
     deposit_id: str,
     response: Response,
@@ -66,7 +66,7 @@ async def admin_deposits(
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(require_permission("deposits.view")),
 ):
-    return ok(
+    return wrap(
         await service.admin_list_deposits(
             handle,
             page,
@@ -81,4 +81,4 @@ async def admin_deposits(
 
 @router.get("/admin/deposits/{deposit_id}", summary="View a deposit (admin)")
 async def admin_deposit(deposit_id: str, handle: TxHandle = Depends(require_permission("deposits.view"))):
-    return ok(await service.admin_get_deposit(handle, deposit_id))
+    return wrap(await service.admin_get_deposit(handle, deposit_id))

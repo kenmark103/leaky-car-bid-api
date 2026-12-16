@@ -82,7 +82,16 @@ def ok(data=None, status_code: int = 200, headers: dict | None = None) -> LBJSON
 
 
 def wrap(data=None) -> dict:
-    return {"data": data}
+    def normalize(value):
+        if isinstance(value, Decimal):
+            return format(value, "f")
+        if isinstance(value, dict):
+            return {key: normalize(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [normalize(item) for item in value]
+        return value
+
+    return {"data": normalize(data)}
 
 
 def error_body(code: str, message: str, details=None, request_id: str | None = None) -> dict:
@@ -96,5 +105,16 @@ def error_body(code: str, message: str, details=None, request_id: str | None = N
     }
 
 
-def error_response(status_code: int, code: str, message: str, details=None, request_id: str | None = None) -> LBJSONResponse:
-    return LBJSONResponse(content=error_body(code, message, details, request_id), status_code=status_code)
+def error_response(
+    status_code: int,
+    code: str,
+    message: str,
+    details=None,
+    request_id: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> LBJSONResponse:
+    return LBJSONResponse(
+        content=error_body(code, message, details, request_id),
+        status_code=status_code,
+        headers=headers,
+    )

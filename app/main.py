@@ -87,7 +87,13 @@ def create_app() -> FastAPI:
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(request: Request, exc: StarletteHTTPException):
         code = "not_found" if exc.status_code == 404 else "http_error"
-        return error_response(exc.status_code, code, str(exc.detail), request_id=getattr(request.state, "request_id", None))
+        return error_response(
+            exc.status_code,
+            code,
+            str(exc.detail),
+            request_id=getattr(request.state, "request_id", None),
+            headers=exc.headers,
+        )
 
     @app.exception_handler(DBAPIError)
     async def db_error_handler(request: Request, exc: DBAPIError):

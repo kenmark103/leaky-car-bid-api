@@ -14,7 +14,7 @@ async def my_sales(handle: TxHandle = Depends(current_bidder)):
 async def my_sale(sale_id: str, handle: TxHandle = Depends(current_bidder)):
     return wrap(await service.one(handle, sale_id, str(handle.bidder["id"])))
 
-@router.post("/me/sales/{sale_id}/payment-intents", status_code=201, response_model=SalePaymentIntentResponse, responses=ME_ERROR_RESPONSES)
+@router.post("/me/sales/{sale_id}/payment-intents", response_model=SalePaymentIntentResponse, responses=ME_ERROR_RESPONSES)
 async def sale_payment_intent(sale_id: str, payload: schemas.SalePaymentRequest, response: Response, handle: TxHandle = Depends(current_bidder), key: str = Depends(idempotency_key)):
     body = await service.create_payment_intent(handle, sale_id, str(handle.bidder["id"]), payload, key)
     response.status_code = 200 if body["replayed"] else 201
@@ -22,5 +22,5 @@ async def sale_payment_intent(sale_id: str, payload: schemas.SalePaymentRequest,
 
 @router.get("/admin/sales")
 async def admin_sales(handle: TxHandle = Depends(require_permission("sales.view"))):
-    return ok({"items": await repo.list_all_sales(handle), "next_cursor": None})
+    return wrap({"items": await repo.list_all_sales(handle), "next_cursor": None})
 

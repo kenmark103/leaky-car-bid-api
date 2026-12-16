@@ -24,7 +24,7 @@ def _all_routes(routes):
 
 @pytest.mark.asyncio
 async def test_admin_route_declares_typed_response_model():
-    route = next(route for route in _all_routes(app.routes) if getattr(route, "path", None) == "/admin/roles")
+    route = next(route for route in _all_routes(app.routes) if getattr(route, "path", None) == "/api/v1/admin/roles")
     assert route.response_model is not None
     assert route.response_model.__name__ == "RoleListResponse"
 

@@ -33,7 +33,7 @@ async def upload_document(
         mime_type=(file.content_type or "application/octet-stream").lower(),
         supersedes_id=supersedes_id,
     )
-    return ok(doc, status_code=201)
+    return wrap(doc)
 
 
 @router.get("/admin/documents", summary="List documents")
@@ -44,17 +44,17 @@ async def list_documents(
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(require_any_permission(*DOC_PERMS)),
 ):
-    return ok(await service.list_documents(handle, page, owner_type, owner_id, kind))
+    return wrap(await service.list_documents(handle, page, owner_type, owner_id, kind))
 
 
 @router.get("/admin/documents/{document_id}", summary="View a document with its version chain")
 async def get_document(document_id: str, handle: TxHandle = Depends(require_any_permission(*DOC_PERMS))):
-    return ok(await service.get_document(handle, document_id))
+    return wrap(await service.get_document(handle, document_id))
 
 
 @router.patch("/admin/documents/{document_id}", summary="Mark a document as signed")
 async def update_document(document_id: str, payload: schemas.DocumentUpdate, handle: TxHandle = Depends(require_any_permission(*DOC_PERMS))):
-    return ok(await service.update_document(handle, document_id, payload))
+    return wrap(await service.update_document(handle, document_id, payload))
 
 
 @router.get("/me/documents", summary="List my documents", response_model=DocumentListResponse, responses=ME_ERROR_RESPONSES)

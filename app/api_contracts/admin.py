@@ -306,7 +306,10 @@ def response_model_for(path: str, method: str):
         resource = GatePass
     elif "/refund" in path:
         resource = Refund
-    base = Page[resource] if is_collection else resource
+    # Remaining admin surfaces are being migrated in batches.  Until each
+    # operation has a dedicated DTO, validate the envelope and preserve the
+    # service payload rather than silently dropping undeclared business fields.
+    base = Page[dict[str, Any]] if is_collection else dict[str, Any]
     return create_model(name, __base__=ApiResponse[base])
 
 

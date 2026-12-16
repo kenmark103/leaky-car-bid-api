@@ -42,27 +42,27 @@ async def public_faqs(topic: str | None = Query(default=None), page: PageParams 
 
 @router.get("/admin/terms", summary="List all terms versions")
 async def admin_terms(page: PageParams = Depends(page_params), handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.admin_terms(handle, page))
+    return wrap(await service.admin_terms(handle, page))
 
 
 @router.post("/admin/terms", summary="Create a draft terms version", status_code=201)
 async def create_terms(payload: schemas.TermsCreate, handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.create_terms(handle, payload), status_code=201)
+    return wrap(await service.create_terms(handle, payload))
 
 
 @router.get("/admin/terms/{version_id}", summary="View a terms version")
 async def admin_get_terms(version_id: str, handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.admin_get_terms(handle, version_id))
+    return wrap(await service.admin_get_terms(handle, version_id))
 
 
 @router.patch("/admin/terms/{version_id}", summary="Edit a draft terms version")
 async def update_terms(version_id: str, payload: schemas.TermsUpdate, handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.update_terms(handle, version_id, payload))
+    return wrap(await service.update_terms(handle, version_id, payload))
 
 
 @router.post("/admin/terms/{version_id}/publish", summary="Publish a terms version")
 async def publish_terms(version_id: str, handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.publish_terms(handle, version_id))
+    return wrap(await service.publish_terms(handle, version_id))
 
 
 @router.get("/admin/faqs", summary="List all FAQs")
@@ -71,14 +71,14 @@ async def admin_faqs(
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(require_permission("content.manage")),
 ):
-    return ok(await service.admin_faqs(handle, page, topic))
+    return wrap(await service.admin_faqs(handle, page, topic))
 
 
 @router.post("/admin/faqs", summary="Create a FAQ", status_code=201)
 async def create_faq(payload: schemas.FaqCreate, handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.create_faq(handle, payload), status_code=201)
+    return wrap(await service.create_faq(handle, payload))
 
 
 @router.patch("/admin/faqs/{faq_id}", summary="Update a FAQ")
 async def update_faq(faq_id: str, payload: schemas.FaqUpdate, handle: TxHandle = Depends(require_permission("content.manage"))):
-    return ok(await service.update_faq(handle, faq_id, payload))
+    return wrap(await service.update_faq(handle, faq_id, payload))

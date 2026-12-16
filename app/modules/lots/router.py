@@ -55,29 +55,29 @@ async def public_lot(lot_id: str, handle: TxHandle = Depends(app_tx)):
 
 @router.get("/admin/auctions/{auction_id}/lots", summary="List the lots of an auction")
 async def admin_auction_lots(auction_id: str, handle: TxHandle = Depends(require_any_permission(*READERS))):
-    return ok({"items": await service.list_lots(handle, auction_id), "next_cursor": None})
+    return wrap({"items": await service.list_lots(handle, auction_id), "next_cursor": None})
 
 
 @router.post("/admin/auctions/{auction_id}/lots", summary="Add a published listing to an auction as a lot", status_code=201)
 async def create_lot(auction_id: str, payload: schemas.LotCreate, handle: TxHandle = Depends(require_permission("lots.manage"))):
-    return ok(await service.create_lot(handle, auction_id, payload), status_code=201)
+    return wrap(await service.create_lot(handle, auction_id, payload))
 
 
 @router.post("/admin/auctions/{auction_id}/lots/reorder", summary="Reorder the scheduled lots of an auction")
 async def reorder_lots(auction_id: str, payload: schemas.LotReorder, handle: TxHandle = Depends(require_permission("lots.manage"))):
-    return ok({"items": await service.reorder_lots(handle, auction_id, payload), "next_cursor": None})
+    return wrap({"items": await service.reorder_lots(handle, auction_id, payload), "next_cursor": None})
 
 
 @router.get("/admin/lots/{lot_id}", summary="View a lot (admin)")
 async def admin_lot(lot_id: str, handle: TxHandle = Depends(require_any_permission(*READERS))):
-    return ok(await service.get_lot(handle, lot_id))
+    return wrap(await service.get_lot(handle, lot_id))
 
 
 @router.patch("/admin/lots/{lot_id}", summary="Edit a scheduled lot before the auction starts")
 async def update_lot(lot_id: str, payload: schemas.LotUpdate, handle: TxHandle = Depends(require_permission("lots.manage"))):
-    return ok(await service.update_lot(handle, lot_id, payload))
+    return wrap(await service.update_lot(handle, lot_id, payload))
 
 
 @router.post("/admin/lots/{lot_id}/withdraw", summary="Withdraw a lot with a reason")
 async def withdraw_lot(lot_id: str, payload: schemas.LotWithdraw, handle: TxHandle = Depends(require_permission("lots.manage"))):
-    return ok(await service.withdraw_lot(handle, lot_id, payload))
+    return wrap(await service.withdraw_lot(handle, lot_id, payload))

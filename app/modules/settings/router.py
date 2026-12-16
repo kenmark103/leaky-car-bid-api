@@ -29,44 +29,44 @@ async def admin_versions(
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(require_permission("settings.manage")),
 ):
-    return ok(await service.list_versions(handle, page, status))
+    return wrap(await service.list_versions(handle, page, status))
 
 
 @router.post("/admin/settings/versions", summary="Create a draft settings version", status_code=201)
 async def create_version(payload: schemas.SettingsVersionCreate, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.create_version(handle, payload), status_code=201)
+    return wrap(await service.create_version(handle, payload))
 
 
 @router.get("/admin/settings/versions/{version_id}", summary="View a settings version")
 async def get_version(version_id: str, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.get_version(handle, version_id))
+    return wrap(await service.get_version(handle, version_id))
 
 
 @router.patch("/admin/settings/versions/{version_id}", summary="Edit a draft settings version")
 async def update_version(version_id: str, payload: schemas.SettingsVersionUpdate, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.update_version(handle, version_id, payload))
+    return wrap(await service.update_version(handle, version_id, payload))
 
 
 @router.post("/admin/settings/versions/{version_id}/publish", summary="Publish a settings version (needs approved settings_change)")
 async def publish_version(version_id: str, payload: schemas.PublishSettingsRequest, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.publish_version(handle, version_id, payload))
+    return wrap(await service.publish_version(handle, version_id, payload))
 
 
 @router.post("/admin/settings/versions/{version_id}/tiers", summary="Add a deposit tier to a draft version", status_code=201)
 async def create_tier(version_id: str, payload: schemas.DepositTierCreate, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.create_tier(handle, version_id, payload), status_code=201)
+    return wrap(await service.create_tier(handle, version_id, payload))
 
 
 @router.patch("/admin/settings/versions/{version_id}/tiers/{tier_id}", summary="Edit a deposit tier in a draft version")
 async def update_tier(version_id: str, tier_id: str, payload: schemas.DepositTierUpdate, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.update_tier(handle, version_id, tier_id, payload))
+    return wrap(await service.update_tier(handle, version_id, tier_id, payload))
 
 
 @router.post("/admin/settings/versions/{version_id}/increment-bands", summary="Add an increment band to a draft version", status_code=201)
 async def create_band(version_id: str, payload: schemas.IncrementBandCreate, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.create_band(handle, version_id, payload), status_code=201)
+    return wrap(await service.create_band(handle, version_id, payload))
 
 
 @router.patch("/admin/settings/versions/{version_id}/increment-bands/{band_id}", summary="Edit an increment band in a draft version")
 async def update_band(version_id: str, band_id: str, payload: schemas.IncrementBandUpdate, handle: TxHandle = Depends(require_permission("settings.manage"))):
-    return ok(await service.update_band(handle, version_id, band_id, payload))
+    return wrap(await service.update_band(handle, version_id, band_id, payload))

@@ -146,6 +146,8 @@ def build_openapi(app) -> dict[str, Any]:
         "404": _error_response("The resource does not exist or is not accessible.", "#/components/schemas/ErrorEnvelope"),
         "409": _error_response("The request conflicts with current state or an earlier idempotent request.", "#/components/schemas/ErrorEnvelope"),
         "422": _error_response("Request validation failed.", "#/components/schemas/ErrorEnvelope"),
+        "429": _error_response("The request was rate limited.", "#/components/schemas/ErrorEnvelope"),
+        "500": _error_response("The server could not complete the request.", "#/components/schemas/ErrorEnvelope"),
     }
 
     for path, path_item in schema.get("paths", {}).items():
@@ -190,6 +192,8 @@ def build_openapi(app) -> dict[str, Any]:
                 operation["responses"].setdefault("422", error_refs["422"])
             if method_upper != "GET" and (protected_bidder or protected_staff):
                 operation["responses"].setdefault("409", error_refs["409"])
+            operation["responses"].setdefault("429", error_refs["429"])
+            operation["responses"].setdefault("500", error_refs["500"])
 
             if (method_upper, path) in REPLAY_SENSITIVE:
                 params = operation.setdefault("parameters", [])

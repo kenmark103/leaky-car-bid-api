@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from app.core.openapi import REPLAY_SENSITIVE, build_route_inventory
+from app.core.http import json_default
 from app.main import app
 
 from .contract_fixtures import REPRESENTATIVE_SUCCESS_PAYLOADS, SENSITIVE_FIELD_MARKERS
@@ -155,3 +156,9 @@ def test_checked_in_openapi_artifact_is_present():
     artifact = Path(__file__).parents[1] / "docs" / "openapi.json"
     assert artifact.exists()
     assert json.loads(artifact.read_text(encoding="utf-8"))["openapi"].startswith("3.")
+
+
+def test_checked_in_openapi_artifact_matches_fresh_export():
+    artifact = Path(__file__).parents[1] / "docs" / "openapi.json"
+    expected = json.dumps(app.openapi(), indent=2, default=json_default)
+    assert artifact.read_text(encoding="utf-8") == expected

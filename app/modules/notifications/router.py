@@ -19,16 +19,16 @@ async def mine(handle: TxHandle = Depends(current_bidder)):
 @router.get("/admin/notification-templates")
 async def templates(handle: TxHandle = Depends(require_permission("notifications.manage"))):
     rows = (await handle.conn.execute(text("SELECT code, channel, subject, body, created_at, updated_at, row_version FROM lb.notification_templates ORDER BY code"))).mappings().all()
-    return ok({"items": [dict(x) for x in rows], "next_cursor": None})
+    return wrap({"items": [dict(x) for x in rows], "next_cursor": None})
 @router.post("/admin/notification-templates", status_code=201)
 async def create_template(payload: TemplateIn, handle: TxHandle = Depends(require_permission("notifications.manage"))):
     data = payload.model_dump(exclude={"row_version"})
     row = (await handle.conn.execute(text("INSERT INTO lb.notification_templates (code, channel, subject, body) VALUES (:code, :channel, :subject, :body) RETURNING code, channel, subject, body, created_at, updated_at, row_version"), data)).mappings().one()
-    return ok(dict(row), 201)
+    return wrap(dict(row))
 @router.patch("/admin/notification-templates/{code}")
 async def update_template(code: str, payload: TemplateIn, handle: TxHandle = Depends(require_permission("notifications.manage"))):
     data = payload.model_dump(exclude={"code", "row_version"})
     expected = payload.row_version if payload.row_version is not None else 1
     row = (await handle.conn.execute(text("UPDATE lb.notification_templates SET channel = :channel, subject = :subject, body = :body WHERE code = :code AND row_version = :row_version RETURNING code, channel, subject, body, created_at, updated_at, row_version"), {**data, "code": code, "row_version": expected})).mappings().first()
-    return ok(dict(row) if row else {})
+    return wrap(dict(row) if row else {})
 

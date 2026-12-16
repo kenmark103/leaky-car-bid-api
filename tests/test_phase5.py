@@ -17,7 +17,7 @@ async def auction_with_lot(client, admin_headers, reviewer_headers, label: str) 
         headers=manager["headers"],
     )
     assert created.status_code == 201, created.text
-    auction_id = created.json()["id"]
+    auction_id = response_data(created)["id"]
 
     base = await make_base(client, admin_headers, with_listing=True)
     listing = await publish_listing(client, admin_headers, reviewer_headers, base)
@@ -27,7 +27,7 @@ async def auction_with_lot(client, admin_headers, reviewer_headers, label: str) 
         headers=manager["headers"],
     )
     assert lot.status_code == 201, lot.text
-    lot_id = lot.json()["id"]
+    lot_id = response_data(lot)["id"]
 
     published = await client.post(f"/api/v1/admin/auctions/{auction_id}/publish", headers=manager["headers"])
     assert published.status_code == 200, published.text
@@ -102,7 +102,7 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
         headers={"x-mpesa-signature": callback_signature(raw), "content-type": "application/json"},
     )
     assert callback.status_code == 200, callback.text
-    assert callback.json()["payment_id"]
+    assert response_data(callback)["payment_id"]
 
     after = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
     assert after.status_code == 200, after.text
@@ -179,7 +179,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers=admin_headers,
     )
     assert imported.status_code == 201, imported.text
-    line_id = imported.json()["items"][0]["id"]
+    line_id = response_data(imported)["items"][0]["id"]
 
     matched = await client.post(
         f"/api/v1/admin/bank-transfers/{transfer_id}/match",
@@ -187,7 +187,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**admin_headers, "Idempotency-Key": f"match-{uuid.uuid4()}"},
     )
     assert matched.status_code == 200, matched.text
-    approval = matched.json()["approval_request"]
+    approval = response_data(matched)["approval_request"]
     assert approval and approval["status"] == "pending"
 
     still = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
@@ -207,7 +207,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**admin_headers, "Idempotency-Key": f"confirm-{uuid.uuid4()}"},
     )
     assert confirmed.status_code == 200, confirmed.text
-    assert confirmed.json()["payment"]["id"]
+    assert response_data(confirmed)["payment"]["id"]
 
     cleared = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
     assert response_data(cleared)["status"] == "cleared"
@@ -217,7 +217,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
     other = await register_bidder(client, full_name="Other Bidder")
     other_headers = auth_header(other["access_token"])
     assert (await client.get(f"/api/v1/me/payment-intents/{intent_id}", headers=other_headers)).status_code == 404
-    payment_id = confirmed.json()["payment"]["id"]
+    payment_id = response_data(confirmed)["payment"]["id"]
     assert (await client.get(f"/api/v1/me/payments/{payment_id}", headers=other_headers)).status_code == 404
     assert response_data(await client.get("/api/v1/me/payments", headers=other_headers))["items"] == []
 
@@ -235,4 +235,4 @@ async def test_deposit_writes_require_idempotency_key(client):
         headers=headers,
     )
     assert missing.status_code == 400, missing.text
-    assert missing.json()["error"]["code"] == "idempotency_key_required"
+    assert response_data(missing)["error"]["code"] == "idempotency_key_required"

@@ -44,6 +44,7 @@ def register_routers(app: FastAPI) -> None:
         app.include_router(module.router, prefix="/api/v1")
 
     from fastapi.routing import APIRoute
+    from fastapi.utils import create_cloned_field, create_model_field
     from app.api_contracts.admin import response_model_for
 
     def apply(route_group, prefix: str = ""):
@@ -60,6 +61,13 @@ def register_routers(app: FastAPI) -> None:
                 continue
             if path.endswith(".csv") or path.endswith("/stream"):
                 continue
-            route.response_model = response_model_for(path, next(iter(route.methods or {"GET"})))
+            model = response_model_for(path, next(iter(route.methods or {"GET"})))
+            route.response_model = model
+            route.response_field = create_model_field(
+                name=f"Response_{route.unique_id}",
+                type_=model,
+                mode="serialization",
+            )
+            route.secure_cloned_response_field = create_cloned_field(route.response_field)
 
     apply(app.routes)

@@ -9,7 +9,10 @@ from pydantic import BaseModel, ConfigDict
 class ApiModel(BaseModel):
     """Base for public DTOs; unknown database columns are never serialized."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(
+        extra="ignore",
+        json_encoders={Decimal: lambda value: format(value, "f")},
+    )
 
 
 T = TypeVar("T")

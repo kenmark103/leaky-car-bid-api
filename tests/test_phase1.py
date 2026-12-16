@@ -26,7 +26,7 @@ async def test_bidder_register_otp_token_refresh_logout(client):
         json={"otp_challenge_id": reg_body["otp_challenge_id"], "mobile_e164": mobile, "code": "000000"},
     )
     assert bad.status_code == 422
-    assert bad.json()["error"]["code"] == "invalid_otp"
+    assert response_data(bad)["error"]["code"] == "invalid_otp"
 
     verified = await client.post(
         "/api/v1/auth/bidder/otp/verify",
@@ -91,12 +91,12 @@ async def test_suspended_bidder_is_refused(client):
         json={"reason": "failed checks"},
         headers=auth_header(admin),
     )
-    assert resp.status_code == 200 and resp.json()["status"] == "suspended"
+    assert resp.status_code == 200 and response_data(resp)["status"] == "suspended"
     assert "id_number_hash" not in resp.text and "id_number_enc" not in resp.text
 
     me = await client.get("/api/v1/me/profile", headers=auth_header(token))
     assert me.status_code == 403
-    assert me.json()["error"]["code"] == "bidder_suspended"
+    assert response_data(me)["error"]["code"] == "bidder_suspended"
     otp = await client.post("/api/v1/auth/bidder/otp/request", json={"mobile_e164": bidder["bidder"]["mobile_e164"]})
     assert otp.status_code == 403
 
@@ -105,7 +105,7 @@ async def test_suspended_bidder_is_refused(client):
         json={"reason": "cleared"},
         headers=auth_header(admin),
     )
-    assert rein.status_code == 200 and rein.json()["status"] == "active"
+    assert rein.status_code == 200 and response_data(rein)["status"] == "active"
 
 
 async def test_staff_invite_activate_login_and_permission_denied(client):
@@ -145,7 +145,7 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
 
     denied = await client.get("/api/v1/admin/staff", headers=auth_header(token))
     assert denied.status_code == 403
-    assert denied.json()["error"]["code"] == "forbidden"
+    assert response_data(denied)["error"]["code"] == "forbidden"
 
     me = await client.get("/api/v1/auth/staff/me", headers=auth_header(token))
     assert me.status_code == 200 and response_data(me)["email"] == email
@@ -176,7 +176,7 @@ async def test_role_grant_requiring_approval_is_refused_without_it(client):
         headers=auth_header(admin),
     )
     assert refused.status_code == 409, refused.text
-    assert refused.json()["error"]["code"] == "approval_required"
+    assert response_data(refused)["error"]["code"] == "approval_required"
 
 
 async def test_admin_bidder_correct_close_and_data_requests(client):
@@ -189,12 +189,12 @@ async def test_admin_bidder_correct_close_and_data_requests(client):
         headers=auth_header(admin),
     )
     assert corrected.status_code == 200, corrected.text
-    body = corrected.json()
+    body = response_data(corrected)
     assert body["full_name"] == "Corrected Name" and body["id_last4"] == "7766"
     assert "id_number_enc" not in corrected.text and "id_number_hash" not in corrected.text
 
     found = await client.get("/api/v1/admin/bidders", params={"q": "Corrected Name"}, headers=auth_header(admin))
-    assert found.status_code == 200 and any(b["id"] == bidder_id for b in found.json()["items"])
+    assert found.status_code == 200 and any(b["id"] == bidder_id for b in response_data(found)["items"])
 
     req = await client.post(
         "/api/v1/me/data-requests",
@@ -207,13 +207,13 @@ async def test_admin_bidder_correct_close_and_data_requests(client):
         json={"status": "done", "outcome_note": "Export prepared"},
         headers=auth_header(admin),
     )
-    assert resolved.status_code == 200 and resolved.json()["status"] == "done"
+    assert resolved.status_code == 200 and response_data(resolved)["status"] == "done"
 
     closed = await client.post(
         f"/api/v1/admin/bidders/{bidder_id}/close",
         json={"reason": "customer request"},
         headers=auth_header(admin),
     )
-    assert closed.status_code == 200 and closed.json()["status"] == "closed"
+    assert closed.status_code == 200 and response_data(closed)["status"] == "closed"
     me = await client.get("/api/v1/me/profile", headers=auth_header(bidder["access_token"]))
-    assert me.status_code == 403 and me.json()["error"]["code"] == "bidder_closed"
+    assert me.status_code == 403 and response_data(me)["error"]["code"] == "bidder_closed"

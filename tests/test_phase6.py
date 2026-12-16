@@ -22,7 +22,7 @@ async def published_lot(client, admin_headers, reviewer_headers, label: str, ope
         headers=manager["headers"],
     )
     assert created.status_code == 201, created.text
-    auction_id = created.json()["id"]
+    auction_id = response_data(created)["id"]
 
     base = await make_base(client, admin_headers, with_listing=True)
     listing = await publish_listing(client, admin_headers, reviewer_headers, base)
@@ -32,7 +32,7 @@ async def published_lot(client, admin_headers, reviewer_headers, label: str, ope
         headers=manager["headers"],
     )
     assert lot.status_code == 201, lot.text
-    lot_id = lot.json()["id"]
+    lot_id = response_data(lot)["id"]
     published = await client.post(f"/api/v1/admin/auctions/{auction_id}/publish", headers=manager["headers"])
     assert published.status_code == 200, published.text
     return auction_id, lot_id
@@ -78,7 +78,7 @@ async def sql_rows(query: str, *args):
 async def open_auction(client, admin_headers, auction_id: str) -> dict:
     resp = await client.post(f"/api/v1/admin/auctions/{auction_id}/open", headers=admin_headers)
     assert resp.status_code == 200, resp.text
-    return resp.json()
+    return response_data(resp)
 
 
 async def ready_bidder(client, lot_id: str, name: str) -> tuple[dict, dict]:
@@ -114,7 +114,7 @@ async def place_bid(client, headers, lot_id: str, amount: str, key: str | None =
     if resp.status_code == 200:
         return response_data(resp)
     assert resp.status_code in {403, 409, 422}, resp.text
-    error = resp.json()["error"]
+    error = response_data(resp)["error"]
     return {
         "accepted": False,
         "reason_code": error["code"],
@@ -208,9 +208,9 @@ async def test_paused_auction_rejects_bids_and_resume_needs_an_approval(client):
         headers=admin_headers,
     )
     assert paused.status_code == 200, paused.text
-    incident_id = paused.json()["incident"]["id"]
-    assert paused.json()["incident"]["status"] == "open"
-    assert paused.json()["auction"]["auction"]["status"] == "paused"
+    incident_id = response_data(paused)["incident"]["id"]
+    assert response_data(paused)["incident"]["status"] == "open"
+    assert response_data(paused)["auction"]["auction"]["status"] == "paused"
 
     rejected = await place_bid(client, bidder_headers, lot_id, "120000.00")
     assert rejected["accepted"] is False
@@ -227,7 +227,7 @@ async def test_paused_auction_rejects_bids_and_resume_needs_an_approval(client):
         headers=admin_headers,
     )
     assert approval.status_code == 201, approval.text
-    approval_id = approval.json()["id"]
+    approval_id = response_data(approval)["id"]
 
     self_approve = await client.post(f"/api/v1/admin/approvals/{approval_id}/approve", json={}, headers=admin_headers)
     assert self_approve.status_code == 403
@@ -246,8 +246,8 @@ async def test_paused_auction_rejects_bids_and_resume_needs_an_approval(client):
         headers=admin_headers,
     )
     assert resumed.status_code == 200, resumed.text
-    assert resumed.json()["auction"]["auction"]["status"] == "live"
-    assert resumed.json()["incident"]["status"] == "resolved"
+    assert response_data(resumed)["auction"]["auction"]["status"] == "live"
+    assert response_data(resumed)["incident"]["status"] == "resolved"
 
     accepted = await place_bid(client, bidder_headers, lot_id, "120000.00")
     assert accepted["accepted"] is True
@@ -279,8 +279,8 @@ async def test_eligibility_reasons_and_no_deposit_rejection(client):
         headers={**headers, "Idempotency-Key": rejected_key},
     )
     assert rejected_response.status_code == 403
-    assert rejected_response.json()["error"]["code"] == "deposit_missing"
-    rejected_body = rejected_response.json()
+    assert response_data(rejected_response)["error"]["code"] == "deposit_missing"
+    rejected_body = response_data(rejected_response)
     rejected_id = rejected_body["error"]["details"]["bid_id"]
     replay = await client.post(
         f"/api/v1/me/lots/{lot_id}/bids",
@@ -288,7 +288,7 @@ async def test_eligibility_reasons_and_no_deposit_rejection(client):
         headers={**headers, "Idempotency-Key": rejected_key},
     )
     assert replay.status_code == rejected_response.status_code
-    assert replay.json() == rejected_body
+    assert response_data(replay) == rejected_body
     rows = await sql_rows("SELECT status, reject_reason FROM lb.bids WHERE id = $1", rejected_id)
     assert len(rows) == 1 and rows[0]["status"] == "rejected" and rows[0]["reject_reason"] == "not_eligible"
 
@@ -300,7 +300,7 @@ async def test_eligibility_reasons_and_no_deposit_rejection(client):
     assert suspend.status_code == 200, suspend.text
     blocked = await client.get(f"/api/v1/me/lots/{lot_id}/eligibility", headers=headers)
     assert blocked.status_code == 403
-    assert blocked.json()["error"]["code"] == "bidder_suspended"
+    assert response_data(blocked)["error"]["code"] == "bidder_suspended"
 
 
 async def test_below_reserve_decision_accept_and_bidder_outcome(client):
@@ -317,12 +317,12 @@ async def test_below_reserve_decision_accept_and_bidder_outcome(client):
     await sql_close(lot_id, -1)
     closed = await client.post(f"/api/v1/admin/lots/{lot_id}/close", headers=admin_headers)
     assert closed.status_code == 200, closed.text
-    assert closed.json()["sale_id"] is None
-    assert closed.json()["lot"]["result"] == "below_reserve"
+    assert response_data(closed)["sale_id"] is None
+    assert response_data(closed)["lot"]["result"] == "below_reserve"
 
     pending = await client.get(f"/api/v1/admin/lots/{lot_id}/reserve-decision", headers=admin_headers)
     assert pending.status_code == 200, pending.text
-    assert pending.json()["decision"] == "pending"
+    assert response_data(pending)["decision"] == "pending"
 
     mine = response_data(await client.get("/api/v1/me/bids", headers=bidder_headers))["items"]
     assert mine[0]["outcome"] == "reserve_pending"
@@ -333,9 +333,9 @@ async def test_below_reserve_decision_accept_and_bidder_outcome(client):
         headers=admin_headers,
     )
     assert decided.status_code == 200, decided.text
-    assert decided.json()["sale_id"]
-    assert decided.json()["decision"]["decision"] == "accepted"
-    assert decided.json()["lot"]["lot"]["result"] == "sold"
+    assert response_data(decided)["sale_id"]
+    assert response_data(decided)["decision"]["decision"] == "accepted"
+    assert response_data(decided)["lot"]["lot"]["result"] == "sold"
 
     won = response_data(await client.get("/api/v1/me/bids", headers=bidder_headers))["items"]
     assert won[0]["outcome"] == "won"
@@ -361,8 +361,8 @@ async def test_below_reserve_decline_marks_the_bidder_lost(client):
         headers=admin_headers,
     )
     assert decided.status_code == 200, decided.text
-    assert decided.json()["sale_id"] is None
-    assert decided.json()["decision"]["decision"] == "declined"
+    assert response_data(decided)["sale_id"] is None
+    assert response_data(decided)["decision"]["decision"] == "declined"
 
     lost = response_data(await client.get("/api/v1/me/bids", headers=bidder_headers))["items"]
     assert lost[0]["outcome"] == "lost"
