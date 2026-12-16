@@ -76,10 +76,18 @@ and policy values are supplied. This does not restore the removed API routes.
   phone flow is disabled by default.
 - `infra/keycloak/themes/leakeybid/login/phone-otp.ftl`: provider challenge and
   resend form.
+- `infra/keycloak/realms/bidder-realm.json`: the named
+  `leakeybid-bidder-phone-first` flow is attached as the bidder browser flow
+  with the `leakeybid-phone-otp` execution.
+
+For MOCK testing, `FakeSmsSender` writes only to the configured test sink
+(`KEYCLOAK_SMS_TEST_SINK`). It does not log or return the code. Production
+rejects the fake provider.
 
 The provider image was built successfully against Keycloak 26.0.7 and startup
-logged the `leakeybid-phone-otp` factory. The flow still needs to be attached to
-the bidder realm and acceptance-tested with a real or approved sandbox sender.
+logged the `leakeybid-phone-otp` factory. The flow still needs to be imported or
+re-imported into the bidder realm and acceptance-tested with the fake sink and
+then a real or approved sandbox sender.
 
 ## Current verification
 

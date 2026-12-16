@@ -5,6 +5,26 @@
   "registrationAllowed": false,
   "loginWithEmailAllowed": false,
   "duplicateEmailsAllowed": false,
+  "browserFlow": "leakeybid-bidder-phone-first",
+  "authenticationFlows": [
+    {
+      "alias": "leakeybid-bidder-phone-first",
+      "description": "Phone-first bidder sign-in using the LeakeyBid OTP provider",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false
+    }
+  ],
+  "authenticationExecutions": [
+    {
+      "authenticator": "leakeybid-phone-otp",
+      "authenticatorFlow": false,
+      "flowAlias": "leakeybid-bidder-phone-first",
+      "requirement": "REQUIRED",
+      "priority": 10,
+      "userSetupAllowed": false
+    }
+  ],
   "clients": [
     {
       "clientId": "leakeybid-marketplace",
