@@ -30,7 +30,13 @@ class Settings(BaseSettings):
     KEYCLOAK_BIDDER_REALM: str = "leakeybid-bidder"
     KEYCLOAK_BIDDER_AUDIENCE: str = ""
     KEYCLOAK_BIDDER_JWKS_URL: str = ""
+    KEYCLOAK_BIDDER_AUTH_ENABLED: bool = False
     KEYCLOAK_BIDDER_PHONE_ENABLED: bool = False
+    KEYCLOAK_BIDDER_SUPPORTED_COUNTRIES: str = ""
+    KEYCLOAK_BIDDER_OTP_TTL_SECONDS: int | None = None
+    KEYCLOAK_BIDDER_OTP_RESEND_COOLDOWN_SECONDS: int | None = None
+    KEYCLOAK_BIDDER_OTP_MAX_ATTEMPTS: int | None = None
+    KEYCLOAK_BIDDER_RECOVERY_POLICY: str = ""
     KEYCLOAK_STAFF_AUDIENCE: str = ""
     KEYCLOAK_STAFF_JWKS_URL: str = ""
     LEGACY_STAFF_AUTH_ENABLED: bool = True
@@ -49,7 +55,7 @@ class Settings(BaseSettings):
     SMS_PROVIDER: str = "fake"
     SMS_API_KEY: str
     SMS_SENDER_ID: str = "LEAKEYBID"
-    AFRICASTALKING_BASE_URL: str = "https://api.africastalking.com/version1/messaging"
+    AFRICASTALKING_BASE_URL: str = ""
     AFRICASTALKING_ENV: str = "sandbox"
     AFRICASTALKING_USERNAME: str = ""
     AFRICASTALKING_API_KEY: str = ""
@@ -121,6 +127,23 @@ class Settings(BaseSettings):
             }.items():
                 if not value:
                     failures.append(f"{name} is required when Keycloak bidder phone flow is enabled")
+            for name, value in {
+                "KEYCLOAK_BIDDER_SUPPORTED_COUNTRIES": self.KEYCLOAK_BIDDER_SUPPORTED_COUNTRIES,
+                "KEYCLOAK_BIDDER_OTP_TTL_SECONDS": self.KEYCLOAK_BIDDER_OTP_TTL_SECONDS,
+                "KEYCLOAK_BIDDER_OTP_RESEND_COOLDOWN_SECONDS": self.KEYCLOAK_BIDDER_OTP_RESEND_COOLDOWN_SECONDS,
+                "KEYCLOAK_BIDDER_OTP_MAX_ATTEMPTS": self.KEYCLOAK_BIDDER_OTP_MAX_ATTEMPTS,
+                "KEYCLOAK_BIDDER_RECOVERY_POLICY": self.KEYCLOAK_BIDDER_RECOVERY_POLICY,
+            }.items():
+                if not value:
+                    failures.append(f"{name} is required when Keycloak bidder phone flow is enabled")
+        if self.KEYCLOAK_BIDDER_AUTH_ENABLED:
+            for name, value in {
+                "KEYCLOAK_BIDDER_ISSUER": self.KEYCLOAK_BIDDER_ISSUER,
+                "KEYCLOAK_BIDDER_AUDIENCE": self.KEYCLOAK_BIDDER_AUDIENCE,
+                "KEYCLOAK_BIDDER_JWKS_URL": self.KEYCLOAK_BIDDER_JWKS_URL,
+            }.items():
+                if not value:
+                    failures.append(f"{name} is required when Keycloak bidder auth is enabled")
 
         if failures:
             raise RuntimeError("Invalid production configuration: " + "; ".join(failures))

@@ -35,6 +35,21 @@ The identity owner must approve, in writing:
 - recovery, number-change, and account-status disclosure behavior;
 - the Keycloak extension deployment and secret-injection approach.
 
+## Proposed defaults for review
+
+These are configuration placeholders, not silently adopted product policy:
+
+- E.164 phone numbers;
+- sandbox endpoint for local provider checks;
+- five-minute code lifetime;
+- sixty-second resend cooldown;
+- five failed attempts before lock;
+- resend invalidates older codes;
+- supported countries and recovery policy remain empty until approved.
+
+The values are represented as `KEYCLOAK_BIDDER_*` settings and production will
+refuse to enable the phone flow while any required policy value is missing.
+
 No Python SMS implementation or Keycloak extension is added by this design
 step. `KEYCLOAK_BIDDER_PHONE_ENABLED` remains false until approval and a test
 Keycloak flow are available. When enabled, the API bidder OTP endpoints refuse
@@ -48,7 +63,7 @@ flow.
 | Bidder realm/client import | Separate bidder realm and PKCE client | `infra/keycloak/realms/bidder-realm.json` present | MOCK PASS |
 | Provider-specific placeholders | Empty, disabled, production-guarded | Added to `.env.example` and `Settings` | PASS |
 | API OTP inventory | Current generation, persistence, `dev_code` recorded | `auth_bidder/service.py`, `auth_bidder/repo.py`, schema OTP functions | PASS |
-| Keycloak phone flow | Extension and provider approved/working | Not present | BLOCKED / EXTERNAL |
+| Keycloak phone flow | Extension and provider approved/working | Not present; API identity scaffolding and bidder OIDC migration prepared | BLOCKED / EXTERNAL |
 
 ## UI handover
 

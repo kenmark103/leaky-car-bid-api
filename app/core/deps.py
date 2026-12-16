@@ -11,7 +11,7 @@ from app.core.db import tx
 from app.core.errors import DomainError, forbidden, unauthorized
 from app.core.security import decode_token, is_revoked
 from app.core.config import get_settings
-from app.core.oidc import validate_staff_token
+from app.core.oidc import validate_bidder_token, validate_staff_token
 
 
 @dataclass
@@ -85,22 +85,41 @@ async def worker_tx(request: Request):
 
 
 async def current_bidder(handle: TxHandle = Depends(app_tx), request: Request = None) -> TxHandle:
-    payload = decode_token(bearer_token(request), "bidder_access")
-    if is_revoked(payload.get("jti")):
+    settings = get_settings()
+    token = bearer_token(request)
+    if settings.KEYCLOAK_BIDDER_AUTH_ENABLED:
+        payload = await validate_bidder_token(token, settings)
+        issuer = str(payload["iss"])
+        subject = str(payload["sub"])
+        row = (
+            await handle.conn.execute(
+                text(
+                    "SELECT id, bidder_number, status, full_name, email, mobile_e164, mobile_verified_at "
+                    "FROM lb.bidders WHERE oidc_issuer = :issuer AND oidc_subject = :subject"
+                ),
+                {"issuer": issuer, "subject": subject},
+            )
+        ).mappings().first()
+        if row is None:
+            raise unauthorized("Bidder identity is not bound")
+    else:
+        payload = decode_token(token, "bidder_access")
+        bidder_id = payload.get("sub")
+        row = (
+            await handle.conn.execute(
+                text("SELECT id, bidder_number, status, full_name, email, mobile_e164 FROM lb.bidders WHERE id = :id"),
+                {"id": bidder_id},
+            )
+        ).mappings().first()
+    if not settings.KEYCLOAK_BIDDER_AUTH_ENABLED and is_revoked(payload.get("jti")):
         raise unauthorized("Session has been signed out")
-    bidder_id = payload.get("sub")
-    row = (
-        await handle.conn.execute(
-            text("SELECT id, bidder_number, status, full_name, email, mobile_e164 FROM lb.bidders WHERE id = :id"),
-            {"id": bidder_id},
-        )
-    ).mappings().first()
     if row is None:
         raise unauthorized("Bidder not found")
     if row["status"] == "suspended":
         raise DomainError(403, "bidder_suspended", "This bidder account is suspended")
     if row["status"] != "active":
         raise DomainError(403, "bidder_closed", "This bidder account is closed")
+    handle.extra["oidc_claims"] = payload if settings.KEYCLOAK_BIDDER_AUTH_ENABLED else None
     handle.ctx.actor_id = str(row["id"])
     handle.ctx.actor_type = "bidder"
     handle.ctx.actor_role = None

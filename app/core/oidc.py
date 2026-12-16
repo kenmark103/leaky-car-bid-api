@@ -32,7 +32,7 @@ async def _jwks(url: str) -> dict[str, Any]:
     return value
 
 
-async def validate_staff_token(token: str, settings: Settings) -> dict[str, Any]:
+async def validate_oidc_token(token: str, *, issuer: str, audience: str, jwks_url: str) -> dict[str, Any]:
     if not token:
         raise unauthorized("Missing bearer token")
     try:
@@ -40,11 +40,11 @@ async def validate_staff_token(token: str, settings: Settings) -> dict[str, Any]
         kid = header.get("kid")
         if not kid or header.get("alg") != "RS256":
             raise unauthorized("Invalid identity token")
-        keys = (await _jwks(settings.KEYCLOAK_STAFF_JWKS_URL)).get("keys", [])
+        keys = (await _jwks(jwks_url)).get("keys", [])
         jwk = next((key for key in keys if key.get("kid") == kid), None)
         if jwk is None:
-            _jwks_cache.pop(settings.KEYCLOAK_STAFF_JWKS_URL, None)
-            keys = (await _jwks(settings.KEYCLOAK_STAFF_JWKS_URL)).get("keys", [])
+            _jwks_cache.pop(jwks_url, None)
+            keys = (await _jwks(jwks_url)).get("keys", [])
             jwk = next((key for key in keys if key.get("kid") == kid), None)
         if jwk is None:
             raise unauthorized("Invalid identity token")
@@ -53,14 +53,32 @@ async def validate_staff_token(token: str, settings: Settings) -> dict[str, Any]
             token,
             key=key,
             algorithms=["RS256"],
-            audience=settings.KEYCLOAK_STAFF_AUDIENCE,
-            issuer=settings.KEYCLOAK_STAFF_ISSUER,
+            audience=audience,
+            issuer=issuer,
             options={"require": ["iss", "sub", "aud", "exp"]},
         )
     except DomainError:
         raise
     except (jwt.PyJWTError, ValueError, TypeError) as exc:
         raise unauthorized("Invalid identity token") from exc
-    if not claims.get("sub") or claims.get("iss") != settings.KEYCLOAK_STAFF_ISSUER:
+    if not claims.get("sub") or claims.get("iss") != issuer:
         raise unauthorized("Invalid identity token")
     return claims
+
+
+async def validate_staff_token(token: str, settings: Settings) -> dict[str, Any]:
+    return await validate_oidc_token(
+        token,
+        issuer=settings.KEYCLOAK_STAFF_ISSUER,
+        audience=settings.KEYCLOAK_STAFF_AUDIENCE,
+        jwks_url=settings.KEYCLOAK_STAFF_JWKS_URL,
+    )
+
+
+async def validate_bidder_token(token: str, settings: Settings) -> dict[str, Any]:
+    return await validate_oidc_token(
+        token,
+        issuer=settings.KEYCLOAK_BIDDER_ISSUER,
+        audience=settings.KEYCLOAK_BIDDER_AUDIENCE,
+        jwks_url=settings.KEYCLOAK_BIDDER_JWKS_URL,
+    )
