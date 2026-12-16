@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class GatePassCreate(BaseModel):
     sale_id: str
     yard_id: str

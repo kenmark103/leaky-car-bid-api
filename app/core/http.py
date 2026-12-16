@@ -7,6 +7,49 @@ from uuid import UUID
 
 from fastapi.responses import Response
 
+PUBLIC_ERROR_RESPONSES = {
+    404: {
+        "description": "The resource does not exist or is not accessible.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    422: {
+        "description": "Request validation failed.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+}
+
+ME_ERROR_RESPONSES = {
+    401: {
+        "description": "Missing, expired, or invalid authentication.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    403: {
+        "description": "Authenticated but not allowed to perform this operation.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    404: {
+        "description": "The resource does not exist or is not accessible.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    409: {
+        "description": "The request conflicts with current state or an earlier idempotent request.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+    422: {
+        "description": "Request validation failed.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorEnvelope"}}},
+    },
+}
+
+STAFF_AUTH_UNAUTHENTICATED_ERROR_RESPONSES = {
+    401: ME_ERROR_RESPONSES[401],
+    422: ME_ERROR_RESPONSES[422],
+}
+STAFF_AUTHENTICATED_ERROR_RESPONSES = ME_ERROR_RESPONSES
+ADMIN_ERROR_RESPONSES = ME_ERROR_RESPONSES
+
+COMMON_ERROR_RESPONSES = ME_ERROR_RESPONSES
+
 
 def json_default(value):
     if isinstance(value, Decimal):
@@ -33,8 +76,17 @@ class LBJSONResponse(Response):
         ).encode("utf-8")
 
 
-def ok(data=None, status_code: int = 200, headers: dict | None = None) -> LBJSONResponse:
-    return LBJSONResponse(content=data, status_code=status_code, headers=headers)
+def wrap(data=None) -> dict:
+    def normalize(value):
+        if isinstance(value, Decimal):
+            return format(value, "f")
+        if isinstance(value, dict):
+            return {key: normalize(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [normalize(item) for item in value]
+        return value
+
+    return {"data": normalize(data)}
 
 
 def error_body(code: str, message: str, details=None, request_id: str | None = None) -> dict:
@@ -48,5 +100,19 @@ def error_body(code: str, message: str, details=None, request_id: str | None = N
     }
 
 
-def error_response(status_code: int, code: str, message: str, details=None, request_id: str | None = None) -> LBJSONResponse:
-    return LBJSONResponse(content=error_body(code, message, details, request_id), status_code=status_code)
+def error_response(
+    status_code: int,
+    code: str,
+    message: str,
+    details=None,
+    request_id: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> LBJSONResponse:
+    response_headers = dict(headers or {})
+    if request_id:
+        response_headers.setdefault("X-Request-ID", request_id)
+    return LBJSONResponse(
+        content=error_body(code, message, details, request_id),
+        status_code=status_code,
+        headers=response_headers,
+    )

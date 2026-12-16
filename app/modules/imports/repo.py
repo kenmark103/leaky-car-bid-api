@@ -162,6 +162,13 @@ async def update_row_imported(handle: TxHandle, row_id: str, listing_id: str) ->
     )
 
 
+async def link_listing_import_row(handle: TxHandle, listing_id: str, row_id: str) -> None:
+    await handle.conn.execute(
+        text("UPDATE lb.listings SET import_row_id = CAST(:row_id AS uuid) WHERE id = CAST(:listing_id AS uuid)"),
+        {"listing_id": listing_id, "row_id": row_id},
+    )
+
+
 async def reset_rows(handle: TxHandle, batch_id: str) -> None:
     await handle.conn.execute(
         text("UPDATE lb.import_rows SET status = 'ready', errors = NULL, duplicate_of_listing_id = NULL WHERE batch_id = :id AND status IN ('ready', 'error', 'duplicate', 'skipped')"),
@@ -195,20 +202,6 @@ async def insert_vehicle_for_import(handle: TxHandle, data: dict) -> str:
         text(
             "INSERT INTO lb.vehicles (chassis_number, registration_number, make_id, model_id, year_of_manufacture, body_type, colour) "
             "VALUES (:chassis_number, :registration_number, :make_id, :model_id, :year_of_manufacture, :body_type, :colour) RETURNING id"
-        ),
-        data,
-    )).mappings().one()
-    return str(row["id"])
-
-
-async def insert_import_listing(handle: TxHandle, data: dict) -> str:
-    row = (await handle.conn.execute(
-        text(
-            "INSERT INTO lb.listings (vehicle_id, consignor_id, consignor_reference, yard_id, status, planned_auction_id, "
-            "sale_reason, runs, mileage_km, valuation_amount, reserve_amount, import_row_id) VALUES ("
-            "CAST(:vehicle_id AS uuid), CAST(:consignor_id AS uuid), :consignor_reference, CAST(:yard_id AS uuid), 'draft', "
-            "CAST(:planned_auction_id AS uuid), :sale_reason, :runs, :mileage_km, :valuation_amount, :reserve_amount, "
-            "CAST(:import_row_id AS uuid)) RETURNING id"
         ),
         data,
     )).mappings().one()

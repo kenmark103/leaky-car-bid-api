@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class StatementCreate(BaseModel):
     auction_id: str
     message: str | None = None

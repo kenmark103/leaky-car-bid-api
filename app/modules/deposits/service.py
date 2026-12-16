@@ -1,11 +1,9 @@
 import re
-from decimal import Decimal
 
 from app.core.deps import TxHandle
 from app.core.errors import DomainError
 from app.core.ids import is_uuid
 from app.core.pagination import PageParams
-from app.integrations.mpesa import get_mpesa
 from app.modules.deposits import repo
 from app.modules.payments import repo as payments_repo
 from app.modules.payments.views import intent_view, payment_view
@@ -90,6 +88,8 @@ async def quote_for_lot(handle: TxHandle, lot_id: str) -> dict:
     if not is_uuid(lot_id):
         raise DomainError(404, "not_found", "Lot not found")
     ctx = await repo.get_lot_context(handle, lot_id)
+    if ctx is not None and ctx.get("auction_mode", "onsite") != "online":
+        raise DomainError(409, "online_bidding_disabled", "Deposits are not available for onsite auctions")
     if (
         ctx is None
         or ctx["auction_status"] not in ("published", "live", "paused")
@@ -119,6 +119,7 @@ async def quote_for_lot(handle: TxHandle, lot_id: str) -> dict:
         "auction": {
             "id": str(ctx["auction_id"]),
             "name": ctx["auction_name"],
+            "mode": ctx.get("auction_mode", "onsite"),
             "auction_date": ctx["auction_date"],
             "status": ctx["auction_status"],
         },
@@ -158,6 +159,8 @@ async def create_deposit_for_lot(handle: TxHandle, payload, key: str) -> dict:
     ctx = await repo.get_lot_context(handle, payload.lot_id)
     if ctx is None:
         raise DomainError(422, "invalid_reference", "Lot not found")
+    if ctx.get("auction_mode", "onsite") != "online":
+        raise DomainError(409, "online_bidding_disabled", "Deposits are not available for onsite auctions")
     if (
         ctx["lot_status"] in ("withdrawn", "cancelled")
         or ctx["listing_discarded_at"] is not None
@@ -182,19 +185,6 @@ async def create_deposit_for_lot(handle: TxHandle, payload, key: str) -> dict:
     intent_id = result["payment_intent_id"]
     intent = await payments_repo.get_intent(handle, intent_id)
     stk_push = None
-    if not result["replayed"] and method == "mpesa":
-        stk = await get_mpesa().stk_push(
-            msisdn=str(intent["msisdn_e164"]),
-            amount=Decimal(str(intent["amount"])),
-            reference=intent["reference"],
-            description=f"LeakeyBid deposit {intent['reference']}",
-        )
-        await payments_repo.register_stk_checkout(
-            handle, intent_id, stk.get("merchant_request_id"), stk.get("checkout_request_id")
-        )
-        await payments_repo.update_intent_status(handle, intent_id, "waiting_pin")
-        intent = await payments_repo.get_intent(handle, intent_id)
-        stk_push = {k: stk.get(k) for k in STK_KEYS}
     deposit = await repo.get_deposit(handle, result["deposit_id"], bidder_id=bidder_id)
     return {
         "replayed": result["replayed"],
@@ -215,19 +205,8 @@ async def retry_mpesa(handle: TxHandle, deposit_id: str, provided_msisdn: str | 
     intent_id = result["payment_intent_id"]
     intent = await payments_repo.get_intent(handle, intent_id)
     stk_push = None
-    if not result["replayed"]:
-        stk = await get_mpesa().stk_push(
-            msisdn=str(intent["msisdn_e164"]),
-            amount=Decimal(str(intent["amount"])),
-            reference=intent["reference"],
-            description=f"LeakeyBid deposit {intent['reference']}",
-        )
-        await payments_repo.register_stk_checkout(
-            handle, intent_id, stk.get("merchant_request_id"), stk.get("checkout_request_id")
-        )
-        await payments_repo.update_intent_status(handle, intent_id, "waiting_pin")
-        intent = await payments_repo.get_intent(handle, intent_id)
-        stk_push = {k: stk.get(k) for k in STK_KEYS}
+    # Provider dispatch is performed by the committed payment outbox worker.
+    # This request only returns the committed intent and its callback token.
     return {
         "replayed": result["replayed"],
         "deposit_id": deposit_id,

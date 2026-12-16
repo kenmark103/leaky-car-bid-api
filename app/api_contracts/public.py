@@ -5,11 +5,19 @@ from uuid import UUID
 from .common import ApiModel, ApiResponse, IdVersioned, Page
 
 
-class Make(IdVersioned):
+class Make(ApiModel):
+    id: int
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
     name: str
 
 
-class Model(IdVersioned):
+class Model(ApiModel):
+    id: int
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
     make_id: int
     make_name: str | None = None
     name: str
@@ -84,11 +92,77 @@ class PublicLot(ApiModel):
     price_guide_max: Decimal | None = None
     open_for_viewings: bool | None = None
     watcher_count: int | None = None
+    media: list["PublicMedia"] = []
+    public_documents: list["PublicDocumentLink"] = []
+    condition_items: list["PublicConditionItem"] = []
+    damage_points: list["PublicDamagePoint"] = []
+
+
+class PublicMedia(ApiModel):
+    id: UUID
+    kind: str
+    shot_type_code: str | None = None
+    damage_point_id: UUID | None = None
+    mime_type: str | None = None
+    size_bytes: int | None = None
+    width: int | None = None
+    height: int | None = None
+    duration_s: int | None = None
+    sort_order: int | None = None
+    url: str | None = None
+
+
+class PublicDocumentLink(ApiModel):
+    id: UUID
+    kind: str
+    filename: str
+    mime_type: str
+    url: str | None = None
+
+
+class CatalogueFacet(ApiModel):
+    id: str | int | UUID | None = None
+    name: str | None = None
+    value: str | date | None = None
+    count: int
+
+
+class CatalogueFacets(ApiModel):
+    makes: list[CatalogueFacet] = []
+    models: list[CatalogueFacet] = []
+    yards: list[CatalogueFacet] = []
+    conditions: list[CatalogueFacet] = []
+    categories: list[CatalogueFacet] = []
+    auction_dates: list[CatalogueFacet] = []
+
+
+class PublicLotPage(ApiModel):
+    items: list[PublicLot]
+    next_cursor: str | None = None
+    facets: CatalogueFacets = CatalogueFacets()
+
+
+class PublicConditionItem(ApiModel):
+    id: UUID
+    kind: str
+    text: str
+    sort_order: int | None = None
+
+
+class PublicDamagePoint(ApiModel):
+    id: UUID
+    number: int
+    view: str
+    x_pct: Decimal
+    y_pct: Decimal
+    label: str | None = None
+    note: str | None = None
 
 
 class PublicAuction(ApiModel):
     id: UUID
     name: str
+    mode: str
     auction_date: date
     status: str
     bidding_opens_at: datetime | None = None
@@ -209,6 +283,7 @@ class DepositQuoteVehicle(ApiModel):
 class DepositQuoteAuction(ApiModel):
     id: UUID
     name: str
+    mode: str
     auction_date: date
     status: str
 
@@ -249,7 +324,7 @@ VehicleListResponse = ApiResponse[Page[Vehicle]]
 VehicleResponse = ApiResponse[Vehicle]
 AuctionListResponse = ApiResponse[Page[PublicAuction]]
 AuctionResponse = ApiResponse[PublicAuction]
-LotListResponse = ApiResponse[Page[PublicLot]]
+LotListResponse = ApiResponse[PublicLotPage]
 LotResponse = ApiResponse[PublicLot]
 YardListResponse = ApiResponse[Page[Yard]]
 YardResponse = ApiResponse[Yard]
@@ -259,6 +334,15 @@ FAQListResponse = ApiResponse[Page[FAQ]]
 SettingsListResponse = ApiResponse[Page[PublicSettings]]
 SettingsResponse = ApiResponse[PublicSettings]
 DepositQuoteResponse = ApiResponse[DepositQuote]
+
+class ViewingAvailabilitySlot(ApiModel):
+    starts_at: datetime
+    ends_at: datetime
+    available: bool
+    booked: int
+    capacity: int
+
+ViewingAvailabilityResponse = ApiResponse[Page[ViewingAvailabilitySlot]]
 
 
 class LiveLot(ApiModel):
@@ -278,6 +362,14 @@ class LiveLot(ApiModel):
     extensions_count: int | None = None
     result: str | None = None
     closed_at: datetime | None = None
+
+
+class LiveLotAuction(ApiModel):
+    id: UUID
+    name: str
+    status: str
+    bidding_opens_at: datetime | None = None
+    first_lot_closes_at: datetime | None = None
 
 
 class LiveAuction(ApiModel):
@@ -309,7 +401,7 @@ LiveAuction.model_rebuild()
 class LiveLotSnapshot(ApiModel):
     type: str
     lot: LiveLot
-    auction: LiveAuction
+    auction: LiveLotAuction
     server_time: datetime
 
 
@@ -321,4 +413,9 @@ class LiveAuctionSnapshot(ApiModel):
 
 LiveLotSnapshotResponse = ApiResponse[LiveLotSnapshot]
 LiveAuctionSnapshotResponse = ApiResponse[LiveAuctionSnapshot]
+
+# Resolve forward references before FastAPI asks Pydantic for the generated
+# OpenAPI schema.  This is a no-op for already-complete models and keeps the
+# checked-in artifact reproducible on newer Pydantic releases.
+PublicLot.model_rebuild(_types_namespace=globals())
 

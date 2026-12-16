@@ -1,6 +1,12 @@
 from pathlib import Path
 
-from tests.utils import admin_token, auth_header, register_bidder, owner_conn
+from tests.utils import (
+    admin_token,
+    auth_header,
+    owner_conn,
+    register_bidder,
+    response_data,
+)
 
 SEED_SQL = (Path(__file__).resolve().parent.parent / "db" / "seed" / "03_vehicles.sql").read_text(encoding="utf-8")
 
@@ -8,7 +14,7 @@ SEED_SQL = (Path(__file__).resolve().parent.parent / "db" / "seed" / "03_vehicle
 async def test_public_catalogue_and_seed_idempotent(client):
     makes = await client.get("/api/v1/public/makes")
     assert makes.status_code == 200, makes.text
-    body = makes.json()
+    body = response_data(makes)
     assert body["items"] and "next_cursor" in body
     names = [m["name"] for m in body["items"]]
     assert any(n.lower() == "toyota" for n in names)
@@ -16,7 +22,7 @@ async def test_public_catalogue_and_seed_idempotent(client):
     toyota = next(m for m in body["items"] if m["name"] == "Toyota")
     models = await client.get("/api/v1/public/models", params={"make_id": toyota["id"]})
     assert models.status_code == 200
-    assert any(m["name"] == "Corolla" for m in models.json()["items"])
+    assert any(m["name"] == "Corolla" for m in response_data(models)["items"])
 
     # Seed is idempotent: running it twice leaves counts unchanged.
     conn = await owner_conn()
@@ -38,7 +44,7 @@ async def test_admin_catalogue_crud_and_stale_version(client):
     headers = auth_header(admin)
     make = await client.post("/api/v1/admin/makes", json={"name": "TestMarque"}, headers=headers)
     assert make.status_code == 201, make.text
-    make_body = make.json()
+    make_body = response_data(make)
     assert make_body["row_version"] == 1
 
     stale = await client.patch(
@@ -46,14 +52,14 @@ async def test_admin_catalogue_crud_and_stale_version(client):
         json={"name": "TestMarque2", "row_version": 99},
         headers=headers,
     )
-    assert stale.status_code == 409 and stale.json()["error"]["code"] == "stale_version"
+    assert stale.status_code == 409 and response_data(stale)["error"]["code"] == "stale_version"
 
     renamed = await client.patch(
         f"/api/v1/admin/makes/{make_body['id']}",
         json={"name": "TestMarque2", "row_version": 1},
         headers=headers,
     )
-    assert renamed.status_code == 200 and renamed.json()["name"] == "TestMarque2"
+    assert renamed.status_code == 200 and response_data(renamed)["name"] == "TestMarque2"
 
     model = await client.post(
         "/api/v1/admin/models",
@@ -61,7 +67,7 @@ async def test_admin_catalogue_crud_and_stale_version(client):
         headers=headers,
     )
     assert model.status_code == 201, model.text
-    model_id = model.json()["id"]
+    model_id = response_data(model)["id"]
 
     vehicle = await client.post(
         "/api/v1/admin/vehicles",
@@ -78,10 +84,10 @@ async def test_admin_catalogue_crud_and_stale_version(client):
         headers=headers,
     )
     assert vehicle.status_code == 201, vehicle.text
-    v = vehicle.json()
+    v = response_data(vehicle)
     assert v["chassis_number"] == "JT1234567890TEST"
     pub = await client.get(f"/api/v1/public/vehicles/{v['id']}")
-    assert pub.status_code == 200 and pub.json()["make_name"] == "TestMarque2"
+    assert pub.status_code == 200 and response_data(pub)["make_name"] == "TestMarque2"
 
     bad_vehicle = await client.post(
         "/api/v1/admin/vehicles",
@@ -95,7 +101,7 @@ async def test_admin_catalogue_crud_and_stale_version(client):
         json={"colour": "Silver", "row_version": 1},
         headers=headers,
     )
-    assert updated.status_code == 200 and updated.json()["colour"] == "Silver"
+    assert updated.status_code == 200 and response_data(updated)["colour"] == "Silver"
     conflict = await client.patch(
         f"/api/v1/admin/vehicles/{v['id']}",
         json={"colour": "Blue", "row_version": 1},
@@ -110,14 +116,14 @@ def toyota_make_id_from(items):
 
 async def toyota_make_id(client):
     makes = await client.get("/api/v1/public/makes", params={"q": "Toyota"})
-    return toyota_make_id_from(makes.json()["items"])
+    return toyota_make_id_from(response_data(makes)["items"])
 
 
 async def test_settings_draft_tiers_bands_and_publish_needs_approval(client):
     admin = await admin_token(client)
     headers = auth_header(admin)
     current = await client.get("/api/v1/public/settings")
-    assert current.status_code == 200 and current.json()["status"] == "in_force"
+    assert current.status_code == 200 and response_data(current)["status"] == "in_force"
 
     created = await client.post(
         "/api/v1/admin/settings/versions",
@@ -137,7 +143,7 @@ async def test_settings_draft_tiers_bands_and_publish_needs_approval(client):
         headers=headers,
     )
     assert created.status_code == 201, created.text
-    version = created.json()
+    version = response_data(created)
     assert version["status"] == "draft"
     vid = version["id"]
 
@@ -168,11 +174,11 @@ async def test_settings_draft_tiers_bands_and_publish_needs_approval(client):
     )
     assert refused.status_code in (403, 409, 422), refused.text
     still = await client.get(f"/api/v1/admin/settings/versions/{vid}", headers=headers)
-    assert still.json()["status"] == "draft"
+    assert response_data(still)["status"] == "draft"
 
     # the in-force version is still the seeded one
     current_after = await client.get("/api/v1/public/settings")
-    assert current_after.json()["version_no"] == 1
+    assert response_data(current_after)["version_no"] == 1
 
 
 async def test_terms_acceptance_and_faqs(client):
@@ -182,7 +188,7 @@ async def test_terms_acceptance_and_faqs(client):
     bheaders = auth_header(bidder["access_token"])
 
     cur = await client.get("/api/v1/public/terms/current")
-    assert cur.status_code == 200 and cur.json()["status"] == "published"
+    assert cur.status_code == 200 and response_data(cur)["status"] == "published"
 
     created = await client.post(
         "/api/v1/admin/terms",
@@ -190,21 +196,21 @@ async def test_terms_acceptance_and_faqs(client):
         headers=headers,
     )
     assert created.status_code == 201, created.text
-    tid = created.json()["id"]
+    tid = response_data(created)["id"]
     draft_accept = await client.post(f"/api/v1/me/terms/{tid}/accept", headers=bheaders)
     assert draft_accept.status_code == 409
 
     pub = await client.post(f"/api/v1/admin/terms/{tid}/publish", headers=headers)
-    assert pub.status_code == 200 and pub.json()["status"] == "published"
+    assert pub.status_code == 200 and response_data(pub)["status"] == "published"
     old = await client.get("/api/v1/public/terms/current")
-    assert old.json()["id"] == tid
+    assert response_data(old)["id"] == tid
 
     accepted = await client.post(f"/api/v1/me/terms/{tid}/accept", headers=bheaders)
     assert accepted.status_code == 200, accepted.text
     twice = await client.post(f"/api/v1/me/terms/{tid}/accept", headers=bheaders)
-    assert twice.status_code == 200 and twice.json()["id"] == accepted.json()["id"]
+    assert twice.status_code == 200 and response_data(twice)["id"] == response_data(accepted)["id"]
     mine = await client.get("/api/v1/me/terms/acceptances", headers=bheaders)
-    assert any(a["terms_version_id"] == tid for a in mine.json()["items"])
+    assert any(a["terms_version_id"] == tid for a in response_data(mine)["items"])
 
     faq = await client.post(
         "/api/v1/admin/faqs",
@@ -213,15 +219,15 @@ async def test_terms_acceptance_and_faqs(client):
     )
     assert faq.status_code == 201, faq.text
     public = await client.get("/api/v1/public/faqs", params={"topic": "Deposits"})
-    assert any(f["id"] == faq.json()["id"] for f in public.json()["items"])
+    assert any(f["id"] == response_data(faq)["id"] for f in response_data(public)["items"])
     changed = await client.patch(
-        f"/api/v1/admin/faqs/{faq.json()['id']}",
+        f"/api/v1/admin/faqs/{response_data(faq)['id']}",
         json={"answer": "Deposits start at KES 25,000.", "row_version": 1},
         headers=headers,
     )
-    assert changed.status_code == 200 and "25,000" in changed.json()["answer"]
+    assert changed.status_code == 200 and "25,000" in response_data(changed)["answer"]
     stale = await client.patch(
-        f"/api/v1/admin/faqs/{faq.json()['id']}",
+        f"/api/v1/admin/faqs/{response_data(faq)['id']}",
         json={"answer": "Stale", "row_version": 1},
         headers=headers,
     )
@@ -237,7 +243,7 @@ async def test_yards_admin_crud_and_public_read(client):
         headers=headers,
     )
     assert created.status_code == 201, created.text
-    yard = created.json()
+    yard = response_data(created)
     assert yard["code"] == "NBO-MAIN"
     yid = yard["id"]
 
@@ -250,7 +256,7 @@ async def test_yards_admin_crud_and_public_read(client):
         headers=headers,
     )
     assert hours.status_code == 200, hours.text
-    assert len(hours.json()["items"]) == 2
+    assert len(response_data(hours)["items"]) == 2
     bad_hours = await client.put(
         f"/api/v1/admin/yards/{yid}/hours",
         json={"days": [{"weekday": 3, "open": True, "opens_at": "17:00:00", "closes_at": "08:00:00"}]},
@@ -263,7 +269,7 @@ async def test_yards_admin_crud_and_public_read(client):
         json={"visit_minutes": 30, "people_per_visit": 2, "video_minutes": 15, "video_clerks": 1, "cutoff_hours": 24, "no_show_limit": 2},
         headers=headers,
     )
-    assert rules.status_code == 200 and rules.json()["visit_minutes"] == 30
+    assert rules.status_code == 200 and response_data(rules)["visit_minutes"] == 30
     stale_rules = await client.put(
         f"/api/v1/admin/yards/{yid}/booking-rules",
         json={"visit_minutes": 45, "people_per_visit": 2, "video_minutes": 15, "video_clerks": 1, "cutoff_hours": 24, "no_show_limit": 2, "row_version": 99},
@@ -275,7 +281,7 @@ async def test_yards_admin_crud_and_public_read(client):
         json={"visit_minutes": 45, "people_per_visit": 2, "video_minutes": 15, "video_clerks": 1, "cutoff_hours": 24, "no_show_limit": 2, "row_version": 1},
         headers=headers,
     )
-    assert rules2.status_code == 200 and rules2.json()["visit_minutes"] == 45
+    assert rules2.status_code == 200 and response_data(rules2)["visit_minutes"] == 45
 
     closure = await client.post(
         "/api/v1/admin/yard-closures",
@@ -283,31 +289,31 @@ async def test_yards_admin_crud_and_public_read(client):
         headers=headers,
     )
     assert closure.status_code == 201, closure.text
-    cid = closure.json()["id"]
+    cid = response_data(closure)["id"]
     patched = await client.patch(
         f"/api/v1/admin/yard-closures/{cid}",
         json={"reason": "Christmas holiday", "row_version": 1},
         headers=headers,
     )
-    assert patched.status_code == 200 and patched.json()["reason"] == "Christmas holiday"
+    assert patched.status_code == 200 and response_data(patched)["reason"] == "Christmas holiday"
 
     pub = await client.get(f"/api/v1/public/yards/{yid}")
     assert pub.status_code == 200, pub.text
-    body = pub.json()
+    body = response_data(pub)
     assert body["name"] == "Nairobi Main Yard"
     assert len(body["hours"]) == 2
     assert body["booking_rules"]["visit_minutes"] == 45
     assert len(body["closures"]) == 1
 
     listed = await client.get("/api/v1/public/yards")
-    assert any(y["id"] == yid for y in listed.json()["items"])
+    assert any(y["id"] == yid for y in response_data(listed)["items"])
 
     updated = await client.patch(
         f"/api/v1/admin/yards/{yid}",
         json={"status": "closed", "row_version": 1},
         headers=headers,
     )
-    assert updated.status_code == 200 and updated.json()["status"] == "closed"
+    assert updated.status_code == 200 and response_data(updated)["status"] == "closed"
     hidden = await client.get(f"/api/v1/public/yards/{yid}")
     assert hidden.status_code == 404
 
@@ -320,8 +326,9 @@ async def test_yards_admin_crud_and_public_read(client):
         json={"full_name": "Yard Clerk Two", "email": email, "mobile_e164": unique_mobile()},
         headers=headers,
     )
-    sid = invited.json()["id"]
-    await client.post("/api/v1/auth/staff/activate", json={"invite_token": invited.json()["invite_token"]})
+    staff = response_data(invited)
+    sid = staff["id"]
+    await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
     await client.post(f"/api/v1/admin/staff/{sid}/roles", json={"role_code": "yard_clerk", "reason": "yard"}, headers=headers)
     clerk = await staff_login(client, email)
     denied = await client.get("/api/v1/admin/yards", headers=auth_header(clerk["access_token"]))

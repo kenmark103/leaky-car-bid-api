@@ -1,23 +1,23 @@
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 from app.integrations.mpesa import callback_signature
 from tests.test_phase3 import make_base, make_staff_with_role
 from tests.test_phase4 import auction_payload, publish_listing
-from tests.utils import admin_token, auth_header, register_bidder
+from tests.utils import admin_token, auth_header, register_bidder, response_data
 
 
 async def auction_with_lot(client, admin_headers, reviewer_headers, label: str) -> tuple[str, str]:
     manager = await make_staff_with_role(client, admin_headers, "auction_manager", label)
-    opens = datetime.now(timezone.utc) + timedelta(days=3)
+    opens = datetime.now(UTC) + timedelta(days=3)
     created = await client.post(
         "/api/v1/admin/auctions",
         json=auction_payload(f"Auction {label}", opens=opens),
         headers=manager["headers"],
     )
     assert created.status_code == 201, created.text
-    auction_id = created.json()["id"]
+    auction_id = response_data(created)["id"]
 
     base = await make_base(client, admin_headers, with_listing=True)
     listing = await publish_listing(client, admin_headers, reviewer_headers, base)
@@ -27,7 +27,7 @@ async def auction_with_lot(client, admin_headers, reviewer_headers, label: str) 
         headers=manager["headers"],
     )
     assert lot.status_code == 201, lot.text
-    lot_id = lot.json()["id"]
+    lot_id = response_data(lot)["id"]
 
     published = await client.post(f"/api/v1/admin/auctions/{auction_id}/publish", headers=manager["headers"])
     assert published.status_code == 200, published.text
@@ -40,7 +40,7 @@ async def start_deposit(client, headers, lot_id: str, method: str, mobile: str, 
         body["msisdn_e164"] = mobile
     resp = await client.post("/api/v1/me/deposits", json=body, headers={**headers, "Idempotency-Key": key})
     assert resp.status_code == 201, resp.text
-    return resp.json()
+    return response_data(resp)
 
 
 def callback_payload(checkout: str, amount: str, mobile: str, receipt: str) -> bytes:
@@ -74,7 +74,7 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
 
     quote = await client.get(f"/api/v1/public/lots/{lot_id}/deposit-quote", headers=headers)
     assert quote.status_code == 200, quote.text
-    amount = quote.json()["deposit_amount"]
+    amount = response_data(quote)["deposit_amount"]
 
     key = f"dep-{uuid.uuid4()}"
     created = await start_deposit(client, headers, lot_id, "mpesa", bidder["bidder"]["mobile_e164"], key)
@@ -90,9 +90,10 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
         headers={**headers, "Idempotency-Key": key},
     )
     assert replay.status_code == 200, replay.text
-    assert replay.json()["replayed"] is True
-    assert replay.json()["deposit"]["id"] == deposit_id
-    assert replay.json()["payment_intent"]["id"] == intent_id
+    replay_body = response_data(replay)
+    assert replay_body["replayed"] is True
+    assert replay_body["deposit"]["id"] == deposit_id
+    assert replay_body["payment_intent"]["id"] == intent_id
 
     raw = callback_payload(checkout, amount, bidder["bidder"]["mobile_e164"], "QK123456789")
     callback = await client.post(
@@ -101,11 +102,11 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
         headers={"x-mpesa-signature": callback_signature(raw), "content-type": "application/json"},
     )
     assert callback.status_code == 200, callback.text
-    assert callback.json()["payment_id"]
+    assert response_data(callback)["payment_id"]
 
     after = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
     assert after.status_code == 200, after.text
-    detail = after.json()
+    detail = response_data(after)
     assert detail["status"] == "cleared"
     assert float(detail["funded"]) == float(amount)
     assert len(detail["payments"]) == 1
@@ -118,8 +119,8 @@ async def test_mpesa_deposit_callback_is_idempotent(client):
     )
     assert duplicate.status_code == 200, duplicate.text
     again = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert float(again.json()["funded"]) == float(amount)
-    assert len(again.json()["payments"]) == 1
+    assert float(response_data(again)["funded"]) == float(amount)
+    assert len(response_data(again)["payments"]) == 1
 
 
 async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
@@ -151,8 +152,8 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**headers, "Idempotency-Key": claim_key},
     )
     assert claim.status_code == 201, claim.text
-    transfer_id = claim.json()["bank_transfer"]["id"]
-    assert claim.json()["bank_transfer"]["status"] == "reported"
+    transfer_id = response_data(claim)["bank_transfer"]["id"]
+    assert response_data(claim)["bank_transfer"]["status"] == "reported"
 
     replayed_claim = await client.post(
         "/api/v1/me/payments/bank-transfers",
@@ -160,16 +161,16 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**headers, "Idempotency-Key": claim_key},
     )
     assert replayed_claim.status_code == 200, replayed_claim.text
-    assert replayed_claim.json()["bank_transfer"]["id"] == transfer_id
+    assert response_data(replayed_claim)["bank_transfer"]["id"] == transfer_id
 
     pending = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert pending.json()["status"] == "awaiting_finance"
-    assert float(pending.json()["funded"]) == 0
+    assert response_data(pending)["status"] == "awaiting_finance"
+    assert float(response_data(pending)["funded"]) == 0
 
     # a statement line is imported, matched, approved by finance and only then confirmed
     csv_data = (
         "value_date,amount,reference,narrative\n"
-        f"{(datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()},{amount},{reference},Deposit transfer\n"
+        f"{(datetime.now(UTC) - timedelta(days=1)).date().isoformat()},{amount},{reference},Deposit transfer\n"
     ).encode()
     imported = await client.post(
         "/api/v1/admin/statement-lines/import",
@@ -178,7 +179,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers=admin_headers,
     )
     assert imported.status_code == 201, imported.text
-    line_id = imported.json()["items"][0]["id"]
+    line_id = response_data(imported)["items"][0]["id"]
 
     matched = await client.post(
         f"/api/v1/admin/bank-transfers/{transfer_id}/match",
@@ -186,12 +187,12 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**admin_headers, "Idempotency-Key": f"match-{uuid.uuid4()}"},
     )
     assert matched.status_code == 200, matched.text
-    approval = matched.json()["approval_request"]
+    approval = response_data(matched)["approval_request"]
     assert approval and approval["status"] == "pending"
 
     still = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert still.json()["status"] == "awaiting_finance"
-    assert float(still.json()["funded"]) == 0
+    assert response_data(still)["status"] == "awaiting_finance"
+    assert float(response_data(still)["funded"]) == 0
 
     approved = await client.post(
         f"/api/v1/admin/approvals/{approval['id']}/approve",
@@ -206,19 +207,19 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
         headers={**admin_headers, "Idempotency-Key": f"confirm-{uuid.uuid4()}"},
     )
     assert confirmed.status_code == 200, confirmed.text
-    assert confirmed.json()["payment"]["id"]
+    assert response_data(confirmed)["payment"]["id"]
 
     cleared = await client.get(f"/api/v1/me/deposits/{deposit_id}", headers=headers)
-    assert cleared.json()["status"] == "cleared"
-    assert float(cleared.json()["funded"]) == float(amount)
+    assert response_data(cleared)["status"] == "cleared"
+    assert float(response_data(cleared)["funded"]) == float(amount)
 
     # another bidder can neither read this intent nor its payment
     other = await register_bidder(client, full_name="Other Bidder")
     other_headers = auth_header(other["access_token"])
     assert (await client.get(f"/api/v1/me/payment-intents/{intent_id}", headers=other_headers)).status_code == 404
-    payment_id = confirmed.json()["payment"]["id"]
+    payment_id = response_data(confirmed)["payment"]["id"]
     assert (await client.get(f"/api/v1/me/payments/{payment_id}", headers=other_headers)).status_code == 404
-    assert (await client.get("/api/v1/me/payments", headers=other_headers)).json()["items"] == []
+    assert response_data(await client.get("/api/v1/me/payments", headers=other_headers))["items"] == []
 
 
 async def test_deposit_writes_require_idempotency_key(client):
@@ -234,4 +235,4 @@ async def test_deposit_writes_require_idempotency_key(client):
         headers=headers,
     )
     assert missing.status_code == 400, missing.text
-    assert missing.json()["error"]["code"] == "idempotency_key_required"
+    assert response_data(missing)["error"]["code"] == "idempotency_key_required"

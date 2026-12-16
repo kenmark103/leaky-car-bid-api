@@ -1,7 +1,9 @@
 import random
+import re
 
 import asyncpg
 
+from app.integrations.sms import get_sms
 from tests.conftest import TEST_URLS
 
 
@@ -20,14 +22,15 @@ def auth_header(token: str) -> dict:
 async def staff_login(client, email: str = "admin@leakeybid.test") -> dict:
     started = await client.post("/api/v1/auth/staff/login", json={"email": email})
     assert started.status_code == 200, started.text
-    body = started.json()
-    assert "dev_code" in body
+    body = response_data(started)
+    messages = getattr(get_sms(), "messages", [])
+    code = re.search(r"code is (\d+)", messages[-1]["text"]).group(1)
     verified = await client.post(
         "/api/v1/auth/staff/login/verify",
-        json={"challenge_token": body["challenge_token"], "code": body["dev_code"]},
+        json={"challenge_token": body["challenge_token"], "code": code},
     )
     assert verified.status_code == 200, verified.text
-    return verified.json()
+    return response_data(verified)
 
 
 async def admin_token(client, email: str = "admin@leakeybid.test") -> str:
@@ -47,7 +50,7 @@ async def register_bidder(client, *, mobile: str | None = None, email: str | Non
     }
     resp = await client.post("/api/v1/auth/bidder/register", json=payload)
     assert resp.status_code == 201, resp.text
-    reg = resp.json()
+    reg = resp.json()["data"]
     verified = await client.post(
         "/api/v1/auth/bidder/otp/verify",
         json={
@@ -58,7 +61,7 @@ async def register_bidder(client, *, mobile: str | None = None, email: str | Non
         },
     )
     assert verified.status_code == 200, verified.text
-    return verified.json()
+    return verified.json()["data"]
 
 
 async def owner_conn():
@@ -68,3 +71,7 @@ async def owner_conn():
 
 async def _unused():
     return None
+def response_data(response):
+    body = response.json()
+    return body["data"] if set(body) == {"data"} else body
+

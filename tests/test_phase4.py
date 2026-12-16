@@ -1,8 +1,13 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
-from tests.test_phase3 import REQUIRED_SHOTS, make_base, make_staff_with_role, upload_photo
-from tests.utils import admin_token, auth_header, register_bidder
+from tests.test_phase3 import (
+    REQUIRED_SHOTS,
+    make_base,
+    make_staff_with_role,
+    upload_photo,
+)
+from tests.utils import admin_token, auth_header, register_bidder, response_data
 
 
 def dt(value: str) -> datetime:
@@ -10,7 +15,7 @@ def dt(value: str) -> datetime:
 
 
 def auction_payload(name: str, *, opens: datetime | None = None, gap: int = 120, **extra) -> dict:
-    opens = opens or (datetime.now(timezone.utc) + timedelta(days=5))
+    opens = opens or (datetime.now(UTC) + timedelta(days=5))
     first = opens + timedelta(hours=2)
     data = {
         "name": name,
@@ -42,7 +47,7 @@ async def publish_listing(client, headers, reviewer_headers, base: dict) -> dict
     assert reviewed.status_code == 200, reviewed.text
     published = await client.post(f"/api/v1/admin/listings/{listing_id}/publish", headers=headers)
     assert published.status_code == 200, published.text
-    return published.json()
+    return response_data(published)
 
 
 async def create_yard(client, headers) -> str:
@@ -53,7 +58,7 @@ async def create_yard(client, headers) -> str:
         headers=headers,
     )
     assert resp.status_code == 201, resp.text
-    return resp.json()["id"]
+    return response_data(resp)["id"]
 
 
 async def test_auction_lifecycle_lots_changes_and_permissions(client):
@@ -68,16 +73,16 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
     assert denied.status_code == 403, denied.text
 
     # schedule validation: closes before opens
-    opens = datetime.now(timezone.utc) + timedelta(days=5)
+    opens = datetime.now(UTC) + timedelta(days=5)
     bad = auction_payload("Bad schedule", opens=opens)
     bad["first_lot_closes_at"] = (opens - timedelta(minutes=5)).isoformat()
     invalid = await client.post("/api/v1/admin/auctions", json=bad, headers=h1)
     assert invalid.status_code == 422, invalid.text
-    assert invalid.json()["error"]["code"] == "validation_failed"
+    assert response_data(invalid)["error"]["code"] == "validation_failed"
 
     created = await client.post("/api/v1/admin/auctions", json=auction_payload("Main auction", opens=opens), headers=h1)
     assert created.status_code == 201, created.text
-    auction = created.json()
+    auction = response_data(created)
     aid = auction["id"]
     assert auction["status"] == "draft" and auction["settings_version_id"]
     assert auction["row_version"] == 1
@@ -86,12 +91,12 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
     stale = await client.patch(
         f"/api/v1/admin/auctions/{aid}", json={"name": "Stale", "row_version": 99}, headers=h1
     )
-    assert stale.status_code == 409 and stale.json()["error"]["code"] == "stale_version"
+    assert stale.status_code == 409 and response_data(stale)["error"]["code"] == "stale_version"
     edited = await client.patch(
         f"/api/v1/admin/auctions/{aid}", json={"name": "Main auction edited", "row_version": 1}, headers=h1
     )
     assert edited.status_code == 200, edited.text
-    assert edited.json()["row_version"] == 2
+    assert response_data(edited)["row_version"] == 2
 
     # assign yards
     yard1 = await create_yard(client, admin_headers)
@@ -102,7 +107,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         f"/api/v1/admin/auctions/{aid}/yards", json={"yard_ids": [yard1, yard2, yard1]}, headers=h1
     )
     assert assigned.status_code == 200, assigned.text
-    assert {y["id"] for y in assigned.json()["yards"]} == {yard1, yard2}
+    assert {y["id"] for y in response_data(assigned)["yards"]} == {yard1, yard2}
 
     # two published listings
     base1 = await make_base(client, admin_headers, with_listing=True)
@@ -113,7 +118,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
 
     # publish without lots is refused
     early = await client.post(f"/api/v1/admin/auctions/{aid}/publish", headers=h1)
-    assert early.status_code == 409 and early.json()["error"]["code"] == "invalid_state"
+    assert early.status_code == 409 and response_data(early)["error"]["code"] == "invalid_state"
 
     # add lot with default sequence/close time
     lot1_resp = await client.post(
@@ -122,12 +127,12 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert lot1_resp.status_code == 201, lot1_resp.text
-    lot1 = lot1_resp.json()
+    lot1 = response_data(lot1_resp)
     assert lot1["sequence"] == 1
     assert dt(lot1["scheduled_close_at"]) == dt(auction["first_lot_closes_at"])
     refreshed = await client.get(f"/api/v1/admin/listings/{l1}", headers=admin_headers)
-    assert refreshed.json()["status"] == "in_auction"
-    assert any(e["to_status"] == "in_auction" for e in refreshed.json()["status_events"])
+    assert response_data(refreshed)["status"] == "in_auction"
+    assert any(e["to_status"] == "in_auction" for e in response_data(refreshed)["status_events"])
 
     # same listing cannot be added twice while active
     dup_listing = await client.post(
@@ -135,7 +140,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         json={"listing_id": l1, "lot_number": "L1B", "opening_bid": "410000.00"},
         headers=h1,
     )
-    assert dup_listing.status_code == 409 and dup_listing.json()["error"]["code"] == "invalid_state"
+    assert dup_listing.status_code == 409 and response_data(dup_listing)["error"]["code"] == "invalid_state"
 
     # duplicate lot number (case-insensitive) and duplicate sequence
     dup_number = await client.post(
@@ -156,7 +161,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert lot2_resp.status_code == 201, lot2_resp.text
-    lot2 = lot2_resp.json()
+    lot2 = response_data(lot2_resp)
     assert dt(lot2["scheduled_close_at"]) == dt(auction["first_lot_closes_at"]) + timedelta(seconds=120)
 
     # edit lot: stale version, success, duplicate number
@@ -165,14 +170,14 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         json={"opening_bid": "420000.00", "row_version": 99},
         headers=h1,
     )
-    assert stale_lot.status_code == 409 and stale_lot.json()["error"]["code"] == "stale_version"
+    assert stale_lot.status_code == 409 and response_data(stale_lot)["error"]["code"] == "stale_version"
     updated_lot = await client.patch(
         f"/api/v1/admin/lots/{lot1['id']}",
         json={"lot_number": "L1A", "opening_bid": "420000.00", "row_version": 1},
         headers=h1,
     )
     assert updated_lot.status_code == 200, updated_lot.text
-    body = updated_lot.json()
+    body = response_data(updated_lot)
     assert body["lot_number"] == "L1A" and body["opening_bid"] == "420000.00"
     assert body["row_version"] == 2
     dup_patch = await client.patch(
@@ -189,7 +194,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert reordered.status_code == 200, reordered.text
-    items = reordered.json()["items"]
+    items = response_data(reordered)["items"]
     assert [item["id"] for item in items] == [lot2["id"], lot1["id"]]
     assert [item["sequence"] for item in items] == [1, 2]
     assert dt(items[0]["current_close_at"]) == dt(auction["first_lot_closes_at"])
@@ -204,15 +209,15 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
     # publish freezes settings version and deposit tiers
     published = await client.post(f"/api/v1/admin/auctions/{aid}/publish", headers=h1)
     assert published.status_code == 200, published.text
-    pub = published.json()
+    pub = response_data(published)
     assert pub["status"] == "published" and pub["published_at"] is not None
     assert pub["settings_version_id"] == auction["settings_version_id"]
     listing1_detail = await client.get(f"/api/v1/admin/listings/{l1}", headers=admin_headers)
-    assert listing1_detail.json()["deposit_tier_id"] is not None
+    assert response_data(listing1_detail)["deposit_tier_id"] is not None
     lots_resp = await client.get(f"/api/v1/admin/auctions/{aid}/lots", headers=h1)
-    assert len(lots_resp.json()["items"]) == 2
+    assert len(response_data(lots_resp)["items"]) == 2
     single_lot = await client.get(f"/api/v1/admin/lots/{lot1['id']}", headers=h1)
-    assert single_lot.status_code == 200 and single_lot.json()["id"] == lot1["id"]
+    assert single_lot.status_code == 200 and response_data(single_lot)["id"] == lot1["id"]
 
     # withdraw lot 2 with reason; listing reverts to published
     blank = await client.post(f"/api/v1/admin/lots/{lot2['id']}/withdraw", json={"reason": "   "}, headers=h1)
@@ -221,10 +226,10 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         f"/api/v1/admin/lots/{lot2['id']}/withdraw", json={"reason": "Consignor withdrew"}, headers=h1
     )
     assert withdrawn.status_code == 200, withdrawn.text
-    wbody = withdrawn.json()
+    wbody = response_data(withdrawn)
     assert wbody["status"] == "withdrawn" and wbody["result"] == "withdrawn" and wbody["withdrawn_at"] is not None
     listing2_detail = await client.get(f"/api/v1/admin/listings/{l2}", headers=admin_headers)
-    assert listing2_detail.json()["status"] == "published"
+    assert response_data(listing2_detail)["status"] == "published"
     public_withdrawn = await client.get(f"/api/v1/public/lots/{lot2['id']}")
     assert public_withdrawn.status_code == 404
     again = await client.post(f"/api/v1/admin/lots/{lot2['id']}/withdraw", json={"reason": "Again"}, headers=h1)
@@ -239,7 +244,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert change_resp.status_code == 201, change_resp.text
-    change_body = change_resp.json()
+    change_body = response_data(change_resp)
     change_id = change_body["auction_change"]["id"]
     approval_id = change_body["approval_request"]["id"]
     assert change_body["auction_change"]["status"] == "pending"
@@ -251,18 +256,18 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
     self_approve = await client.post(
         f"/api/v1/admin/approvals/{approval_id}/approve", json={"note": "self"}, headers=h1
     )
-    assert self_approve.status_code == 403 and self_approve.json()["error"]["code"] == "self_approval_forbidden"
+    assert self_approve.status_code == 403 and response_data(self_approve)["error"]["code"] == "self_approval_forbidden"
     approved = await client.post(
         f"/api/v1/admin/approvals/{approval_id}/approve", json={"note": "fine"}, headers=h2
     )
     assert approved.status_code == 200, approved.text
-    assert approved.json()["status"] == "approved"
+    assert response_data(approved)["status"] == "approved"
     applied = await client.post(
         f"/api/v1/admin/auctions/{aid}/changes/{change_id}/apply", json={"approval_id": approval_id}, headers=h1
     )
     assert applied.status_code == 200, applied.text
-    assert applied.json()["auction_date"] == new_date
-    assert dt(applied.json()["bidding_opens_at"]) == dt(new_open)
+    assert response_data(applied)["auction_date"] == new_date
+    assert dt(response_data(applied)["bidding_opens_at"]) == dt(new_open)
     reapply = await client.post(
         f"/api/v1/admin/auctions/{aid}/changes/{change_id}/apply", json={"approval_id": approval_id}, headers=h1
     )
@@ -275,7 +280,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert second_change.status_code == 201, second_change.text
-    second_id = second_change.json()["auction_change"]["id"]
+    second_id = response_data(second_change)["auction_change"]["id"]
     reused = await client.post(
         f"/api/v1/admin/auctions/{aid}/changes/{second_id}/apply", json={"approval_id": approval_id}, headers=h1
     )
@@ -284,7 +289,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         f"/api/v1/admin/auctions/{aid}/changes/{second_id}/reject", json={"note": "Not needed"}, headers=h1
     )
     assert rejected.status_code == 200, rejected.text
-    assert rejected.json()["status"] == "rejected"
+    assert response_data(rejected)["status"] == "rejected"
 
     # cancellation change applies after approval
     cancel_resp = await client.post(
@@ -293,8 +298,8 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert cancel_resp.status_code == 201, cancel_resp.text
-    cancel_change_id = cancel_resp.json()["auction_change"]["id"]
-    cancel_approval_id = cancel_resp.json()["approval_request"]["id"]
+    cancel_change_id = response_data(cancel_resp)["auction_change"]["id"]
+    cancel_approval_id = response_data(cancel_resp)["approval_request"]["id"]
     approved_cancel = await client.post(
         f"/api/v1/admin/approvals/{cancel_approval_id}/approve", json={"note": "cancel ok"}, headers=h2
     )
@@ -305,11 +310,11 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
         headers=h1,
     )
     assert cancelled.status_code == 200, cancelled.text
-    assert cancelled.json()["status"] == "cancelled" and cancelled.json()["cancelled_at"] is not None
+    assert response_data(cancelled)["status"] == "cancelled" and response_data(cancelled)["cancelled_at"] is not None
     lot1_after = await client.get(f"/api/v1/admin/lots/{lot1['id']}", headers=h1)
-    assert lot1_after.json()["status"] == "cancelled"
+    assert response_data(lot1_after)["status"] == "cancelled"
     listing1_after = await client.get(f"/api/v1/admin/listings/{l1}", headers=admin_headers)
-    assert listing1_after.json()["status"] == "published"
+    assert response_data(listing1_after)["status"] == "published"
 
 
 async def test_public_search_watchlist_and_visibility(client):
@@ -320,7 +325,7 @@ async def test_public_search_watchlist_and_visibility(client):
 
     auction_resp = await client.post("/api/v1/admin/auctions", json=auction_payload("Public auction"), headers=mh)
     assert auction_resp.status_code == 201, auction_resp.text
-    aid = auction_resp.json()["id"]
+    aid = response_data(auction_resp)["id"]
 
     # lot A: Toyota Corolla 2018 sedan, starts_drives, 400k, yard A
     base_a = await make_base(client, admin_headers, with_listing=True)
@@ -353,7 +358,7 @@ async def test_public_search_watchlist_and_visibility(client):
     # unpublished auction with a lot must stay invisible
     draft_resp = await client.post("/api/v1/admin/auctions", json=auction_payload("Draft hidden auction"), headers=mh)
     assert draft_resp.status_code == 201, draft_resp.text
-    draft_id = draft_resp.json()["id"]
+    draft_id = response_data(draft_resp)["id"]
     base_c = await make_base(client, admin_headers, with_listing=True)
     listing_c = await publish_listing(client, admin_headers, admin2_headers, base_c)
     draft_lot_resp = await client.post(
@@ -362,13 +367,13 @@ async def test_public_search_watchlist_and_visibility(client):
         headers=mh,
     )
     assert draft_lot_resp.status_code == 201, draft_lot_resp.text
-    hidden_lot_id = draft_lot_resp.json()["id"]
+    hidden_lot_id = response_data(draft_lot_resp)["id"]
     assert (await client.get(f"/api/v1/public/lots/{hidden_lot_id}")).status_code == 404
     hidden_search = await client.get("/api/v1/public/lots", params={"auction_id": draft_id})
-    assert hidden_search.status_code == 200 and hidden_search.json()["items"] == []
+    assert hidden_search.status_code == 200 and response_data(hidden_search)["items"] == []
     public_auctions = await client.get("/api/v1/public/auctions")
     assert public_auctions.status_code == 200
-    assert all(a["id"] != draft_id for a in public_auctions.json()["items"])
+    assert all(a["id"] != draft_id for a in response_data(public_auctions)["items"])
     assert (await client.get(f"/api/v1/public/auctions/{draft_id}")).status_code == 404
 
     # add two lots to the public auction and publish
@@ -384,20 +389,20 @@ async def test_public_search_watchlist_and_visibility(client):
         headers=mh,
     )
     assert lot_b_resp.status_code == 201, lot_b_resp.text
-    lot_a, lot_b = lot_a_resp.json(), lot_b_resp.json()
+    lot_a, lot_b = response_data(lot_a_resp), response_data(lot_b_resp)
     pub_resp = await client.post(f"/api/v1/admin/auctions/{aid}/publish", headers=mh)
     assert pub_resp.status_code == 200, pub_resp.text
 
     # public auction detail includes both lots
     pub_auction = await client.get(f"/api/v1/public/auctions/{aid}")
     assert pub_auction.status_code == 200, pub_auction.text
-    assert len(pub_auction.json()["lots"]) == 2
-    assert {l["id"] for l in pub_auction.json()["lots"]} == {lot_a["id"], lot_b["id"]}
+    assert len(response_data(pub_auction)["lots"]) == 2
+    assert {l["id"] for l in response_data(pub_auction)["lots"]} == {lot_a["id"], lot_b["id"]}
 
     # combined filters
     listing_a_detail = await client.get(f"/api/v1/admin/listings/{listing_a['id']}", headers=admin_headers)
-    make_id = listing_a_detail.json()["make_id"]
-    model_id = listing_a_detail.json()["model_id"]
+    make_id = response_data(listing_a_detail)["make_id"]
+    model_id = response_data(listing_a_detail)["model_id"]
     combined = await client.get(
         "/api/v1/public/lots",
         params={
@@ -414,7 +419,7 @@ async def test_public_search_watchlist_and_visibility(client):
         },
     )
     assert combined.status_code == 200, combined.text
-    assert [l["id"] for l in combined.json()["items"]] == [lot_a["id"]]
+    assert [l["id"] for l in response_data(combined)["items"]] == [lot_a["id"]]
 
     pickup = await client.get(
         "/api/v1/public/lots",
@@ -427,25 +432,25 @@ async def test_public_search_watchlist_and_visibility(client):
         },
     )
     assert pickup.status_code == 200, pickup.text
-    assert [l["id"] for l in pickup.json()["items"]] == [lot_b["id"]]
+    assert [l["id"] for l in response_data(pickup)["items"]] == [lot_b["id"]]
 
     none_match = await client.get(
         "/api/v1/public/lots", params={"auction_id": aid, "yard_id": base_a["yard_id"], "price_max": "300000"}
     )
-    assert none_match.status_code == 200 and none_match.json()["items"] == []
+    assert none_match.status_code == 200 and response_data(none_match)["items"] == []
 
     # sort and pagination
     desc = await client.get("/api/v1/public/lots", params={"auction_id": aid, "sort": "price_desc"})
-    assert [l["id"] for l in desc.json()["items"]] == [lot_b["id"], lot_a["id"]]
+    assert [l["id"] for l in response_data(desc)["items"]] == [lot_b["id"], lot_a["id"]]
     asc = await client.get("/api/v1/public/lots", params={"auction_id": aid, "sort": "price_asc"})
-    assert [l["id"] for l in asc.json()["items"]] == [lot_a["id"], lot_b["id"]]
+    assert [l["id"] for l in response_data(asc)["items"]] == [lot_a["id"], lot_b["id"]]
     page1 = await client.get("/api/v1/public/lots", params={"auction_id": aid, "limit": 1})
-    assert len(page1.json()["items"]) == 1 and page1.json()["next_cursor"]
+    assert len(response_data(page1)["items"]) == 1 and response_data(page1)["next_cursor"]
     page2 = await client.get(
-        "/api/v1/public/lots", params={"auction_id": aid, "limit": 1, "cursor": page1.json()["next_cursor"]}
+        "/api/v1/public/lots", params={"auction_id": aid, "limit": 1, "cursor": response_data(page1)["next_cursor"]}
     )
-    assert len(page2.json()["items"]) == 1 and page2.json()["items"][0]["id"] != page1.json()["items"][0]["id"]
-    assert page2.json()["next_cursor"] is None
+    assert len(response_data(page2)["items"]) == 1 and response_data(page2)["items"][0]["id"] != response_data(page1)["items"][0]["id"]
+    assert response_data(page2)["next_cursor"] is None
 
     # invalid filters
     assert (await client.get("/api/v1/public/lots", params={"condition": "weird"})).status_code == 422
@@ -455,7 +460,7 @@ async def test_public_search_watchlist_and_visibility(client):
     # public lot detail hides reserve internals and includes media/conditions/watcher count
     detail_resp = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
     assert detail_resp.status_code == 200, detail_resp.text
-    detail = detail_resp.json()
+    detail = response_data(detail_resp)
     for key in ("reserve_snapshot", "reserve_amount", "reserve_decisions", "sha256", "storage_key"):
         assert key not in detail
     assert detail["watcher_count"] == 0
@@ -473,22 +478,22 @@ async def test_public_search_watchlist_and_visibility(client):
 
     added = await client.post("/api/v1/me/watchlist", json={"listing_id": listing_a["id"], "source": "web"}, headers=b1h)
     assert added.status_code == 201, added.text
-    assert added.json()["listing_id"] == listing_a["id"]
-    assert added.json()["watcher_count"] == 1
-    assert added.json()["lot_id"] == lot_a["id"]
+    assert response_data(added)["listing_id"] == listing_a["id"]
+    assert response_data(added).get("watcher_count") == 1
+    assert response_data(added)["lot_id"] == lot_a["id"]
     duplicate = await client.post("/api/v1/me/watchlist", json={"listing_id": listing_a["id"]}, headers=b1h)
     assert duplicate.status_code == 200, duplicate.text
-    assert duplicate.json()["watcher_count"] == 1
+    assert response_data(duplicate).get("watcher_count") == 1
     second = await client.post("/api/v1/me/watchlist", json={"lot_id": lot_b["id"], "source": "phone"}, headers=b2h)
     assert second.status_code == 201, second.text
-    assert second.json()["listing_id"] == listing_b["id"]
+    assert response_data(second)["listing_id"] == listing_b["id"]
     mine = await client.get("/api/v1/me/watchlist", headers=b1h)
     assert mine.status_code == 200, mine.text
-    assert [i["listing_id"] for i in mine.json()["items"]] == [listing_a["id"]]
+    assert [i["listing_id"] for i in response_data(mine)["items"]] == [listing_a["id"]]
     detail_after = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
-    assert detail_after.json()["watcher_count"] == 1
+    assert response_data(detail_after)["watcher_count"] == 1
     detail_b = await client.get(f"/api/v1/public/lots/{lot_b['id']}")
-    assert detail_b.json()["watcher_count"] == 1
+    assert response_data(detail_b)["watcher_count"] == 1
 
     # adding an unpublished/draft listing is refused
     draft_base = await make_base(client, admin_headers, with_listing=True)
@@ -499,8 +504,8 @@ async def test_public_search_watchlist_and_visibility(client):
 
     removed = await client.delete(f"/api/v1/me/watchlist/{listing_a['id']}", headers=b1h)
     assert removed.status_code == 200, removed.text
-    assert removed.json()["removed"] is True
+    assert response_data(removed)["removed"] is True
     removed_again = await client.delete(f"/api/v1/me/watchlist/{listing_a['id']}", headers=b1h)
     assert removed_again.status_code == 404
     detail_final = await client.get(f"/api/v1/public/lots/{lot_a['id']}")
-    assert detail_final.json()["watcher_count"] == 0
+    assert response_data(detail_final)["watcher_count"] == 0

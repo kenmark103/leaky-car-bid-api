@@ -1,4 +1,7 @@
-from app.core.deps import TxHandle, bind_actor
+import hashlib
+import json
+
+from app.core.deps import TxHandle, accessible_yard_ids, assert_yard_access, bind_actor
 from app.core.errors import DomainError
 from app.core.ids import is_uuid
 from app.core.pagination import PageParams
@@ -10,12 +13,14 @@ async def _detail(handle: TxHandle, listing_id: str) -> dict:
     listing = await repo.get_listing(handle, listing_id)
     if listing is None:
         raise DomainError(404, "not_found", "Listing not found")
+    await assert_yard_access(handle, str(listing["yard_id"]))
     listing["status_events"] = await repo.list_events(handle, listing_id)
     listing["media"] = await repo.list_media(handle, listing_id)
     listing["damage_points"] = await repo.list_damage_points(handle, listing_id)
     listing["condition_items"] = await repo.list_condition_items(handle, listing_id)
     listing["documents"] = await repo.list_documents(handle, listing_id)
     listing["reserve_changes"] = await repo.list_reserve_changes(handle, listing_id)
+    listing["blockers"], listing["permitted_actions"] = await _workflow_state(handle, listing)
     return listing
 
 
@@ -29,15 +34,27 @@ async def list_listings(handle: TxHandle, page: PageParams, status: str | None, 
     for value in (consignor_id, yard_id):
         if value and not is_uuid(value):
             raise DomainError(422, "invalid_value", "Invalid filter id")
-    return await repo.list_listings(handle, page, status, q, consignor_id, yard_id, include_discarded)
+    allowed = await accessible_yard_ids(handle)
+    if yard_id and allowed is not None and yard_id not in allowed:
+        return {"items": [], "next_cursor": None}
+    return await repo.list_listings(handle, page, status, q, consignor_id, yard_id, include_discarded, allowed)
 
 
-async def create_listing(handle: TxHandle, payload) -> dict:
+async def create_listing(handle: TxHandle, payload, key: str) -> dict:
     data = payload.model_dump()
     data["import_row_id"] = None
+    request_hash = hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+    scope = f"listing:create:{handle.ctx.actor_id}"
+    await repo.lock_create_idempotency(handle, scope, key)
+    previous = await repo.get_create_idempotency(handle, scope, key)
+    if previous is not None:
+        if previous["request_hash"] != request_hash:
+            raise DomainError(409, "idempotency_conflict", "Idempotency-Key was already used for a different listing")
+        return await _detail(handle, str(previous["listing_id"]))
     for field in ("vehicle_id", "consignor_id", "yard_id"):
         if not is_uuid(data[field]):
             raise DomainError(422, "invalid_value", f"{field} must be a UUID")
+    await assert_yard_access(handle, data["yard_id"])
     if not await repo.vehicle_exists(handle, data["vehicle_id"]):
         raise DomainError(422, "invalid_reference", "Vehicle does not exist")
     consignor_status = await repo.consignor_status(handle, data["consignor_id"])
@@ -56,6 +73,7 @@ async def create_listing(handle: TxHandle, payload) -> dict:
         raise DomainError(422, "invalid_value", "deposit_tier_id must be a UUID")
     listing_id = await repo.insert_listing(handle, data)
     await repo.insert_status_event(handle, listing_id, None, "draft", "staff", handle.ctx.actor_id, "created")
+    await repo.put_create_idempotency(handle, scope, key, request_hash, listing_id)
     return await _detail(handle, listing_id)
 
 
@@ -66,6 +84,7 @@ async def update_listing(handle: TxHandle, listing_id: str, payload) -> dict:
     data = payload.model_dump()
     data["row_version"] = payload.row_version
     if data.get("yard_id"):
+        await assert_yard_access(handle, data["yard_id"])
         yard_status = await repo.yard_status(handle, data["yard_id"])
         if yard_status != "active":
             raise DomainError(422, "invalid_value", "Yard does not exist or is not active")
@@ -101,16 +120,16 @@ async def _validation_errors(handle: TxHandle, listing: dict) -> list[dict]:
     return errors
 
 
-async def submit_listing(handle: TxHandle, listing_id: str) -> dict:
+async def submit_listing(handle: TxHandle, listing_id: str, payload) -> dict:
     listing = await get_listing(handle, listing_id)
     if listing["status"] != "draft" or listing["discarded_at"] is not None:
         raise DomainError(409, "invalid_state", "Only a draft listing can be sent for review")
     errors = await _validation_errors(handle, listing)
     if errors:
         raise DomainError(422, "validation_failed", "The listing has validation errors", {"errors": errors})
-    row = await repo.set_submitted(handle, listing_id, handle.ctx.actor_id)
+    row = await repo.set_submitted(handle, listing_id, handle.ctx.actor_id, payload.row_version)
     if row is None:
-        raise DomainError(409, "invalid_state", "Only a draft listing can be sent for review")
+        raise DomainError(409, "stale_version", "Listing was changed by someone else; reload and retry")
     await repo.insert_status_event(handle, listing_id, "draft", "in_review", "staff", handle.ctx.actor_id, "submitted for review")
     return await _detail(handle, listing_id)
 
@@ -123,9 +142,9 @@ async def review_listing(handle: TxHandle, listing_id: str, payload) -> dict:
         raise DomainError(409, "reviewer_not_creator", "A listing is reviewed by someone other than its creator")
     handle.ctx.reason = payload.note
     await bind_actor(handle)
-    row = await repo.set_review(handle, listing_id, payload.outcome, payload.note, handle.ctx.actor_id)
+    row = await repo.set_review(handle, listing_id, payload.outcome, payload.note, handle.ctx.actor_id, payload.row_version)
     if row is None:
-        raise DomainError(409, "invalid_state", "Listing is not awaiting review")
+        raise DomainError(409, "stale_version", "Listing was changed by someone else; reload and retry")
     to_status = "in_review" if payload.outcome == "approved" else "draft"
     await repo.insert_status_event(handle, listing_id, "in_review", to_status, "staff", handle.ctx.actor_id, f"review {payload.outcome}" + (f": {payload.note}" if payload.note else ""))
     return await _detail(handle, listing_id)
@@ -147,9 +166,9 @@ async def publish_listing(handle: TxHandle, listing_id: str, payload) -> dict:
         await repo.consume_missing_shots(handle, approval_id, listing_id)
     else:
         approval_id = None
-    row = await repo.set_published(handle, listing_id, handle.ctx.actor_id, approval_id)
+    row = await repo.set_published(handle, listing_id, handle.ctx.actor_id, approval_id, payload.row_version)
     if row is None:
-        raise DomainError(409, "invalid_state", "Listing could not be published")
+        raise DomainError(409, "stale_version", "Listing was changed by someone else; reload and retry")
     await repo.insert_status_event(handle, listing_id, "in_review", "published", "staff", handle.ctx.actor_id, "published")
     return await _detail(handle, listing_id)
 
@@ -163,22 +182,43 @@ async def withdraw_listing(handle: TxHandle, listing_id: str, payload) -> dict:
             raise DomainError(422, "invalid_reference", "Document does not exist")
     handle.ctx.reason = payload.note or payload.reason
     await bind_actor(handle)
-    row = await repo.set_withdrawn(handle, listing_id, handle.ctx.actor_id, payload.reason, payload.note, payload.document_id)
+    row = await repo.set_withdrawn(handle, listing_id, handle.ctx.actor_id, payload.reason, payload.note, payload.document_id, payload.row_version)
     if row is None:
-        raise DomainError(409, "invalid_state", "Only a published listing can be withdrawn")
+        raise DomainError(409, "stale_version", "Listing was changed by someone else; reload and retry")
     await repo.insert_status_event(handle, listing_id, listing["status"], "withdrawn", "staff", handle.ctx.actor_id, payload.note or payload.reason)
     return await _detail(handle, listing_id)
 
 
-async def discard_listing(handle: TxHandle, listing_id: str) -> dict:
+async def discard_listing(handle: TxHandle, listing_id: str, payload) -> dict:
     listing = await get_listing(handle, listing_id)
     if listing["status"] != "draft" or listing["discarded_at"] is not None:
         raise DomainError(409, "invalid_state", "Only a draft listing can be discarded")
-    row = await repo.set_discarded(handle, listing_id)
+    row = await repo.set_discarded(handle, listing_id, payload.row_version)
     if row is None:
-        raise DomainError(409, "invalid_state", "Only a draft listing can be discarded")
+        raise DomainError(409, "stale_version", "Listing was changed by someone else; reload and retry")
     await repo.insert_status_event(handle, listing_id, "draft", "draft", "staff", handle.ctx.actor_id, "discarded")
     return await _detail(handle, listing_id)
+
+
+async def _workflow_state(handle: TxHandle, listing: dict) -> tuple[list[dict], list[str]]:
+    status = listing["status"]
+    blockers: list[dict] = []
+    if status == "draft" and listing.get("discarded_at") is None:
+        blockers = await _validation_errors(handle, listing)
+        actions = ["edit", "discard"]
+        if not blockers:
+            actions.append("submit")
+        return blockers, actions
+    if status == "in_review":
+        actions = ["review"]
+        if listing.get("review_outcome") == "approved":
+            actions.append("publish")
+        return blockers, actions
+    if status == "published":
+        return blockers, ["withdraw", "add_to_auction"]
+    if status in ("in_auction", "re_auction"):
+        return blockers, []
+    return blockers, []
 
 
 async def list_events(handle: TxHandle, listing_id: str) -> list[dict]:

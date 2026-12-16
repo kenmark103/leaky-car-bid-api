@@ -1,4 +1,12 @@
-from tests.utils import admin_token, auth_header, register_bidder, staff_login, unique_email, unique_mobile
+from tests.utils import (
+    admin_token,
+    auth_header,
+    register_bidder,
+    response_data,
+    staff_login,
+    unique_email,
+    unique_mobile,
+)
 
 
 async def test_bidder_register_otp_token_refresh_logout(client):
@@ -16,8 +24,9 @@ async def test_bidder_register_otp_token_refresh_logout(client):
         },
     )
     assert reg.status_code == 201, reg.text
-    reg_body = reg.json()
+    reg_body = response_data(reg)
     assert reg_body["otp_challenge_id"] and reg_body["dev_code"]
+    assert "secret" not in reg_body and "otp" not in reg_body
     assert "id_number_enc" not in reg.text and "id_number_hash" not in reg.text
 
     bad = await client.post(
@@ -25,14 +34,16 @@ async def test_bidder_register_otp_token_refresh_logout(client):
         json={"otp_challenge_id": reg_body["otp_challenge_id"], "mobile_e164": mobile, "code": "000000"},
     )
     assert bad.status_code == 422
-    assert bad.json()["error"]["code"] == "invalid_otp"
+    assert response_data(bad)["error"]["code"] == "invalid_otp"
 
     verified = await client.post(
         "/api/v1/auth/bidder/otp/verify",
         json={"otp_challenge_id": reg_body["otp_challenge_id"], "mobile_e164": mobile, "code": reg_body["dev_code"], "device_id": "d1"},
     )
     assert verified.status_code == 200, verified.text
-    tokens = verified.json()
+    tokens = response_data(verified)
+    assert set(tokens) == {"access_token", "refresh_token", "token_type", "expires_in", "bidder"}
+    assert "secret" not in tokens and "id_number_enc" not in tokens and "id_number_hash" not in tokens
     assert tokens["bidder"]["mobile_verified_at"] is not None
     assert tokens["bidder"]["status"] == "active"
 
@@ -44,12 +55,12 @@ async def test_bidder_register_otp_token_refresh_logout(client):
 
     me = await client.get("/api/v1/me/profile", headers=auth_header(tokens["access_token"]))
     assert me.status_code == 200
-    assert me.json()["bidder_number"] == tokens["bidder"]["bidder_number"]
+    assert response_data(me)["bidder_number"] == tokens["bidder"]["bidder_number"]
     assert "id_number_hash" not in me.text and "id_number_enc" not in me.text
 
     refreshed = await client.post("/api/v1/auth/bidder/refresh", json={"refresh_token": tokens["refresh_token"]})
     assert refreshed.status_code == 200
-    new_access = refreshed.json()["access_token"]
+    new_access = response_data(refreshed)["access_token"]
     old_refresh = await client.post("/api/v1/auth/bidder/refresh", json={"refresh_token": tokens["refresh_token"]})
     assert old_refresh.status_code == 401
 
@@ -60,22 +71,22 @@ async def test_bidder_register_otp_token_refresh_logout(client):
 
     # every login requires an OTP
     req = await client.post("/api/v1/auth/bidder/otp/request", json={"mobile_e164": mobile})
-    assert req.status_code == 200 and req.json()["dev_code"]
+    assert req.status_code == 200 and response_data(req)["dev_code"]
     # an OTP issued for one mobile cannot be verified against another bidder's mobile
     other = await client.post("/api/v1/auth/bidder/otp/request", json={"mobile_e164": mobile})
     mismatch = await client.post(
         "/api/v1/auth/bidder/otp/verify",
-        json={"otp_challenge_id": req.json()["otp_challenge_id"], "mobile_e164": "+254799999999", "code": req.json()["dev_code"]},
+        json={"otp_challenge_id": response_data(req)["otp_challenge_id"], "mobile_e164": "+254799999999", "code": response_data(req)["dev_code"]},
     )
     assert mismatch.status_code == 422
     login = await client.post(
         "/api/v1/auth/bidder/otp/verify",
-        json={"otp_challenge_id": other.json()["otp_challenge_id"], "mobile_e164": mobile, "code": other.json()["dev_code"]},
+        json={"otp_challenge_id": response_data(other)["otp_challenge_id"], "mobile_e164": mobile, "code": response_data(other)["dev_code"]},
     )
     assert login.status_code == 200
 
-    devices = await client.get("/api/v1/me/devices", headers=auth_header(login.json()["access_token"]))
-    assert devices.status_code == 200 and len(devices.json()["items"]) >= 1
+    devices = await client.get("/api/v1/me/devices", headers=auth_header(response_data(login)["access_token"]))
+    assert devices.status_code == 200 and len(response_data(devices)["items"]) >= 1
     assert "device_hash" not in devices.text
 
 
@@ -88,12 +99,12 @@ async def test_suspended_bidder_is_refused(client):
         json={"reason": "failed checks"},
         headers=auth_header(admin),
     )
-    assert resp.status_code == 200 and resp.json()["status"] == "suspended"
+    assert resp.status_code == 200 and response_data(resp)["status"] == "suspended"
     assert "id_number_hash" not in resp.text and "id_number_enc" not in resp.text
 
     me = await client.get("/api/v1/me/profile", headers=auth_header(token))
     assert me.status_code == 403
-    assert me.json()["error"]["code"] == "bidder_suspended"
+    assert response_data(me)["error"]["code"] == "bidder_suspended"
     otp = await client.post("/api/v1/auth/bidder/otp/request", json={"mobile_e164": bidder["bidder"]["mobile_e164"]})
     assert otp.status_code == 403
 
@@ -102,7 +113,7 @@ async def test_suspended_bidder_is_refused(client):
         json={"reason": "cleared"},
         headers=auth_header(admin),
     )
-    assert rein.status_code == 200 and rein.json()["status"] == "active"
+    assert rein.status_code == 200 and response_data(rein)["status"] == "active"
 
 
 async def test_staff_invite_activate_login_and_permission_denied(client):
@@ -115,7 +126,7 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
         headers=auth_header(admin),
     )
     assert invited.status_code == 201, invited.text
-    staff = invited.json()
+    staff = response_data(invited)
     assert staff["status"] == "invited" and staff["invite_token"]
     assert "invite_token_hash" not in invited.text
 
@@ -124,7 +135,7 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
     assert early.status_code == 403
 
     activated = await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
-    assert activated.status_code == 200 and activated.json()["status"] == "active"
+    assert activated.status_code == 200 and response_data(activated)["status"] == "active"
     reused = await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
     assert reused.status_code == 400
 
@@ -142,15 +153,15 @@ async def test_staff_invite_activate_login_and_permission_denied(client):
 
     denied = await client.get("/api/v1/admin/staff", headers=auth_header(token))
     assert denied.status_code == 403
-    assert denied.json()["error"]["code"] == "forbidden"
+    assert response_data(denied)["error"]["code"] == "forbidden"
 
     me = await client.get("/api/v1/auth/staff/me", headers=auth_header(token))
-    assert me.status_code == 200 and me.json()["email"] == email
+    assert me.status_code == 200 and response_data(me)["email"] == email
 
     sessions = await client.get("/api/v1/auth/staff/sessions", headers=auth_header(token))
-    assert sessions.status_code == 200 and any(s["current"] for s in sessions.json()["items"])
+    assert sessions.status_code == 200 and any(s["current"] for s in response_data(sessions)["items"])
     sid = login["access_token"]  # token itself is not the session id; use list
-    current_sid = next(s["id"] for s in sessions.json()["items"] if s["current"])
+    current_sid = next(s["id"] for s in response_data(sessions)["items"] if s["current"])
     revoked = await client.post(f"/api/v1/auth/staff/sessions/{current_sid}/revoke", headers=auth_header(token))
     assert revoked.status_code == 200
     after = await client.get("/api/v1/auth/staff/me", headers=auth_header(token))
@@ -166,14 +177,14 @@ async def test_role_grant_requiring_approval_is_refused_without_it(client):
         headers=auth_header(admin),
     )
     assert invited.status_code == 201
-    staff_id = invited.json()["id"]
+    staff_id = response_data(invited)["id"]
     refused = await client.post(
         f"/api/v1/admin/staff/{staff_id}/roles",
         json={"role_code": "admin", "reason": "second administrator"},
         headers=auth_header(admin),
     )
     assert refused.status_code == 409, refused.text
-    assert refused.json()["error"]["code"] == "approval_required"
+    assert response_data(refused)["error"]["code"] == "approval_required"
 
 
 async def test_admin_bidder_correct_close_and_data_requests(client):
@@ -186,31 +197,31 @@ async def test_admin_bidder_correct_close_and_data_requests(client):
         headers=auth_header(admin),
     )
     assert corrected.status_code == 200, corrected.text
-    body = corrected.json()
+    body = response_data(corrected)
     assert body["full_name"] == "Corrected Name" and body["id_last4"] == "7766"
     assert "id_number_enc" not in corrected.text and "id_number_hash" not in corrected.text
 
     found = await client.get("/api/v1/admin/bidders", params={"q": "Corrected Name"}, headers=auth_header(admin))
-    assert found.status_code == 200 and any(b["id"] == bidder_id for b in found.json()["items"])
+    assert found.status_code == 200 and any(b["id"] == bidder_id for b in response_data(found)["items"])
 
     req = await client.post(
         "/api/v1/me/data-requests",
         json={"type": "access", "details": "Please send my data"},
         headers=auth_header(bidder["access_token"]),
     )
-    assert req.status_code == 201 and req.json()["status"] == "open"
+    assert req.status_code == 201 and response_data(req)["status"] == "open"
     resolved = await client.post(
-        f"/api/v1/admin/data-requests/{req.json()['id']}/resolve",
+        f"/api/v1/admin/data-requests/{response_data(req)['id']}/resolve",
         json={"status": "done", "outcome_note": "Export prepared"},
         headers=auth_header(admin),
     )
-    assert resolved.status_code == 200 and resolved.json()["status"] == "done"
+    assert resolved.status_code == 200 and response_data(resolved)["status"] == "done"
 
     closed = await client.post(
         f"/api/v1/admin/bidders/{bidder_id}/close",
         json={"reason": "customer request"},
         headers=auth_header(admin),
     )
-    assert closed.status_code == 200 and closed.json()["status"] == "closed"
+    assert closed.status_code == 200 and response_data(closed)["status"] == "closed"
     me = await client.get("/api/v1/me/profile", headers=auth_header(bidder["access_token"]))
-    assert me.status_code == 403 and me.json()["error"]["code"] == "bidder_closed"
+    assert me.status_code == 403 and response_data(me)["error"]["code"] == "bidder_closed"

@@ -1,10 +1,24 @@
 import json
 
-from app.core.deps import TxHandle, bind_actor
+from sqlalchemy import text
+
+from app.core.deps import TxHandle, accessible_yard_ids, assert_yard_access, bind_actor
 from app.core.errors import DomainError
 from app.core.ids import is_uuid
 from app.core.pagination import PageParams
 from app.modules.approvals import repo
+
+
+async def _assert_subject_scope(handle: TxHandle, subject_type: str | None, subject_id: str) -> None:
+    if subject_type == "listing":
+        row = (await handle.conn.execute(text("SELECT yard_id FROM lb.listings WHERE id = CAST(:id AS uuid)"), {"id": subject_id})).mappings().first()
+    elif subject_type == "reserve_change":
+        row = (await handle.conn.execute(text("SELECT l.yard_id FROM lb.reserve_changes r JOIN lb.listings l ON l.id = r.listing_id WHERE r.id = CAST(:id AS uuid)"), {"id": subject_id})).mappings().first()
+    else:
+        return
+    if row is None:
+        raise DomainError(404, "not_found", "Approval subject not found")
+    await assert_yard_access(handle, str(row["yard_id"]))
 
 
 async def list_types(handle: TxHandle) -> list[dict]:
@@ -12,7 +26,7 @@ async def list_types(handle: TxHandle) -> list[dict]:
 
 
 async def list_requests(handle: TxHandle, page: PageParams, scope: str, status: str | None, type_code: str | None) -> dict:
-    return await repo.list_requests(handle, page, handle.ctx.actor_id, scope, status, type_code)
+    return await repo.list_requests(handle, page, handle.ctx.actor_id, scope, status, type_code, await accessible_yard_ids(handle))
 
 
 async def get_request(handle: TxHandle, request_id: str) -> dict:
@@ -21,6 +35,7 @@ async def get_request(handle: TxHandle, request_id: str) -> dict:
     row = await repo.get_request(handle, request_id)
     if row is None:
         raise DomainError(404, "not_found", "Approval request not found")
+    await _assert_subject_scope(handle, row.get("subject_type"), str(row["subject_id"]))
     return row
 
 
@@ -33,6 +48,7 @@ async def create_request(handle: TxHandle, payload) -> dict:
     if payload.evidence_document_id is not None and not is_uuid(payload.evidence_document_id):
         raise DomainError(422, "invalid_value", "evidence_document_id must be a UUID")
     subject_type = payload.subject_type or approval_type.get("subject_table") or "approval"
+    await _assert_subject_scope(handle, subject_type, payload.subject_id)
     data = {
         "type": payload.type,
         "subject_type": subject_type,

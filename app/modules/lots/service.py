@@ -5,6 +5,7 @@ from app.core.deps import TxHandle
 from app.core.errors import DomainError
 from app.core.ids import is_uuid
 from app.core.pagination import PageParams
+from app.integrations.storage import get_storage
 from app.modules.auctions import repo as auctions_repo
 from app.modules.lots import repo
 
@@ -146,12 +147,17 @@ async def public_search(
     price_max: Decimal | None,
     yard_id: str | None,
     auction_id: str | None,
+    auction_date_from,
+    auction_date_to,
     sort: str,
 ) -> dict:
     if yard_id and not is_uuid(yard_id):
         raise DomainError(422, "invalid_value", "yard_id must be a UUID")
     if auction_id and not is_uuid(auction_id):
         raise DomainError(422, "invalid_value", "auction_id must be a UUID")
+    if auction_date_from is not None and auction_date_to is not None and auction_date_from > auction_date_to:
+        raise DomainError(422, "validation_failed", "auction_date_from must not be greater than auction_date_to",
+                          {"errors": [{"field": "auction_date_from", "message": "auction_date_from must not be greater than auction_date_to"}]})
     if condition and condition not in RUN_VALUES:
         raise DomainError(422, "invalid_value", "condition must be one of: " + ", ".join(sorted(RUN_VALUES)))
     if sort not in SORTS:
@@ -176,6 +182,8 @@ async def public_search(
         price_max=price_max,
         yard_id=yard_id,
         auction_id=auction_id,
+        auction_date_from=auction_date_from,
+        auction_date_to=auction_date_to,
         sort=sort,
     )
 
@@ -188,6 +196,11 @@ async def public_get_lot(handle: TxHandle, lot_id: str) -> dict:
         raise DomainError(404, "not_found", "Lot not found")
     listing_id = str(lot["listing_id"])
     lot["media"] = await repo.public_lot_media(handle, listing_id)
+    for item in lot["media"]:
+        item["url"] = get_storage().signed_url(item.pop("storage_key"))
+    lot["public_documents"] = await repo.public_lot_documents(handle, listing_id)
+    for item in lot["public_documents"]:
+        item["url"] = get_storage().signed_url(item.pop("storage_key"))
     lot["condition_items"] = await repo.public_lot_conditions(handle, listing_id)
     lot["damage_points"] = await repo.public_lot_damage(handle, listing_id)
     return lot

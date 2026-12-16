@@ -5,9 +5,9 @@ MPESA_METHODS = {"mpesa_stk", "paybill"}
 
 def screen_for(method: str, status: str) -> str:
     if method in MPESA_METHODS:
-        if status in ("created", "sent", "waiting_pin"):
+        if status in ("created", "dispatching", "pending"):
             return "waiting_pin"
-        if status == "checking":
+        if status == "unknown":
             return "checking"
         if status == "succeeded":
             return "cleared"
@@ -25,7 +25,7 @@ def _clean(row: dict[str, Any] | None) -> dict[str, Any]:
     out = dict(row)
     for key in list(out):
         if (
-            key in ("raw", "idempotency_key", "source_account_enc")
+            key in ("raw", "idempotency_key", "callback_token", "source_account_enc")
             or key.endswith("_enc")
             or key.endswith("_hash")
         ):

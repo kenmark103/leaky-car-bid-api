@@ -1,13 +1,14 @@
+from sqlalchemy import text
+
 from app.core.deps import TxHandle
 from app.core.pagination import PageParams
-from sqlalchemy import text
 
 BID_CONTEXT_SQL = """
 SELECT l.id AS lot_id, l.auction_id, l.lot_number, l.status AS lot_status, l.sequence,
        l.opening_bid, l.current_close_at, l.scheduled_close_at, l.high_bid_id, l.high_bidder_id,
        l.bid_count, l.extensions_count,
        h.amount AS high_amount,
-       a.name AS auction_name, a.status AS auction_status, a.bidding_opens_at,
+       a.name AS auction_name, a.mode AS auction_mode, a.status AS auction_status, a.bidding_opens_at,
        a.anti_snipe_window_s, a.anti_snipe_extension_s,
        b.status AS bidder_status, b.mobile_verified_at,
        EXISTS (

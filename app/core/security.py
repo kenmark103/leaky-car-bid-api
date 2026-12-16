@@ -5,7 +5,7 @@ import re
 import secrets
 import struct
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import jwt
 from cryptography.fernet import Fernet
@@ -45,7 +45,7 @@ def create_token(
     extra: dict | None = None,
 ) -> str:
     settings = get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if expires_days is not None:
         exp = now + timedelta(days=expires_days)
     else:
@@ -100,7 +100,7 @@ def generate_token_urlsafe(nbytes: int = 32) -> str:
 
 def qr_token_for_code(code: str) -> str:
     key = get_settings().JWT_SECRET.encode("utf-8")
-    return hmac.new(key, f"gate-pass:{code}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(key, f"gate-pass:{code}".encode(), hashlib.sha256).hexdigest()
 
 
 def _totp_code(secret: bytes, counter: int, digits: int = 6) -> str:

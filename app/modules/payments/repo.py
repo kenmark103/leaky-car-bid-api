@@ -4,7 +4,7 @@ from app.core.deps import TxHandle
 from app.core.pagination import PageParams, paginate
 
 INTENT_COLS = (
-    "id, bidder_id, purpose, deposit_id, sale_id, amount, method, msisdn_e164, reference, status, expires_at, "
+    "id, bidder_id, purpose, deposit_id, sale_id, amount, method, msisdn_e164, reference, callback_token, status, expires_at, "
     "failure_reason, created_at, created_by, updated_at, updated_by, row_version"
 )
 PAYMENT_COLS = (
@@ -91,6 +91,13 @@ async def update_intent_status(handle: TxHandle, intent_id: str, status: str, fa
         )
     ).mappings().first()
     return dict(row) if row else None
+
+
+async def intent_for_callback_token(handle: TxHandle, token: str) -> str | None:
+    value = (await handle.conn.execute(
+        text("SELECT id FROM lb.payment_intents WHERE callback_token = :token"), {"token": token}
+    )).scalar()
+    return str(value) if value else None
 
 
 async def fail_intent_if_not_succeeded(handle: TxHandle, intent_id: str, reason: str) -> None:
@@ -311,6 +318,21 @@ async def stk_intent_for_checkout(handle: TxHandle, checkout_request_id: str) ->
         )
     ).scalar()
     return str(value) if value else None
+
+
+async def paybill_intent_for_reference(handle: TxHandle, reference: str) -> str | None:
+    value = (await handle.conn.execute(
+        text("SELECT id FROM lb.payment_intents WHERE reference = :reference AND method IN ('paybill', 'mpesa_stk')"),
+        {"reference": reference},
+    )).scalar()
+    return str(value) if value else None
+
+
+async def confirm_paybill(handle: TxHandle, intent_id: str, receipt: str, msisdn: str, amount, account_reference: str, raw_json: str) -> str:
+    row = (await handle.conn.execute(text(
+        "SELECT lb.confirm_paybill(CAST(:intent AS uuid), :receipt, :msisdn, CAST(:amount AS numeric), :account_reference, CAST(:raw AS jsonb)) AS payment_id"
+    ), {"intent": intent_id, "receipt": receipt, "msisdn": msisdn, "amount": amount, "account_reference": account_reference, "raw": raw_json})).mappings().one()
+    return str(row["payment_id"])
 
 
 # ---------------------------------------------------------------- money DB functions

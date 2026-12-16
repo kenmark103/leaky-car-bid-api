@@ -1,7 +1,15 @@
 import json
 import uuid
 
-from tests.utils import admin_token, auth_header, register_bidder, staff_login, unique_email, unique_mobile
+from tests.utils import (
+    admin_token,
+    auth_header,
+    register_bidder,
+    response_data,
+    staff_login,
+    unique_email,
+    unique_mobile,
+)
 
 REQUIRED_SHOTS = ["front_3_4", "rear_3_4", "left_side", "right_side", "interior_dashboard", "engine_bay", "vin_plate"]
 
@@ -18,9 +26,9 @@ def unique_chassis(prefix: str = "CH") -> str:
 
 async def make_catalogue_refs(client) -> tuple[int, int]:
     makes = await client.get("/api/v1/public/makes", params={"q": "Toyota"})
-    toyota = next(m for m in makes.json()["items"] if m["name"] == "Toyota")
+    toyota = next(m for m in response_data(makes)["items"] if m["name"] == "Toyota")
     models = await client.get("/api/v1/public/models", params={"make_id": toyota["id"]})
-    corolla = next(m for m in models.json()["items"] if m["name"] == "Corolla")
+    corolla = next(m for m in response_data(models)["items"] if m["name"] == "Corolla")
     return toyota["id"], corolla["id"]
 
 
@@ -33,7 +41,7 @@ async def make_base(client, headers, *, with_listing: bool = False, chassis: str
             headers=headers,
         )
         assert yard.status_code == 201, yard.text
-        yard_id = yard.json()["id"]
+        yard_id = response_data(yard)["id"]
     if not consignor_id:
         consignor = await client.post(
             "/api/v1/admin/consignors",
@@ -47,7 +55,7 @@ async def make_base(client, headers, *, with_listing: bool = False, chassis: str
             headers=headers,
         )
         assert consignor.status_code == 201, consignor.text
-        consignor_id = consignor.json()["id"]
+        consignor_id = response_data(consignor)["id"]
     make_id, model_id = await make_catalogue_refs(client)
     vehicle = await client.post(
         "/api/v1/admin/vehicles",
@@ -66,7 +74,7 @@ async def make_base(client, headers, *, with_listing: bool = False, chassis: str
         headers=headers,
     )
     assert vehicle.status_code == 201, vehicle.text
-    result = {"yard_id": yard_id, "consignor_id": consignor_id, "vehicle_id": vehicle.json()["id"]}
+    result = {"yard_id": yard_id, "consignor_id": consignor_id, "vehicle_id": response_data(vehicle)["id"]}
     if with_listing:
         listing = await client.post(
             "/api/v1/admin/listings",
@@ -83,7 +91,7 @@ async def make_base(client, headers, *, with_listing: bool = False, chassis: str
             headers=headers,
         )
         assert listing.status_code == 201, listing.text
-        result["listing"] = listing.json()
+        result["listing"] = response_data(listing)
     return result
 
 
@@ -95,8 +103,9 @@ async def make_staff_with_role(client, admin_headers, role_code: str, label: str
         headers=admin_headers,
     )
     assert invited.status_code == 201, invited.text
-    sid = invited.json()["id"]
-    activated = await client.post("/api/v1/auth/staff/activate", json={"invite_token": invited.json()["invite_token"]})
+    staff = response_data(invited)
+    sid = staff["id"]
+    activated = await client.post("/api/v1/auth/staff/activate", json={"invite_token": staff["invite_token"]})
     assert activated.status_code == 200, activated.text
     granted = await client.post(
         f"/api/v1/admin/staff/{sid}/roles",
@@ -119,14 +128,14 @@ async def make_staff_with_role(client, admin_headers, role_code: str, label: str
         assert approval.status_code == 201, approval.text
         approver = auth_header(await admin_token(client, "admin2@leakeybid.test"))
         approved = await client.post(
-            f"/api/v1/admin/approvals/{approval.json()['id']}/approve",
+            f"/api/v1/admin/approvals/{response_data(approval)['id']}/approve",
             json={"note": "approved for test"},
             headers=approver,
         )
         assert approved.status_code == 200, approved.text
         granted = await client.post(
             f"/api/v1/admin/staff/{sid}/roles",
-            json={"role_code": role_code, "reason": f"test {role_code}", "approval_id": approval.json()["id"], "staff_role_id": staff_role_id},
+            json={"role_code": role_code, "reason": f"test {role_code}", "approval_id": response_data(approval)["id"], "staff_role_id": staff_role_id},
             headers=admin_headers,
         )
     assert granted.status_code == 201, granted.text
@@ -158,14 +167,14 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         json={"notes_public": "Stale note", "row_version": 99},
         headers=headers,
     )
-    assert stale.status_code == 409 and stale.json()["error"]["code"] == "stale_version"
+    assert stale.status_code == 409 and response_data(stale)["error"]["code"] == "stale_version"
     edited = await client.patch(
         f"/api/v1/admin/listings/{listing_id}",
         json={"notes_public": "Clean repomobile", "row_version": 1},
         headers=headers,
     )
     assert edited.status_code == 200, edited.text
-    version = edited.json()["row_version"]
+    version = response_data(edited)["row_version"]
     assert version == 2
 
     # submit validation lists all errors, not just the first
@@ -176,9 +185,9 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         headers=headers,
     )
     assert second.status_code == 201, second.text
-    validation = await client.post(f"/api/v1/admin/listings/{second.json()['id']}/submit", headers=headers)
+    validation = await client.post(f"/api/v1/admin/listings/{response_data(second)['id']}/submit", headers=headers)
     assert validation.status_code == 422, validation.text
-    err_body = validation.json()["error"]
+    err_body = response_data(validation)["error"]
     assert err_body["code"] == "validation_failed"
     fields = {e["field"] for e in err_body["details"]["errors"]}
     assert {"valuation_amount", "reserve_amount", "sale_reason", "runs"}.issubset(fields)
@@ -187,14 +196,14 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
     # submit -> creator cannot review own listing -> reviewer sends back -> resubmit -> approve
     submitted = await client.post(f"/api/v1/admin/listings/{listing_id}/submit", headers=headers)
     assert submitted.status_code == 200, submitted.text
-    assert submitted.json()["status"] == "in_review"
+    assert response_data(submitted)["status"] == "in_review"
 
     self_review = await client.post(
         f"/api/v1/admin/listings/{listing_id}/review",
         json={"outcome": "approved", "note": "self"},
         headers=headers,
     )
-    assert self_review.status_code == 409 and self_review.json()["error"]["code"] == "reviewer_not_creator"
+    assert self_review.status_code == 409 and response_data(self_review)["error"]["code"] == "reviewer_not_creator"
 
     sent_back = await client.post(
         f"/api/v1/admin/listings/{listing_id}/review",
@@ -202,8 +211,8 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         headers=admin2_headers,
     )
     assert sent_back.status_code == 200, sent_back.text
-    assert sent_back.json()["status"] == "draft"
-    assert sent_back.json()["review_outcome"] == "sent_back"
+    assert response_data(sent_back)["status"] == "draft"
+    assert response_data(sent_back)["review_outcome"] == "sent_back"
 
     again = await client.post(f"/api/v1/admin/listings/{listing_id}/submit", headers=headers)
     assert again.status_code == 200, again.text
@@ -213,19 +222,19 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         headers=admin2_headers,
     )
     assert approved.status_code == 200, approved.text
-    assert approved.json()["status"] == "in_review" and approved.json()["review_outcome"] == "approved"
+    assert response_data(approved)["status"] == "in_review" and response_data(approved)["review_outcome"] == "approved"
 
     # missing required shots blocks publishing
     blocked = await client.post(f"/api/v1/admin/listings/{listing_id}/publish", headers=headers)
     assert blocked.status_code == 422, blocked.text
-    blocked_body = blocked.json()["error"]
+    blocked_body = response_data(blocked)["error"]
     assert blocked_body["code"] == "missing_shots"
     assert set(blocked_body["details"]["missing"]) == set(REQUIRED_SHOTS)
 
     # media upload strips EXIF and does not expose hashes
     first_media = await upload_photo(client, headers, listing_id, "front_3_4")
     assert first_media.status_code == 201, first_media.text
-    media = first_media.json()
+    media = response_data(first_media)
     assert media["exif_stripped"] is True
     assert media["shot_type_code"] == "front_3_4"
     assert "sha256" not in media
@@ -234,7 +243,7 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         json={"sort_order": 5, "row_version": 1},
         headers=headers,
     )
-    assert sharp.status_code == 200 and sharp.json()["sort_order"] == 5
+    assert sharp.status_code == 200 and response_data(sharp)["sort_order"] == 5
     bad_media = await upload_photo(client, headers, listing_id, "not_a_shot")
     assert bad_media.status_code == 422
     for shot in REQUIRED_SHOTS[1:]:
@@ -243,7 +252,7 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
 
     published = await client.post(f"/api/v1/admin/listings/{listing_id}/publish", headers=headers)
     assert published.status_code == 200, published.text
-    pub_body = published.json()
+    pub_body = response_data(published)
     assert pub_body["status"] == "published" and pub_body["published_at"] is not None
     assert len(pub_body["media"]) == len(REQUIRED_SHOTS)
     assert len(pub_body["status_events"]) >= 4
@@ -259,7 +268,7 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         headers=headers,
     )
     assert request.status_code == 201, request.text
-    approval_id = request.json()["id"]
+    approval_id = response_data(request)["id"]
 
     supervisor = await make_staff_with_role(client, headers, "supervisor", "supervisor")
     # admin role cannot approve missing shots (approver is not allowed)
@@ -271,7 +280,7 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         headers=supervisor["headers"],
     )
     assert approved_req.status_code == 200, approved_req.text
-    assert approved_req.json()["status"] == "approved"
+    assert response_data(approved_req)["status"] == "approved"
 
     publish_approved = await client.post(
         f"/api/v1/admin/listings/{lid2}/publish",
@@ -279,8 +288,8 @@ async def test_listing_review_publish_missing_shots_and_approval(client):
         headers=headers,
     )
     assert publish_approved.status_code == 200, publish_approved.text
-    assert publish_approved.json()["status"] == "published"
-    assert publish_approved.json()["missing_shots_approval_id"] == approval_id
+    assert response_data(publish_approved)["status"] == "published"
+    assert response_data(publish_approved)["missing_shots_approval_id"] == approval_id
 
     # the same approval cannot be used again
     base3 = await make_base(client, headers, with_listing=True)
@@ -311,7 +320,7 @@ async def test_reserve_change_approval_and_document_versions(client):
         headers=headers,
     )
     assert doc.status_code == 201, doc.text
-    doc1 = doc.json()
+    doc1 = response_data(doc)
     assert "sha256" not in doc1 and doc1["url"].startswith("/storage/")
 
     change = await client.post(
@@ -320,7 +329,7 @@ async def test_reserve_change_approval_and_document_versions(client):
         headers=headers,
     )
     assert change.status_code == 201, change.text
-    change_body = change.json()
+    change_body = response_data(change)
     rc_id = change_body["reserve_change"]["id"]
     approval_id = change_body["approval_request"]["id"]
     assert change_body["reserve_change"]["status"] == "pending"
@@ -329,11 +338,11 @@ async def test_reserve_change_approval_and_document_versions(client):
     assert float(change_body["approval_request"]["payload_after"]["new_amount"]) == 350000.0
 
     self_approve = await client.post(f"/api/v1/admin/approvals/{approval_id}/approve", json={"note": "self"}, headers=headers)
-    assert self_approve.status_code == 403 and self_approve.json()["error"]["code"] == "self_approval_forbidden"
+    assert self_approve.status_code == 403 and response_data(self_approve)["error"]["code"] == "self_approval_forbidden"
 
     approved = await client.post(f"/api/v1/admin/approvals/{approval_id}/approve", json={"note": "second person"}, headers=approver_headers)
     assert approved.status_code == 200, approved.text
-    assert approved.json()["status"] == "approved"
+    assert response_data(approved)["status"] == "approved"
 
     applied = await client.post(
         f"/api/v1/admin/listings/{listing_id}/reserve-changes/{rc_id}/apply",
@@ -341,13 +350,13 @@ async def test_reserve_change_approval_and_document_versions(client):
         headers=headers,
     )
     assert applied.status_code == 200, applied.text
-    assert applied.json()["status"] == "applied"
+    assert response_data(applied)["status"] == "applied"
 
     listing = await client.get(f"/api/v1/admin/listings/{listing_id}", headers=headers)
     assert listing.status_code == 200
-    assert listing.json()["reserve_amount"] == "350000.00"
-    assert any(rc["id"] == rc_id for rc in listing.json()["reserve_changes"])
-    assert any(d["id"] == doc1["id"] for d in listing.json()["documents"])
+    assert response_data(listing)["reserve_amount"] == "350000.00"
+    assert any(rc["id"] == rc_id for rc in response_data(listing)["reserve_changes"])
+    assert any(d["id"] == doc1["id"] for d in response_data(listing)["documents"])
 
     # same approval cannot be reused for another reserve change
     change2 = await client.post(
@@ -356,7 +365,7 @@ async def test_reserve_change_approval_and_document_versions(client):
         headers=headers,
     )
     assert change2.status_code == 201, change2.text
-    rc2_id = change2.json()["reserve_change"]["id"]
+    rc2_id = response_data(change2)["reserve_change"]["id"]
     reuse = await client.post(
         f"/api/v1/admin/listings/{listing_id}/reserve-changes/{rc2_id}/apply",
         json={"approval_id": approval_id},
@@ -369,7 +378,7 @@ async def test_reserve_change_approval_and_document_versions(client):
         headers=headers,
     )
     assert rejected.status_code == 200, rejected.text
-    assert rejected.json()["status"] == "rejected"
+    assert response_data(rejected)["status"] == "rejected"
 
     # documents version chain
     doc2_resp = await client.post(
@@ -385,19 +394,19 @@ async def test_reserve_change_approval_and_document_versions(client):
         headers=headers,
     )
     assert doc2_resp.status_code == 201, doc2_resp.text
-    doc2 = doc2_resp.json()
+    doc2 = response_data(doc2_resp)
     fetched2 = await client.get(f"/api/v1/admin/documents/{doc2['id']}", headers=headers)
     assert fetched2.status_code == 200
-    assert [d["id"] for d in fetched2.json()["previous_versions"]] == [doc1["id"]]
+    assert [d["id"] for d in response_data(fetched2)["previous_versions"]] == [doc1["id"]]
     fetched1 = await client.get(f"/api/v1/admin/documents/{doc1['id']}", headers=headers)
-    assert [d["id"] for d in fetched1.json()["newer_versions"]] == [doc2["id"]]
+    assert [d["id"] for d in response_data(fetched1)["newer_versions"]] == [doc2["id"]]
     signed = await client.patch(
         f"/api/v1/admin/documents/{doc2['id']}",
         json={"signed": True, "row_version": 1},
         headers=headers,
     )
     assert signed.status_code == 200, signed.text
-    assert signed.json()["signed"] is True and signed.json()["signed_at"] is not None
+    assert response_data(signed)["signed"] is True and response_data(signed)["signed_at"] is not None
 
     other = await make_base(client, headers, with_listing=True)
     cross_owner = await client.post(
@@ -420,7 +429,7 @@ async def test_reserve_change_approval_and_document_versions(client):
     assert bdoc.status_code == 201, bdoc.text
     mine = await client.get("/api/v1/me/documents", headers=auth_header(bidder["access_token"]))
     assert mine.status_code == 200, mine.text
-    assert [d["id"] for d in mine.json()["items"]] == [bdoc.json()["id"]]
+    assert [d["id"] for d in response_data(mine)["items"]] == [response_data(bdoc)["id"]]
 
 
 async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
@@ -467,7 +476,7 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
         headers=headers,
     )
     assert uploaded.status_code == 201, uploaded.text
-    batch = uploaded.json()
+    batch = response_data(uploaded)
     batch_id = batch["id"]
     assert batch["status"] == "mapping" and batch["rows_total"] == 5
     assert batch["column_mapping"] == {"make": "Make", "model": "Model", "colour": "Colour", "runs": "Runs"}  # only exact target-name headers auto-map
@@ -491,7 +500,7 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
 
     checked = await client.post(f"/api/v1/admin/imports/{batch_id}/check", headers=headers)
     assert checked.status_code == 200, checked.text
-    checked_body = checked.json()
+    checked_body = response_data(checked)
     assert checked_body["status"] == "checked"
     assert checked_body["rows_ready"] == 2
     assert checked_body["rows_error"] == 1
@@ -508,7 +517,7 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
 
     committed = await client.post(f"/api/v1/admin/imports/{batch_id}/commit", headers=headers)
     assert committed.status_code == 200, committed.text
-    committed_body = committed.json()
+    committed_body = response_data(committed)
     assert committed_body["status"] == "imported"
     assert committed_body["imported_by"] == "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"
     assert len(committed_body["imported_listings"]) == 2
@@ -516,7 +525,7 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
     for listing_id in listing_ids:
         detail = await client.get(f"/api/v1/admin/listings/{listing_id}", headers=headers)
         assert detail.status_code == 200, detail.text
-        d = detail.json()
+        d = response_data(detail)
         assert d["status"] == "draft"
         assert d["consignor_id"] == consignor_id
         assert d["yard_id"] == yard_id
@@ -525,7 +534,7 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
     chassis_set = set()
     for listing_id in listing_ids:
         detail = await client.get(f"/api/v1/admin/listings/{listing_id}", headers=headers)
-        chassis_set.add(detail.json()["chassis_number"])
+        chassis_set.add(response_data(detail)["chassis_number"])
     assert chassis_set == {good1, good2}
 
     second_commit = await client.post(f"/api/v1/admin/imports/{batch_id}/commit", headers=headers)
@@ -533,7 +542,7 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
 
     # rows endpoint paginates/filters
     err_rows = await client.get(f"/api/v1/admin/imports/{batch_id}/rows", params={"status": "imported"}, headers=headers)
-    assert err_rows.status_code == 200 and len(err_rows.json()["items"]) == 2
+    assert err_rows.status_code == 200 and len(response_data(err_rows)["items"]) == 2
 
     # abandon path on another upload
     other_csv = "chassis_number,make,model\n" + f"{unique_chassis('IMP')},Toyota,Corolla\n"
@@ -544,10 +553,10 @@ async def test_import_batch_reports_bad_rows_and_commits_good_ones(client):
         headers=headers,
     )
     assert upload2.status_code == 201, upload2.text
-    batch2 = upload2.json()
+    batch2 = response_data(upload2)
     assert batch2["column_mapping"]["chassis_number"] == "chassis_number"
     abandoned = await client.post(f"/api/v1/admin/imports/{batch2['id']}/abandon", headers=headers)
-    assert abandoned.status_code == 200 and abandoned.json()["status"] == "abandoned"
+    assert abandoned.status_code == 200 and response_data(abandoned)["status"] == "abandoned"
 
 
 async def test_media_damage_and_condition_items(client):
@@ -562,13 +571,13 @@ async def test_media_damage_and_condition_items(client):
         headers=headers,
     )
     assert dmg.status_code == 201, dmg.text
-    dmg_id = dmg.json()["id"]
+    dmg_id = response_data(dmg)["id"]
     dmg_patch = await client.patch(
         f"/api/v1/admin/damage-points/{dmg_id}",
         json={"note": "Updated note", "row_version": 1},
         headers=headers,
     )
-    assert dmg_patch.status_code == 200 and dmg_patch.json()["note"] == "Updated note"
+    assert dmg_patch.status_code == 200 and response_data(dmg_patch)["note"] == "Updated note"
     dmg_stale = await client.patch(
         f"/api/v1/admin/damage-points/{dmg_id}",
         json={"note": "Stale", "row_version": 1},
@@ -583,23 +592,23 @@ async def test_media_damage_and_condition_items(client):
     )
     assert cond.status_code == 201, cond.text
     cond_patch = await client.patch(
-        f"/api/v1/admin/condition-items/{cond.json()['id']}",
+        f"/api/v1/admin/condition-items/{response_data(cond)['id']}",
         json={"kind": "missing", "text": "Spare wheel missing", "row_version": 1},
         headers=headers,
     )
-    assert cond_patch.status_code == 200 and cond_patch.json()["kind"] == "missing"
+    assert cond_patch.status_code == 200 and response_data(cond_patch)["kind"] == "missing"
 
     photo = await upload_photo(client, headers, lid, "front_3_4")
     assert photo.status_code == 201
-    media = photo.json()
+    media = response_data(photo)
     media_list = await client.get(f"/api/v1/admin/listings/{lid}/media", headers=headers)
     assert media_list.status_code == 200
-    assert media_list.json()["items"][0]["id"] == media["id"]
-    assert media_list.json()["items"][0]["exif_stripped"] is True
+    assert response_data(media_list)["items"][0]["id"] == media["id"]
+    assert response_data(media_list)["items"][0]["exif_stripped"] is True
 
     detail = await client.get(f"/api/v1/admin/listings/{lid}", headers=headers)
     assert detail.status_code == 200
-    body = detail.json()
+    body = response_data(detail)
     assert len(body["damage_points"]) == 1
     assert len(body["condition_items"]) == 1
     assert body["damage_points"][0]["note"] == "Updated note"
@@ -619,13 +628,13 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         json={"contact_name": "New Contact", "row_version": 99},
         headers=headers,
     )
-    assert stale.status_code == 409 and stale.json()["error"]["code"] == "stale_version"
+    assert stale.status_code == 409 and response_data(stale)["error"]["code"] == "stale_version"
     edited = await client.patch(
         f"/api/v1/admin/consignors/{consignor_id}",
         json={"contact_name": "New Contact", "row_version": 1},
         headers=headers,
     )
-    assert edited.status_code == 200 and edited.json()["contact_name"] == "New Contact"
+    assert edited.status_code == 200 and response_data(edited)["contact_name"] == "New Contact"
 
     term = await client.post(
         f"/api/v1/admin/consignors/{consignor_id}/commission-terms",
@@ -633,7 +642,7 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert term.status_code == 201, term.text
-    term_body = term.json()
+    term_body = response_data(term)
     term_id = term_body["commission_term"]["id"]
     term_approval = term_body["approval_request"]["id"]
     assert term_body["commission_term"]["status"] == "pending"
@@ -641,10 +650,10 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
 
     # admin cannot approve commission changes; finance can, but not their own request
     denied = await client.post(f"/api/v1/admin/approvals/{term_approval}/approve", json={}, headers=headers)
-    assert denied.status_code == 403 and denied.json()["error"]["code"] == "self_approval_forbidden"
+    assert denied.status_code == 403 and response_data(denied)["error"]["code"] == "self_approval_forbidden"
     approved = await client.post(f"/api/v1/admin/approvals/{term_approval}/approve", json={"note": "ok"}, headers=finance["headers"])
     assert approved.status_code == 200, approved.text
-    assert approved.json()["status"] == "approved"
+    assert response_data(approved)["status"] == "approved"
 
     activated = await client.post(
         f"/api/v1/admin/consignors/{consignor_id}/commission-terms/{term_id}/activate",
@@ -652,7 +661,7 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert activated.status_code == 200, activated.text
-    assert activated.json()["status"] == "in_force" and activated.json()["approval_id"] == term_approval
+    assert response_data(activated)["status"] == "in_force" and response_data(activated)["approval_id"] == term_approval
 
     # a new term replaces the old one after its own approval
     term2 = await client.post(
@@ -661,8 +670,8 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert term2.status_code == 201, term2.text
-    term2_id = term2.json()["commission_term"]["id"]
-    term2_approval = term2.json()["approval_request"]["id"]
+    term2_id = response_data(term2)["commission_term"]["id"]
+    term2_approval = response_data(term2)["approval_request"]["id"]
     assert (await client.post(f"/api/v1/admin/approvals/{term2_approval}/approve", json={}, headers=finance["headers"])).status_code == 200
     activated2 = await client.post(
         f"/api/v1/admin/consignors/{consignor_id}/commission-terms/{term2_id}/activate",
@@ -670,9 +679,9 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert activated2.status_code == 200, activated2.text
-    assert activated2.json()["status"] == "in_force"
+    assert response_data(activated2)["status"] == "in_force"
     terms = await client.get(f"/api/v1/admin/consignors/{consignor_id}/commission-terms", headers=headers)
-    statuses = {t["id"]: t["status"] for t in terms.json()["items"]}
+    statuses = {t["id"]: t["status"] for t in response_data(terms)["items"]}
     assert statuses[term_id] == "superseded" and statuses[term2_id] == "in_force"
 
     # bank account requires a letter document, is encrypted and needs approval
@@ -690,7 +699,7 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert letter.status_code == 201, letter.text
-    letter_id = letter.json()["id"]
+    letter_id = response_data(letter)["id"]
 
     bank = await client.post(
         f"/api/v1/admin/consignors/{consignor_id}/bank-accounts",
@@ -705,7 +714,7 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert bank.status_code == 201, bank.text
-    bank_body = bank.json()
+    bank_body = response_data(bank)
     account = bank_body["bank_account"]
     bank_id = account["id"]
     bank_approval = bank_body["approval_request"]["id"]
@@ -722,11 +731,11 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert act_bank.status_code == 200, act_bank.text
-    assert act_bank.json()["status"] == "in_force"
+    assert response_data(act_bank)["status"] == "in_force"
 
     detail = await client.get(f"/api/v1/admin/consignors/{consignor_id}", headers=headers)
     assert detail.status_code == 200
-    assert all("account_number_enc" not in b for b in detail.json()["bank_accounts"])
+    assert all("account_number_enc" not in b for b in response_data(detail)["bank_accounts"])
 
     from app.core.security import decrypt_field
     from tests.utils import owner_conn
@@ -747,7 +756,7 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert deactivated.status_code == 200, deactivated.text
-    assert deactivated.json()["status"] == "deactivated"
+    assert response_data(deactivated)["status"] == "deactivated"
     again = await client.post(
         f"/api/v1/admin/consignors/{consignor_id}/deactivate",
         json={"reason": "Again"},
@@ -762,7 +771,7 @@ async def test_consignor_terms_bank_account_approvals_and_deactivation(client):
         headers=headers,
     )
     assert rejected_listing.status_code == 422, rejected_listing.text
-    assert rejected_listing.json()["error"]["code"] == "invalid_value"
+    assert response_data(rejected_listing)["error"]["code"] == "invalid_value"
     rejected_term = await client.post(
         f"/api/v1/admin/consignors/{consignor_id}/commission-terms",
         json={"rate_pct": "5.00", "effective_from": "2026-09-01", "reason": "Another change"},

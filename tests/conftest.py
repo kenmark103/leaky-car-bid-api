@@ -13,6 +13,21 @@ ROOT = Path(__file__).resolve().parent.parent
 DB_DIR = ROOT / "db"
 
 
+def _load_test_env() -> None:
+    env_file = ROOT / ".env.test"
+    if not env_file.exists():
+        return
+    for raw_line in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_test_env()
+
+
 def _with_test_db(url: str, test_name: str) -> str:
     base, _, _ = url.rpartition("/")
     return f"{base}/{test_name}"
@@ -60,7 +75,7 @@ async def _create_test_db() -> None:
             TEST_DB_NAME,
         )
         await conn.execute(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}"')
-        await conn.execute(f'CREATE DATABASE "{TEST_DB_NAME}"')
+        await conn.execute(f'CREATE DATABASE "{TEST_DB_NAME}" TEMPLATE template0')
     finally:
         await conn.close()
     conn = await asyncpg.connect(TEST_OWNER_DSN)
@@ -81,6 +96,13 @@ async def _create_test_db() -> None:
 def prepared_database():
     asyncio.run(_create_test_db())
     yield
+
+
+@pytest.fixture(scope="session")
+def event_loop():
+    loop = asyncio.new_event_loop()
+    yield loop
+    loop.close()
 
 
 @pytest.fixture

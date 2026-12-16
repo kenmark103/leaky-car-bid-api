@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
+from app.api_contracts.bidder import DocumentListResponse, DocumentResponse
 from app.core.deps import TxHandle, current_bidder, require_any_permission
-from app.core.http import ok
+from app.core.http import ME_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.documents import schemas, service
-from app.api_contracts.bidder import DocumentListResponse
 
 router = APIRouter(tags=["documents"])
 
@@ -33,7 +33,7 @@ async def upload_document(
         mime_type=(file.content_type or "application/octet-stream").lower(),
         supersedes_id=supersedes_id,
     )
-    return ok(doc, status_code=201)
+    return wrap(doc)
 
 
 @router.get("/admin/documents", summary="List documents")
@@ -44,19 +44,33 @@ async def list_documents(
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(require_any_permission(*DOC_PERMS)),
 ):
-    return ok(await service.list_documents(handle, page, owner_type, owner_id, kind))
+    return wrap(await service.list_documents(handle, page, owner_type, owner_id, kind))
 
 
 @router.get("/admin/documents/{document_id}", summary="View a document with its version chain")
 async def get_document(document_id: str, handle: TxHandle = Depends(require_any_permission(*DOC_PERMS))):
-    return ok(await service.get_document(handle, document_id))
+    return wrap(await service.get_document(handle, document_id))
 
 
 @router.patch("/admin/documents/{document_id}", summary="Mark a document as signed")
 async def update_document(document_id: str, payload: schemas.DocumentUpdate, handle: TxHandle = Depends(require_any_permission(*DOC_PERMS))):
-    return ok(await service.update_document(handle, document_id, payload))
+    return wrap(await service.update_document(handle, document_id, payload))
 
 
-@router.get("/me/documents", summary="List my documents", response_model=DocumentListResponse)
+@router.get("/me/documents", summary="List my documents", response_model=DocumentListResponse, responses=ME_ERROR_RESPONSES)
 async def my_documents(handle: TxHandle = Depends(current_bidder)):
-    return ok({"items": await service.list_my_documents(handle), "next_cursor": None})
+    return wrap({"items": await service.list_my_documents(handle), "next_cursor": None})
+
+
+@router.post("/me/documents", summary="Stage a private onboarding document", status_code=201, response_model=DocumentResponse, responses=ME_ERROR_RESPONSES)
+async def upload_my_document(
+    file: UploadFile = File(...), kind: schemas.DocKind = Form(...),
+    handle: TxHandle = Depends(current_bidder),
+):
+    data = await file.read()
+    row = await service.upload_document(
+        handle, owner_type="bidder", owner_id=str(handle.bidder["id"]), kind=kind,
+        visibility="owner", data=data, filename=file.filename or "evidence",
+        mime_type=(file.content_type or "application/octet-stream").lower(), supersedes_id=None,
+    )
+    return wrap(row)

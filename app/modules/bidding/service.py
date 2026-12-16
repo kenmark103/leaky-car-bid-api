@@ -23,6 +23,7 @@ REASON_MESSAGES = {
     "phone_not_verified": "Verify your mobile number before bidding.",
     "suspended": "Your bidder account is suspended.",
     "terms_not_accepted": "Accept the current terms before bidding.",
+    "onsite_auction": "This is an onsite auction; online bidding is disabled.",
 }
 
 
@@ -46,6 +47,7 @@ def _context_view(ctx: dict) -> dict:
         "lot_id": str(ctx["lot_id"]),
         "auction_id": str(ctx["auction_id"]),
         "auction_name": ctx["auction_name"],
+        "auction_mode": ctx.get("auction_mode"),
         "auction_status": ctx["auction_status"],
         "bidding_opens_at": ctx["bidding_opens_at"],
         "lot_number": ctx["lot_number"],
@@ -64,6 +66,8 @@ def _context_view(ctx: dict) -> dict:
 
 
 def _eligibility_reason(ctx: dict, bidder_id: str) -> tuple[bool, str | None]:
+    if ctx.get("auction_mode", "onsite") != "online":
+        return False, "onsite_auction"
     if ctx["auction_status"] == "paused":
         return False, "auction_paused"
     if ctx["auction_status"] != "live":
@@ -160,6 +164,7 @@ async def place_bid(handle: TxHandle, lot_id: str, bidder_id: str, payload, key:
         "message": None if accepted else REASON_MESSAGES.get(reason, "Your bid was not accepted."),
         "high_amount": result.get("high_amount"),
         "close_at": result.get("close_at"),
+        "minimum_next_bid": _context_view(ctx)["minimum_next_bid"],
         "lot": {
             "id": str(ctx["lot_id"]),
             "auction_id": str(ctx["auction_id"]),
