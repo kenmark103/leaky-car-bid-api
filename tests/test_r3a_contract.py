@@ -1,4 +1,6 @@
 import json
+import re
+from pathlib import Path
 
 from app.main import app
 from app.core.openapi import build_route_inventory
@@ -88,3 +90,23 @@ def test_r3a_security_schemes_are_bearer_jwt():
         "bearerFormat": "JWT",
         "description": "JWT issued for an active staff session. Permissions are enforced server-side.",
     }
+
+
+def test_r3a_staff_status_literals_match_database_check():
+    sql = Path(__file__).parents[1].joinpath("db", "LeakeyBid_schema.sql").read_text(encoding="utf-8")
+    match = re.search(r"status\s+text\s+NOT NULL CHECK \(status IN \(([^)]*)\)\)", sql)
+    assert match
+    assert set(re.findall(r"'([^']+)'", match.group(1))) == {"invited", "active", "deactivated"}
+
+
+def test_r3a_audit_verify_shape_matches_sql_function():
+    sql = Path(__file__).parents[1].joinpath("db", "LeakeyBid_schema.sql").read_text(encoding="utf-8")
+    assert "audit.verify() RETURNS TABLE (problem text, ref bigint)" in sql
+    schema = app.openapi()["components"]["schemas"]["AuditVerificationProblem"]
+    assert set(schema["properties"]) == {"problem", "ref"}
+
+
+def test_r3a_inventory_has_nineteen_paths_and_twenty_operations():
+    operations = _operations()
+    assert len({path for _, path in operations}) == 19
+    assert len(operations) == 20

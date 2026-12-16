@@ -8,7 +8,7 @@ Individual resource modules can replace these with richer DTOs incrementally.
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import Field, create_model
@@ -52,7 +52,7 @@ class StaffProfile(ApiModel):
     full_name: str
     email: str
     mobile_e164: str | None = None
-    status: str
+    status: Literal["invited", "active", "deactivated"]
     mfa_enabled: bool
     roles: list[str]
     permissions: list[str]
@@ -105,13 +105,13 @@ class StaffMfaStatus(ApiModel):
 class StaffInvite(ApiModel):
     id: UUID
     email: str
-    status: str
+    status: Literal["invited", "active", "deactivated"]
     expires_at: datetime | None = None
     invite_token: str | None = Field(default=None, description="One-time invitation token; shown only when generated.")
 
 
 class StaffActivation(ApiModel):
-    status: str
+    status: Literal["active"]
     email: str
     next: str
 
@@ -135,7 +135,7 @@ class StaffListItem(ApiModel):
     full_name: str
     email: str
     mobile_e164: str | None = None
-    status: str
+    status: Literal["invited", "active", "deactivated"]
     mfa_enabled: bool
     invited_at: datetime | None = None
     activated_at: datetime | None = None
@@ -166,7 +166,7 @@ class StaffDetail(ApiModel):
     full_name: str
     email: str
     mobile_e164: str | None = None
-    status: str
+    status: Literal["invited", "active", "deactivated"]
     mfa_enabled: bool
     invited_by: UUID | None = None
     invited_at: datetime | None = None
@@ -222,8 +222,13 @@ class AuditEvent(ApiModel):
     changed: dict | None = None
 
 
+class AuditVerificationProblem(ApiModel):
+    problem: str
+    ref: int
+
+
 class AuditVerification(ApiModel):
-    problems: list[dict]
+    problems: list[AuditVerificationProblem]
 
 
 class StaffProfileResponse(ApiResponse[StaffProfile]): pass
