@@ -27,7 +27,7 @@ claims.
 | Explicit operation-specific response models | PARTIAL | `app/api.py:47-64` supplies generic fallback models | Remove fallback assignment and declare models on every JSON operation. |
 | Decimal values as strings | PARTIAL | `app/core/http.py:11-24` serializes `Decimal` as fixed-point text | Prove the policy through every financial response model and runtime fixture. |
 | Stable error codes, field errors, pagination, request ID | PARTIAL | `app/core/errors.py`, `app/core/pagination.py`, `app/core/http.py` | Complete route coverage and real payload tests. |
-| OpenAPI declares errors and checked-in export cannot drift | PARTIAL | `app/core/openapi.py:74-188`; `docs/openapi.json` exists | Add equality/drift CI and regenerate only at the Phase 2 end gate. |
+| OpenAPI declares errors and checked-in export cannot drift | DONE | `app/core/openapi.py`; `docs/openapi.json`; `tests/test_openapi_contract.py::test_checked_in_openapi_artifact_matches_fresh_export`; CI drift gate | Keep the export check mandatory for future route changes. |
 | Required status coverage | MISSING | Existing tests and route metadata are partial | Add real payload checks for 200, 201, 401, 403, 404, 409, 422, 429, and one 5xx. |
 
 ## Task 03 — Keycloak staff sign-in
