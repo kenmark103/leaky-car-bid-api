@@ -27028,6 +27028,2396 @@
         ],
         "title": "ActivateRequest"
       },
+      "AdminAction": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "approval_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminApprovalRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commission_term": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminCommissionTerm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bank_account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminBankAccount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "AdminAction"
+      },
+      "AdminApprovalRequest": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "subject_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Type"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "evidence_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Document Id"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Reason"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminApprovalRequest"
+      },
+      "AdminBankAccount": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "consignor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consignor Id"
+          },
+          "bank_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Name"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Name"
+          },
+          "account_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Last4"
+          },
+          "letter_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letter Document Id"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminBankAccount"
+      },
+      "AdminBankTransfer": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "payment_intent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Intent Id"
+          },
+          "bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Id"
+          },
+          "reference_quoted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Quoted"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "payer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payer Name"
+          },
+          "payer_account_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payer Account Masked"
+          },
+          "value_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Date"
+          },
+          "slip_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slip Document Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "query_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Note"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminBankTransfer"
+      },
+      "AdminBidder": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "bidder_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Number"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "mobile_e164": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mobile E164"
+          },
+          "mobile_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mobile Verified At"
+          },
+          "id_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Type"
+          },
+          "id_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Last4"
+          },
+          "id_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Country"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "kra_pin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kra Pin"
+          },
+          "registration_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration No"
+          },
+          "authorised_person_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorised Person Role"
+          },
+          "suspended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended At"
+          },
+          "suspension_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspension Reason"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminBidder"
+      },
+      "AdminCommissionTerm": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "consignor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consignor Id"
+          },
+          "rate_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Pct"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To"
+          },
+          "agreement_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement Document Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminCommissionTerm"
+      },
+      "AdminConsignor": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "commission_terms": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminCommissionTerm"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commission Terms"
+          },
+          "bank_accounts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminBankAccount"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Accounts"
+          }
+        },
+        "type": "object",
+        "title": "AdminConsignor"
+      },
+      "AdminDocument": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "owner_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Type"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visibility"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "signed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "previous_versions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Versions"
+          },
+          "newer_versions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newer Versions"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "title": "AdminDocument"
+      },
+      "AdminFinancialResource": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Id"
+          },
+          "deposit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Id"
+          },
+          "payment_intent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Intent Id"
+          },
+          "sale_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "destination_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Masked"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "initiated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initiated At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "due_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due By"
+          },
+          "replayed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replayed"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminPayment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminPayment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_intent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminPaymentIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approval_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminApprovalRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bank_transfer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminBankTransfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminMatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statement_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminStatementLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvals": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminApprovalRequest"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvals"
+          }
+        },
+        "type": "object",
+        "title": "AdminFinancialResource"
+      },
+      "AdminMatch": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "statement_line_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Line Id"
+          },
+          "bank_transfer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Transfer Id"
+          },
+          "matched_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Amount"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "matched_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched By"
+          },
+          "matched_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched At"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminMatch"
+      },
+      "AdminPayment": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Id"
+          },
+          "payment_intent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Intent Id"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "source_msisdn_e164": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Msisdn E164"
+          },
+          "source_account_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Account Masked"
+          },
+          "mpesa_transaction_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mpesa Transaction Id"
+          },
+          "bank_transfer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Transfer Id"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "ledger_transaction_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Transaction Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "title": "AdminPayment"
+      },
+      "AdminPaymentIntent": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidder Id"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "deposit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Id"
+          },
+          "sale_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "msisdn_e164": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Msisdn E164"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "screen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screen"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "title": "AdminPaymentIntent"
+      },
+      "AdminResource": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminResource"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "title": "AdminResource"
+      },
+      "AdminStatementLine": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "statement_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement File Id"
+          },
+          "account_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Last4"
+          },
+          "value_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Date"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative"
+          },
+          "bank_txn_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Txn Id"
+          },
+          "imported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "title": "AdminStatementLine"
+      },
       "ApiResponse_DepositQuote_": {
         "properties": {
           "data": {
@@ -27247,7 +29637,7 @@
       "ApiV1AdminApprovalTypesGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -27259,8 +29649,7 @@
       "ApiV1AdminApprovalsApprovePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27272,8 +29661,7 @@
       "ApiV1AdminApprovalsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27285,8 +29673,7 @@
       "ApiV1AdminApprovalsRejectPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27298,8 +29685,7 @@
       "ApiV1AdminApprovalsWithdrawPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27311,8 +29697,7 @@
       "ApiV1AdminAuctionsChangesApplyPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27324,7 +29709,7 @@
       "ApiV1AdminAuctionsChangesGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -27336,8 +29721,7 @@
       "ApiV1AdminAuctionsChangesPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27349,8 +29733,7 @@
       "ApiV1AdminAuctionsChangesRejectPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27362,8 +29745,7 @@
       "ApiV1AdminAuctionsFinishPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27375,7 +29757,7 @@
       "ApiV1AdminAuctionsIncidentsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_PublicAuction_"
           }
         },
         "type": "object",
@@ -27387,8 +29769,7 @@
       "ApiV1AdminAuctionsLiveGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27400,7 +29781,7 @@
       "ApiV1AdminAuctionsLotsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_PublicAuction_"
           }
         },
         "type": "object",
@@ -27412,8 +29793,7 @@
       "ApiV1AdminAuctionsLotsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27425,8 +29805,7 @@
       "ApiV1AdminAuctionsLotsReorderPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27438,8 +29817,7 @@
       "ApiV1AdminAuctionsOpenPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27451,8 +29829,7 @@
       "ApiV1AdminAuctionsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27464,8 +29841,7 @@
       "ApiV1AdminAuctionsPausePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27477,8 +29853,7 @@
       "ApiV1AdminAuctionsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27490,8 +29865,7 @@
       "ApiV1AdminAuctionsPublishPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27503,8 +29877,7 @@
       "ApiV1AdminAuctionsSchedulePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27516,8 +29889,7 @@
       "ApiV1AdminAuctionsYardsPutResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -27529,8 +29901,7 @@
       "ApiV1AdminBankTransfersConfirmPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -27542,8 +29913,7 @@
       "ApiV1AdminBankTransfersMatchPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -27555,8 +29925,7 @@
       "ApiV1AdminBankTransfersQueryNotePatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -27568,8 +29937,7 @@
       "ApiV1AdminBiddersAnonymisePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminBidder"
           }
         },
         "type": "object",
@@ -27581,8 +29949,7 @@
       "ApiV1AdminBiddersClosePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminBidder"
           }
         },
         "type": "object",
@@ -27594,8 +29961,7 @@
       "ApiV1AdminBiddersCorrectPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminBidder"
           }
         },
         "type": "object",
@@ -27607,8 +29973,7 @@
       "ApiV1AdminBiddersReinstatePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminBidder"
           }
         },
         "type": "object",
@@ -27620,8 +29985,7 @@
       "ApiV1AdminBiddersSuspendPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminBidder"
           }
         },
         "type": "object",
@@ -27633,8 +29997,7 @@
       "ApiV1AdminBookingsCancelPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Booking"
           }
         },
         "type": "object",
@@ -27646,7 +30009,7 @@
       "ApiV1AdminBookingsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_Booking_"
           }
         },
         "type": "object",
@@ -27658,8 +30021,7 @@
       "ApiV1AdminBookingsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Booking"
           }
         },
         "type": "object",
@@ -27671,8 +30033,7 @@
       "ApiV1AdminBookingsReminderPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Booking"
           }
         },
         "type": "object",
@@ -27684,8 +30045,7 @@
       "ApiV1AdminConditionItemsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27697,8 +30057,7 @@
       "ApiV1AdminConsignorsBankAccountsActivatePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27710,8 +30069,7 @@
       "ApiV1AdminConsignorsBankAccountsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27723,8 +30081,7 @@
       "ApiV1AdminConsignorsBankAccountsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27736,8 +30093,7 @@
       "ApiV1AdminConsignorsBankAccountsRejectPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27749,8 +30105,7 @@
       "ApiV1AdminConsignorsCommissionTermsActivatePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27762,8 +30117,7 @@
       "ApiV1AdminConsignorsCommissionTermsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27775,8 +30129,7 @@
       "ApiV1AdminConsignorsCommissionTermsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27788,8 +30141,7 @@
       "ApiV1AdminConsignorsCommissionTermsRejectPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27801,8 +30153,7 @@
       "ApiV1AdminConsignorsDeactivatePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminConsignor"
           }
         },
         "type": "object",
@@ -27814,8 +30165,7 @@
       "ApiV1AdminConsignorsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminConsignor"
           }
         },
         "type": "object",
@@ -27827,8 +30177,7 @@
       "ApiV1AdminConsignorsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminConsignor"
           }
         },
         "type": "object",
@@ -27840,7 +30189,7 @@
       "ApiV1AdminConsignorsStatementsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminAction_"
           }
         },
         "type": "object",
@@ -27852,8 +30201,7 @@
       "ApiV1AdminConsignorsStatementsPreviewPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminAction"
           }
         },
         "type": "object",
@@ -27865,8 +30213,7 @@
       "ApiV1AdminDamagePointsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27878,7 +30225,7 @@
       "ApiV1AdminDataRequestsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_BidderDataRequest_"
           }
         },
         "type": "object",
@@ -27890,8 +30237,7 @@
       "ApiV1AdminDataRequestsResolvePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/BidderDataRequest"
           }
         },
         "type": "object",
@@ -27903,8 +30249,7 @@
       "ApiV1AdminDocumentsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminDocument"
           }
         },
         "type": "object",
@@ -27916,8 +30261,7 @@
       "ApiV1AdminDocumentsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminDocument"
           }
         },
         "type": "object",
@@ -27929,7 +30273,7 @@
       "ApiV1AdminFaqsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_FAQ_"
           }
         },
         "type": "object",
@@ -27941,8 +30285,7 @@
       "ApiV1AdminFaqsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/FAQ"
           }
         },
         "type": "object",
@@ -27954,8 +30297,7 @@
       "ApiV1AdminFaqsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/FAQ"
           }
         },
         "type": "object",
@@ -27967,8 +30309,7 @@
       "ApiV1AdminImportsAbandonPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27980,8 +30321,7 @@
       "ApiV1AdminImportsCheckPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -27993,8 +30333,7 @@
       "ApiV1AdminImportsCommitPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28006,8 +30345,7 @@
       "ApiV1AdminImportsMappingPutResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28019,8 +30357,7 @@
       "ApiV1AdminImportsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28032,7 +30369,7 @@
       "ApiV1AdminImportsRowsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -28044,8 +30381,7 @@
       "ApiV1AdminIncidentsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28057,8 +30393,7 @@
       "ApiV1AdminIncidentsResumePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28070,8 +30405,7 @@
       "ApiV1AdminListingsConditionItemsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28083,8 +30417,7 @@
       "ApiV1AdminListingsDamagePointsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28096,8 +30429,7 @@
       "ApiV1AdminListingsDiscardPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28109,7 +30441,7 @@
       "ApiV1AdminListingsMediaGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -28121,8 +30453,7 @@
       "ApiV1AdminListingsMediaPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28134,8 +30465,7 @@
       "ApiV1AdminListingsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28147,8 +30477,7 @@
       "ApiV1AdminListingsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28160,8 +30489,7 @@
       "ApiV1AdminListingsPublishPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28173,8 +30501,7 @@
       "ApiV1AdminListingsReserveChangesApplyPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28186,8 +30513,7 @@
       "ApiV1AdminListingsReserveChangesGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28199,8 +30525,7 @@
       "ApiV1AdminListingsReserveChangesPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28212,8 +30537,7 @@
       "ApiV1AdminListingsReserveChangesRejectPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28225,8 +30549,7 @@
       "ApiV1AdminListingsReviewPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28238,8 +30561,7 @@
       "ApiV1AdminListingsStatusEventsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28251,8 +30573,7 @@
       "ApiV1AdminListingsSubmitPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28264,8 +30585,7 @@
       "ApiV1AdminListingsWithdrawPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28277,8 +30597,7 @@
       "ApiV1AdminLotsClosePostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicLot"
           }
         },
         "type": "object",
@@ -28290,8 +30609,7 @@
       "ApiV1AdminLotsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicLot"
           }
         },
         "type": "object",
@@ -28303,8 +30621,7 @@
       "ApiV1AdminLotsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicLot"
           }
         },
         "type": "object",
@@ -28316,8 +30633,7 @@
       "ApiV1AdminLotsReserveDecisionGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28329,8 +30645,7 @@
       "ApiV1AdminLotsReserveDecisionPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28342,8 +30657,7 @@
       "ApiV1AdminLotsWithdrawPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicLot"
           }
         },
         "type": "object",
@@ -28355,8 +30669,7 @@
       "ApiV1AdminMakesPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Make"
           }
         },
         "type": "object",
@@ -28368,8 +30681,7 @@
       "ApiV1AdminMakesPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Make"
           }
         },
         "type": "object",
@@ -28381,8 +30693,7 @@
       "ApiV1AdminMediaPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28394,8 +30705,7 @@
       "ApiV1AdminModelsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Model"
           }
         },
         "type": "object",
@@ -28407,8 +30717,7 @@
       "ApiV1AdminModelsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Model"
           }
         },
         "type": "object",
@@ -28420,7 +30729,7 @@
       "ApiV1AdminNotificationTemplatesGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -28432,8 +30741,7 @@
       "ApiV1AdminNotificationTemplatesPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28445,8 +30753,7 @@
       "ApiV1AdminNotificationTemplatesPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28458,7 +30765,7 @@
       "ApiV1AdminReconciliationGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -28470,8 +30777,7 @@
       "ApiV1AdminRefundAttemptsResultPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -28483,8 +30789,7 @@
       "ApiV1AdminRefundsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -28496,8 +30801,7 @@
       "ApiV1AdminRefundsPayoutPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -28509,7 +30813,7 @@
       "ApiV1AdminReportsOverviewGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -28521,7 +30825,7 @@
       "ApiV1AdminSalesGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminFinancialResource_"
           }
         },
         "type": "object",
@@ -28533,8 +30837,7 @@
       "ApiV1AdminSettingsVersionsIncrementBandsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28546,8 +30849,7 @@
       "ApiV1AdminSettingsVersionsIncrementBandsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28559,8 +30861,7 @@
       "ApiV1AdminSettingsVersionsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28572,8 +30873,7 @@
       "ApiV1AdminSettingsVersionsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28585,8 +30885,7 @@
       "ApiV1AdminSettingsVersionsPublishPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28598,8 +30897,7 @@
       "ApiV1AdminSettingsVersionsTiersPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28611,8 +30909,7 @@
       "ApiV1AdminSettingsVersionsTiersPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -28624,8 +30921,7 @@
       "ApiV1AdminStatementLinesImportPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28637,8 +30933,7 @@
       "ApiV1AdminStatementLinesPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28650,8 +30945,7 @@
       "ApiV1AdminStatementsCheckPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28663,8 +30957,7 @@
       "ApiV1AdminStatementsGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28676,8 +30969,7 @@
       "ApiV1AdminStatementsSendPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28689,8 +30981,7 @@
       "ApiV1AdminTermsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/TermsVersion"
           }
         },
         "type": "object",
@@ -28702,8 +30993,7 @@
       "ApiV1AdminTermsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/TermsVersion"
           }
         },
         "type": "object",
@@ -28715,8 +31005,7 @@
       "ApiV1AdminTermsPublishPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/TermsVersion"
           }
         },
         "type": "object",
@@ -28728,8 +31017,7 @@
       "ApiV1AdminVehiclesPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Vehicle"
           }
         },
         "type": "object",
@@ -28741,8 +31029,7 @@
       "ApiV1AdminVehiclesPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Vehicle"
           }
         },
         "type": "object",
@@ -28754,7 +31041,7 @@
       "ApiV1AdminYardClosuresGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -28766,8 +31053,7 @@
       "ApiV1AdminYardClosuresPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28779,8 +31065,7 @@
       "ApiV1AdminYardClosuresPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28792,8 +31077,7 @@
       "ApiV1AdminYardsBookingRulesPutResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Yard"
           }
         },
         "type": "object",
@@ -28805,8 +31089,7 @@
       "ApiV1AdminYardsHoursPutResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Yard"
           }
         },
         "type": "object",
@@ -28818,8 +31101,7 @@
       "ApiV1AdminYardsPatchResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Yard"
           }
         },
         "type": "object",
@@ -28831,8 +31113,7 @@
       "ApiV1AdminYardsPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Yard"
           }
         },
         "type": "object",
@@ -28844,8 +31125,7 @@
       "ApiV1YardListingsMediaPostResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -28857,8 +31137,7 @@
       "ApiV1YardViewingsTodayGetResponse": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -36618,6 +38897,168 @@
         ],
         "title": "OtpVerifyRequest"
       },
+      "Page_AdminAction_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAction"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminAction]"
+      },
+      "Page_AdminBidder_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBidder"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminBidder]"
+      },
+      "Page_AdminConsignor_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminConsignor"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminConsignor]"
+      },
+      "Page_AdminDocument_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminDocument"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminDocument]"
+      },
+      "Page_AdminFinancialResource_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminFinancialResource"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminFinancialResource]"
+      },
+      "Page_AdminResource_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminResource"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminResource]"
+      },
       "Page_AuditEvent_": {
         "properties": {
           "items": {
@@ -37346,33 +39787,6 @@
           "items"
         ],
         "title": "Page[Yard]"
-      },
-      "Page_dict_str__Any__": {
-        "properties": {
-          "items": {
-            "items": {
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "type": "object",
-        "required": [
-          "items"
-        ],
-        "title": "Page[dict[str, Any]]"
       },
       "PauseRequest": {
         "properties": {
@@ -43039,7 +45453,7 @@
       "app__api_contracts__admin__ApiV1AdminApprovalsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -43051,8 +45465,7 @@
       "app__api_contracts__admin__ApiV1AdminApprovalsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -43064,7 +45477,7 @@
       "app__api_contracts__admin__ApiV1AdminAuctionsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_PublicAuction_"
           }
         },
         "type": "object",
@@ -43076,8 +45489,7 @@
       "app__api_contracts__admin__ApiV1AdminAuctionsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicAuction"
           }
         },
         "type": "object",
@@ -43089,7 +45501,7 @@
       "app__api_contracts__admin__ApiV1AdminBankTransfersGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminFinancialResource_"
           }
         },
         "type": "object",
@@ -43101,8 +45513,7 @@
       "app__api_contracts__admin__ApiV1AdminBankTransfersGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -43114,7 +45525,7 @@
       "app__api_contracts__admin__ApiV1AdminBiddersGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminBidder_"
           }
         },
         "type": "object",
@@ -43126,8 +45537,7 @@
       "app__api_contracts__admin__ApiV1AdminBiddersGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminBidder"
           }
         },
         "type": "object",
@@ -43139,7 +45549,7 @@
       "app__api_contracts__admin__ApiV1AdminConsignorsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminConsignor_"
           }
         },
         "type": "object",
@@ -43151,8 +45561,7 @@
       "app__api_contracts__admin__ApiV1AdminConsignorsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminConsignor"
           }
         },
         "type": "object",
@@ -43164,7 +45573,7 @@
       "app__api_contracts__admin__ApiV1AdminDepositsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminFinancialResource_"
           }
         },
         "type": "object",
@@ -43176,8 +45585,7 @@
       "app__api_contracts__admin__ApiV1AdminDepositsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -43189,7 +45597,7 @@
       "app__api_contracts__admin__ApiV1AdminDocumentsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminDocument_"
           }
         },
         "type": "object",
@@ -43201,8 +45609,7 @@
       "app__api_contracts__admin__ApiV1AdminDocumentsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminDocument"
           }
         },
         "type": "object",
@@ -43214,7 +45621,7 @@
       "app__api_contracts__admin__ApiV1AdminImportsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -43226,8 +45633,7 @@
       "app__api_contracts__admin__ApiV1AdminImportsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -43239,7 +45645,7 @@
       "app__api_contracts__admin__ApiV1AdminListingsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -43251,8 +45657,7 @@
       "app__api_contracts__admin__ApiV1AdminListingsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -43264,7 +45669,7 @@
       "app__api_contracts__admin__ApiV1AdminPaymentIntentsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminFinancialResource_"
           }
         },
         "type": "object",
@@ -43276,8 +45681,7 @@
       "app__api_contracts__admin__ApiV1AdminPaymentIntentsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -43289,7 +45693,7 @@
       "app__api_contracts__admin__ApiV1AdminPaymentsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminFinancialResource_"
           }
         },
         "type": "object",
@@ -43301,8 +45705,7 @@
       "app__api_contracts__admin__ApiV1AdminPaymentsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminFinancialResource"
           }
         },
         "type": "object",
@@ -43314,7 +45717,7 @@
       "app__api_contracts__admin__ApiV1AdminSettingsVersionsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_PublicSettings_"
           }
         },
         "type": "object",
@@ -43326,8 +45729,7 @@
       "app__api_contracts__admin__ApiV1AdminSettingsVersionsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/PublicSettings"
           }
         },
         "type": "object",
@@ -43339,7 +45741,7 @@
       "app__api_contracts__admin__ApiV1AdminStatementLinesGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_AdminResource_"
           }
         },
         "type": "object",
@@ -43351,8 +45753,7 @@
       "app__api_contracts__admin__ApiV1AdminStatementLinesGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/AdminResource"
           }
         },
         "type": "object",
@@ -43364,7 +45765,7 @@
       "app__api_contracts__admin__ApiV1AdminTermsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_TermsVersion_"
           }
         },
         "type": "object",
@@ -43376,8 +45777,7 @@
       "app__api_contracts__admin__ApiV1AdminTermsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/TermsVersion"
           }
         },
         "type": "object",
@@ -43389,7 +45789,7 @@
       "app__api_contracts__admin__ApiV1AdminVehiclesGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_Vehicle_"
           }
         },
         "type": "object",
@@ -43401,8 +45801,7 @@
       "app__api_contracts__admin__ApiV1AdminVehiclesGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Vehicle"
           }
         },
         "type": "object",
@@ -43414,7 +45813,7 @@
       "app__api_contracts__admin__ApiV1AdminYardsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_dict_str__Any__"
+            "$ref": "#/components/schemas/Page_Yard_"
           }
         },
         "type": "object",
@@ -43426,8 +45825,7 @@
       "app__api_contracts__admin__ApiV1AdminYardsGetResponse__2": {
         "properties": {
           "data": {
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/Yard"
           }
         },
         "type": "object",

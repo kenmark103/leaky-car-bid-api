@@ -231,6 +231,232 @@ class AuditVerification(ApiModel):
     problems: list[AuditVerificationProblem]
 
 
+class AdminBidder(ApiModel):
+    id: UUID | None = None
+    bidder_number: int | None = None
+    kind: str | None = None
+    full_name: str | None = None
+    email: str | None = None
+    mobile_e164: str | None = None
+    mobile_verified_at: datetime | None = None
+    id_type: str | None = None
+    id_last4: str | None = None
+    id_country: str | None = None
+    status: str | None = None
+    company_name: str | None = None
+    kra_pin: str | None = None
+    registration_no: str | None = None
+    authorised_person_role: str | None = None
+    suspended_at: datetime | None = None
+    suspension_reason: str | None = None
+    closed_at: datetime | None = None
+    close_reason: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminDocument(ApiModel):
+    id: UUID | None = None
+    owner_type: str | None = None
+    owner_id: UUID | None = None
+    kind: str | None = None
+    visibility: str | None = None
+    filename: str | None = None
+    mime_type: str | None = None
+    size_bytes: int | None = None
+    signed: bool | None = None
+    signed_at: datetime | None = None
+    supersedes_id: UUID | None = None
+    url: str | None = None
+    previous_versions: list[dict[str, Any]] | None = None
+    newer_versions: list[dict[str, Any]] | None = None
+    created_at: datetime | None = None
+
+
+class AdminCommissionTerm(ApiModel):
+    id: UUID | None = None
+    consignor_id: UUID | None = None
+    rate_pct: Decimal | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
+    agreement_document_id: UUID | None = None
+    status: str | None = None
+    approval_id: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminBankAccount(ApiModel):
+    id: UUID | None = None
+    consignor_id: UUID | None = None
+    bank_name: str | None = None
+    branch: str | None = None
+    account_name: str | None = None
+    account_last4: str | None = None
+    letter_document_id: UUID | None = None
+    effective_from: date | None = None
+    status: str | None = None
+    approval_id: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminConsignor(ApiModel):
+    id: UUID | None = None
+    name: str | None = None
+    contact_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    status: str | None = None
+    row_version: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    commission_terms: list[AdminCommissionTerm] | None = None
+    bank_accounts: list[AdminBankAccount] | None = None
+
+
+class AdminApprovalRequest(ApiModel):
+    id: UUID | None = None
+    type: str | None = None
+    subject_type: str | None = None
+    subject_id: UUID | None = None
+    status: str | None = None
+    reason: str | None = None
+    evidence_document_id: UUID | None = None
+    requested_by: UUID | None = None
+    decided_by: UUID | None = None
+    decision_reason: str | None = None
+    created_at: datetime | None = None
+    decided_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminPaymentIntent(ApiModel):
+    id: UUID | None = None
+    bidder_id: UUID | None = None
+    purpose: str | None = None
+    deposit_id: UUID | None = None
+    sale_id: UUID | None = None
+    amount: Decimal | None = None
+    method: str | None = None
+    msisdn_e164: str | None = None
+    reference: str | None = None
+    status: str | None = None
+    expires_at: datetime | None = None
+    failure_reason: str | None = None
+    screen: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminPayment(ApiModel):
+    id: UUID | None = None
+    bidder_id: UUID | None = None
+    payment_intent_id: UUID | None = None
+    method: str | None = None
+    amount: Decimal | None = None
+    source_msisdn_e164: str | None = None
+    source_account_masked: str | None = None
+    mpesa_transaction_id: UUID | None = None
+    bank_transfer_id: UUID | None = None
+    confirmed_at: datetime | None = None
+    ledger_transaction_id: UUID | None = None
+    created_at: datetime | None = None
+
+
+class AdminBankTransfer(ApiModel):
+    id: UUID | None = None
+    payment_intent_id: UUID | None = None
+    bidder_id: UUID | None = None
+    reference_quoted: str | None = None
+    amount: Decimal | None = None
+    payer_name: str | None = None
+    payer_account_masked: str | None = None
+    value_date: date | None = None
+    slip_document_id: UUID | None = None
+    status: str | None = None
+    query_note: str | None = None
+    approval_id: UUID | None = None
+    confirmed_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminStatementLine(ApiModel):
+    id: UUID | None = None
+    statement_file_id: UUID | None = None
+    account_last4: str | None = None
+    value_date: date | None = None
+    amount: Decimal | None = None
+    reference: str | None = None
+    narrative: str | None = None
+    bank_txn_id: str | None = None
+    imported_at: datetime | None = None
+    created_at: datetime | None = None
+
+
+class AdminMatch(ApiModel):
+    id: UUID | None = None
+    statement_line_id: UUID | None = None
+    bank_transfer_id: UUID | None = None
+    matched_amount: Decimal | None = None
+    difference: Decimal | None = None
+    status: str | None = None
+    resolution_note: str | None = None
+    matched_by: UUID | None = None
+    matched_at: datetime | None = None
+    approval_id: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminFinancialResource(ApiModel):
+    id: UUID | None = None
+    bidder_id: UUID | None = None
+    deposit_id: UUID | None = None
+    payment_intent_id: UUID | None = None
+    sale_id: UUID | None = None
+    amount: Decimal | None = None
+    status: str | None = None
+    method: str | None = None
+    purpose: str | None = None
+    reference: str | None = None
+    destination_masked: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    initiated_at: datetime | None = None
+    completed_at: datetime | None = None
+    confirmed_at: datetime | None = None
+    due_by: date | None = None
+    replayed: bool | None = None
+    items: list[AdminPayment] | None = None
+    payment: AdminPayment | None = None
+    payment_intent: AdminPaymentIntent | None = None
+    approval_request: AdminApprovalRequest | None = None
+    bank_transfer: AdminBankTransfer | None = None
+    match: AdminMatch | None = None
+    statement_line: AdminStatementLine | None = None
+    approvals: list[AdminApprovalRequest] | None = None
+
+
+class AdminAction(ApiModel):
+    id: UUID | None = None
+    status: str | None = None
+    reason: str | None = None
+    row_version: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    approval_request: AdminApprovalRequest | None = None
+    commission_term: AdminCommissionTerm | None = None
+    bank_account: AdminBankAccount | None = None
+
+
 class StaffProfileResponse(ApiResponse[StaffProfile]): pass
 class StaffOtpResponse(ApiResponse[StaffOtpChallenge]): pass
 class StaffAuthResponse(ApiResponse[StaffAuth]): pass
@@ -277,24 +503,19 @@ def response_model_for(path: str, method: str):
     elif "/yards" in path and "/yard-closures" not in path:
         resource = Yard
     elif "/bidders" in path and "/data-requests" not in path:
-        from .bidder import BidderProfile
-        resource = BidderProfile
+        resource = AdminBidder
     elif "/data-requests" in path:
         resource = BidderDataRequest
-    elif "/payment-intents" in path:
-        resource = PaymentIntent
-    elif "/payments" in path and "/payment-intents" not in path:
-        resource = Payment
-    elif "/bank-transfers" in path:
-        resource = BankTransfer
-    elif "/sales" in path:
-        resource = Sale
+    elif "/documents" in path:
+        resource = AdminDocument
+    elif "/consignors" in path:
+        resource = AdminAction if any(part in path for part in ("commission-terms", "bank-accounts", "statements")) else AdminConsignor
+    elif any(part in path for part in ("/deposits", "/payments", "/payment-intents", "/bank-transfers", "/refund", "/sales")):
+        resource = AdminFinancialResource
     elif "/bookings" in path:
         resource = Booking
     elif "/staff" in path:
         resource = StaffProfile
-    elif "/documents" in path:
-        resource = Document
     elif "/terms" in path:
         resource = TermsVersion
     elif "/faqs" in path:
@@ -309,7 +530,7 @@ def response_model_for(path: str, method: str):
     # Remaining admin surfaces are being migrated in batches.  Until each
     # operation has a dedicated DTO, validate the envelope and preserve the
     # service payload rather than silently dropping undeclared business fields.
-    base = Page[dict[str, Any]] if is_collection else dict[str, Any]
+    base = Page[resource] if is_collection else resource
     return create_model(name, __base__=ApiResponse[base])
 
 
