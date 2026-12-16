@@ -4,6 +4,26 @@ This file is maintained as backend phases change. It records only the UI work
 required by the approved backend contract; UI applications are out of scope for
 this implementation.
 
+This is the canonical UI handover. Phase reports retain implementation evidence
+and test results; they should link here instead of becoming a second source of
+frontend instructions.
+
+## Shared response contract
+
+- Read JSON success payloads from `body.data`. Paginated payloads use
+  `body.data.items` and `body.data.next_cursor`.
+- Read failures from `body.error`; preserve `code`, `message`, `details`, and
+  `request_id` for support diagnostics. Handle the documented `401`, `403`,
+  `404`, `409`, `422`, `429`, and `5xx` states explicitly.
+- Treat money and other decimal values as strings. Do not parse financial values
+  through binary floating point or recompute authoritative totals in the
+  browser.
+- CSV, file, `204`, SSE, and provider-callback media types are explicit
+  exceptions to the JSON success envelope.
+- Never store access tokens, refresh tokens, OTPs, raw ID numbers, raw bank
+  accounts, collector IDs, token hashes, storage keys, or private bidder fields
+  in browser storage, URLs, logs, or normal UI output.
+
 ## Pending
 
 - Audit UI must call `GET /api/v1/admin/audit` and
