@@ -7,7 +7,9 @@ this implementation.
 ## Pending
 
 - Response-envelope adoption after Phase 2.
-- Keycloak staff callback, secure-session, logout, and error states after Phase 3.
+- Keycloak staff callback, secure-session, logout, and error states after Phase 3;
+  the application server owns PKCE and HttpOnly cookies, while `/auth/staff/me`
+  supplies current DB-derived roles and permissions.
 - Keycloak bidder phone-verification states after Phase 4.
 - Resumable onboarding, terms-version refresh, and private-document states after
   Phase 5.

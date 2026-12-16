@@ -27,6 +27,12 @@ from app.modules.auth_staff import repo
 _wrong_codes: dict[str, int] = defaultdict(int)
 
 
+def _require_legacy_auth() -> None:
+    settings = get_settings()
+    if settings.KEYCLOAK_ENABLED or not settings.LEGACY_STAFF_AUTH_ENABLED:
+        raise DomainError(410, "keycloak_required", "Staff authentication is handled by Keycloak")
+
+
 def _staff_profile(row: dict, roles: list[str], perms: list[str]) -> dict:
     return {
         "id": row["id"], "full_name": row["full_name"], "email": row["email"], "mobile_e164": row["mobile_e164"],
@@ -37,6 +43,7 @@ def _staff_profile(row: dict, roles: list[str], perms: list[str]) -> dict:
 
 
 async def login(handle: TxHandle, email: str) -> dict:
+    _require_legacy_auth()
     staff = await repo.find_staff_by_email(handle, email)
     if staff is None:
         raise DomainError(401, "invalid_credentials", "Email or sign-in code is incorrect")
@@ -55,6 +62,7 @@ async def login(handle: TxHandle, email: str) -> dict:
 
 
 async def verify_login(handle: TxHandle, challenge_token: str, code: str, totp_code: str | None) -> dict:
+    _require_legacy_auth()
     payload = decode_token(challenge_token, "staff_otp")
     challenge_id = str(payload.get("jti") or challenge_token)
     if _wrong_codes[challenge_id] >= 5:
@@ -117,6 +125,7 @@ async def authenticate_invite(handle: TxHandle, invite_token: str) -> dict:
 
 
 async def refresh(handle: TxHandle, refresh_token: str) -> dict:
+    _require_legacy_auth()
     payload = decode_token(refresh_token, "staff_refresh")
     if is_revoked(payload.get("jti")):
         raise DomainError(401, "invalid_token", "Refresh token has been revoked")
@@ -141,6 +150,8 @@ async def refresh(handle: TxHandle, refresh_token: str) -> dict:
 
 
 async def logout(handle: TxHandle) -> dict:
+    if handle.extra.get("oidc_claims") is not None:
+        return {"logged_out": True}
     await repo.revoke_session(handle, handle.staff["staff_id"], handle.staff["session_id"], handle.ctx.actor_id)
     return {"logged_out": True}
 
@@ -150,6 +161,7 @@ async def me(handle: TxHandle) -> dict:
 
 
 async def mfa_enroll(handle: TxHandle) -> dict:
+    _require_legacy_auth()
     staff = await repo.find_staff_by_id(handle, handle.ctx.actor_id)
     if staff["mfa_enabled"]:
         raise DomainError(409, "mfa_already_enabled", "MFA is already enabled for this account")
@@ -159,6 +171,7 @@ async def mfa_enroll(handle: TxHandle) -> dict:
 
 
 async def mfa_verify(handle: TxHandle, code: str) -> dict:
+    _require_legacy_auth()
     staff = await repo.find_staff_by_id(handle, handle.ctx.actor_id, with_secret=True)
     if not staff.get("mfa_secret_enc"):
         raise DomainError(409, "mfa_not_enrolled", "Enrol MFA before verifying a code")

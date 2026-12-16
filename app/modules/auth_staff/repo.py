@@ -5,7 +5,7 @@ from app.core.deps import TxHandle
 STAFF_SAFE_COLUMNS = (
     "id, full_name, email, mobile_e164, status, mfa_enabled, invited_by, invited_at, invite_expires_at, "
     "activated_at, access_ends_at, deactivate_at, deactivated_at, deactivated_by, deactivation_reason, "
-    "last_active_at, created_at, updated_at, row_version"
+    "last_active_at, created_at, updated_at, row_version, oidc_issuer, oidc_subject"
 )
 
 

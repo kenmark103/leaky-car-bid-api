@@ -10,6 +10,8 @@ from app.core.context import RequestContext
 from app.core.db import tx
 from app.core.errors import DomainError, forbidden, unauthorized
 from app.core.security import decode_token, is_revoked
+from app.core.config import get_settings
+from app.core.oidc import validate_staff_token
 
 
 @dataclass
@@ -108,7 +110,50 @@ async def current_bidder(handle: TxHandle = Depends(app_tx), request: Request = 
 
 
 async def current_staff(handle: TxHandle = Depends(backoffice_tx), request: Request = None) -> TxHandle:
-    payload = decode_token(bearer_token(request), "staff_access")
+    settings = get_settings()
+    token = bearer_token(request)
+    if settings.KEYCLOAK_ENABLED:
+        claims = await validate_staff_token(token, settings)
+        issuer = str(claims["iss"])
+        subject = str(claims["sub"])
+        row = (
+            await handle.conn.execute(
+                text(
+                    "SELECT u.id AS staff_id, u.full_name, u.email, u.mobile_e164, u.status, "
+                    "u.mfa_enabled, u.access_ends_at, u.last_active_at, u.activated_at, u.row_version "
+                    "FROM lb.staff_users u WHERE u.oidc_issuer = :issuer AND u.oidc_subject = :subject"
+                ),
+                {"issuer": issuer, "subject": subject},
+            )
+        ).mappings().first()
+        if row is None:
+            raise unauthorized("Staff identity is not bound")
+        if row["status"] != "active":
+            raise unauthorized("Staff account is not active")
+        if row["access_ends_at"] is not None:
+            ended = (await handle.conn.execute(text("SELECT now() > :t"), {"t": row["access_ends_at"]})).scalar()
+            if ended:
+                raise unauthorized("Access has ended")
+        staff_id = str(row["staff_id"])
+        role_rows = (await handle.conn.execute(text(
+            "SELECT r.code FROM lb.staff_roles sr JOIN lb.roles r ON r.id = sr.role_id "
+            "WHERE sr.staff_id = :staff_id AND sr.revoked_at IS NULL ORDER BY r.id"
+        ), {"staff_id": staff_id})).scalars().all()
+        perm_rows = (await handle.conn.execute(text(
+            "SELECT DISTINCT p.code FROM lb.staff_roles sr JOIN lb.role_permissions rp ON rp.role_id = sr.role_id "
+            "JOIN lb.permissions p ON p.id = rp.permission_id WHERE sr.staff_id = :staff_id AND sr.revoked_at IS NULL"
+        ), {"staff_id": staff_id})).scalars().all()
+        staff = dict(row)
+        staff.update({"id": staff_id, "staff_id": staff_id, "session_id": None, "roles": list(role_rows), "permissions": set(perm_rows)})
+        handle.staff = staff
+        handle.extra["oidc_claims"] = claims
+        handle.ctx.actor_id = staff_id
+        handle.ctx.actor_type = "staff"
+        handle.ctx.actor_role = staff["roles"][0] if staff["roles"] else None
+        await _bind_actor(handle)
+        return handle
+
+    payload = decode_token(token, "staff_access")
     sid = payload.get("sid")
     if not sid or is_revoked(payload.get("jti")):
         raise unauthorized("Session is not valid")

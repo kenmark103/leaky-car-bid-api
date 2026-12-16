@@ -34,12 +34,12 @@ claims.
 
 | Requirement | Status | Evidence | Gap |
 |---|---|---|---|
-| Separate Keycloak staff/bidder realms and clients | MISSING | No Keycloak configuration or realm files present | Add importable realm configuration in Phase 1/3. |
-| Authorization Code with PKCE and secure app session | MISSING | `app/modules/auth_staff/router.py` and `service.py` implement API login flows | Decide token/cookie boundary, then replace API-owned login. |
-| Issuer, audience, signature, expiry, wrong-realm validation | MISSING | `app/core/security.py` validates the API’s own JWTs; no OIDC validator exists | Implement trusted issuer/audience/realm validation. |
-| Immutable issuer+subject binding to staff row | MISSING | Staff lookup uses local API identity; no OIDC identity fields/flow found | Add binding and first-login rules supplied by the identity owner. |
-| Current roles and yards loaded from DB | PARTIAL | Staff service loads roles/permissions from repository on login/refresh | Rework request authorization around Keycloak identity and current DB state. |
-| Entra broker placeholders and MFA policy | MISSING | No Entra/Keycloak settings exist | Add disabled placeholders; real tenant/policy remain EXTERNAL. |
+| Separate Keycloak staff/bidder realms and clients | DONE / MOCK | `infra/keycloak/realms/staff-realm.json`; `infra/keycloak/realms/bidder-realm.json`; `docker-compose.yml` | Real realm sign-in remains MOCK until a staff user is provisioned. |
+| Authorization Code with PKCE and secure app session | PARTIAL | Realm clients enable public PKCE; `docs/reports/TASK-03-keycloak-staff-identity.md` records the application-server cookie boundary | Application-server callback/cookie implementation is external to this API. |
+| Issuer, audience, signature, expiry, wrong-realm validation | DONE / MOCK | `app/core/oidc.py`; `tests/test_phase3_oidc.py` | Live Keycloak token exchange is not REAL-tested. |
+| Immutable issuer+subject binding to staff row | DONE / MOCK | `db/LeakeyBid_schema.sql`; `db/extensions/006_staff_oidc_identity.sql`; `app/core/deps.py` | First-login binding rule remains external and explicit binding is required. |
+| Current roles and yards loaded from DB | DONE / MOCK | `app/core/deps.py:current_staff` reloads roles and permissions per request | Live cross-yard Keycloak journey remains MOCK. |
+| Entra broker placeholders and MFA policy | PARTIAL / EXTERNAL | `.env.example`; `app/core/config.py`; `docs/handover.md` | Tenant and MFA policy must be supplied and verified by the senior. |
 
 ## Task 04 — Bidder phone OTP
 

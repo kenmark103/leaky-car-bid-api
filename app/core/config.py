@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     KEYCLOAK_BIDDER_ISSUER: str = ""
     KEYCLOAK_STAFF_CLIENT_ID: str = "leakeybid-backoffice"
     KEYCLOAK_BIDDER_CLIENT_ID: str = "leakeybid-marketplace"
+    KEYCLOAK_STAFF_AUDIENCE: str = ""
+    KEYCLOAK_STAFF_JWKS_URL: str = ""
+    LEGACY_STAFF_AUTH_ENABLED: bool = True
     ENTRA_TENANT_ID: str = ""
     ENTRA_CLIENT_ID: str = ""
     ENTRA_CLIENT_SECRET: str = ""
@@ -91,6 +94,12 @@ class Settings(BaseSettings):
                 failures.append("KEYCLOAK_STAFF_ISSUER is required when Keycloak is enabled")
             if not self.KEYCLOAK_BIDDER_ISSUER:
                 failures.append("KEYCLOAK_BIDDER_ISSUER is required when Keycloak is enabled")
+            if not self.KEYCLOAK_STAFF_AUDIENCE:
+                failures.append("KEYCLOAK_STAFF_AUDIENCE is required when Keycloak is enabled")
+            if not self.KEYCLOAK_STAFF_JWKS_URL:
+                failures.append("KEYCLOAK_STAFF_JWKS_URL is required when Keycloak is enabled")
+            if self.LEGACY_STAFF_AUTH_ENABLED:
+                failures.append("LEGACY_STAFF_AUTH_ENABLED must be false when Keycloak is enabled")
 
         if failures:
             raise RuntimeError("Invalid production configuration: " + "; ".join(failures))

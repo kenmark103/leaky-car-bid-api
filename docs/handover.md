@@ -12,4 +12,4 @@ Do not invent placeholders beyond the documented development/mock values.
 | Africa's Talking/provider credentials | Senior / provider owner | Provider sandbox delivery and callback evidence | OPEN |
 | Terms ownership and version policy | Product / Legal | Recorded terms-version decision | OPEN |
 | ID timing and company evidence | Product / Legal | Recorded policy and acceptance test | OPEN |
-| Token/cookie application boundary | Architecture owner | Approved browser-to-API design | OPEN |
+| Token/cookie application boundary | Architecture owner | API is the bearer-token resource server; application server owns PKCE and secure HttpOnly cookies | DECIDED / DOCUMENTED |

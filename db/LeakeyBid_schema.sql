@@ -35,8 +35,14 @@ CREATE TABLE lb.staff_users (
   updated_at                     timestamptz NOT NULL DEFAULT now(),
   updated_by                     uuid,
   row_version                    integer NOT NULL DEFAULT 1,
+  oidc_issuer                    text,
+  oidc_subject                   text,
   PRIMARY KEY (id)
 );
+
+CREATE UNIQUE INDEX uq_staff_users_oidc_identity
+  ON lb.staff_users (oidc_issuer, oidc_subject)
+  WHERE oidc_issuer IS NOT NULL AND oidc_subject IS NOT NULL;
 
 CREATE TABLE lb.staff_sessions (
   id                             uuid NOT NULL DEFAULT gen_random_uuid(),
