@@ -7,3 +7,18 @@ var/
 *.egg-info/
 .venv/
 mockup.html
+
+# Local documentation history is preserved outside the active handover set.
+docs/.local-history/
+docs/archive/
+docs/reference/response-contract/
+docs/reports/TASK-*.md
+docs/r1-report.md
+docs/r2-6-report.md
+docs/r2-7-report.md
+docs/r2-report.md
+docs/r3a-report.md
+docs/r3a5-report.md
+docs/r3a6-report.md
+docs/dto-hardening-tracker.md
+docs/NEXT_SESSION_COVERAGE_AND_CLEANUP.md

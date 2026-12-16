@@ -43,7 +43,7 @@ frontend instructions.
 - Import screens must render stable per-row `error`/`duplicate` states, omit
   private source columns, and enable commit only after `/check`. Reuse the same
   commit request on retry; a concurrent replay rehearsal remains NOT RUN.
-  Evidence: `docs/reports/TASK-11-spreadsheet-import.md`.
+  Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 - Watchlist screens must use the bidder-scoped `/me/watchlist` routes. Treat
   duplicate add as idempotent, missing removal as an explicit not-found state,
   and unpublished/withdrawn lots as unavailable; never query another bidder's
@@ -56,14 +56,14 @@ frontend instructions.
   `/auth/staff/me` call returns `200` with `data` containing current DB-derived
   roles and permissions. Handle authentication/authorization failures as the
   documented `401`/`403` error envelope. Evidence:
-  `docs/reports/TASK-03-keycloak-staff-identity.md`.
+  `docs/reports/PHASE-01-06-CONFIRMATION.md`.
 - Keycloak bidder phone-verification states remain pending. The removed API
   routes `/auth/bidder/register`, `/auth/bidder/otp/*`, `/auth/bidder/refresh`,
   `/auth/bidder/logout`, and legacy staff login/session/MFA routes must not be
   called; use the Keycloak PKCE/application-session flow instead. Provider
   outage, cooldown, expired-code, wrong-code, number-edit, and recovery states
   must follow the approved Keycloak contract. Evidence:
-  `docs/reports/TASK-04-keycloak-bidder-phone-design.md`.
+  `docs/reports/PHASE-01-06-CONFIRMATION.md`.
 - Product/Legal decisions are still needed for ID timing, company evidence,
   authoritative terms ownership, and the final bidder recovery/phone-change
   policy. These are documented in `docs/handover.md` and are not UI
@@ -102,7 +102,7 @@ phase report that proves the backend behavior.
   `online_bidding_disabled` or `onsite_auction` as an expected product state:
   hide or disable the online actions and do not retry. Do not use the page
   clock to enable those actions.
-- Evidence: `docs/reports/TASK-08-onsite-auctions.md` and
+- Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md` and
   `tests/acceptance/test_phase8_onsite_auction.py`. Final PostgreSQL worker and
   refusal rehearsal remains an environment/CI verification item.
 
@@ -126,7 +126,7 @@ phase report that proves the backend behavior.
 - `POST /api/v1/admin/imports/{batch_id}/commit` creates draft listings from
   ready rows. A repeated commit is safe and returns the recorded imported
   listings. `POST /abandon` is terminal for an unimported batch.
-- Evidence: `docs/reports/TASK-11-spreadsheet-import.md`.
+- Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Phase 10 handover
 
@@ -159,7 +159,7 @@ phase report that proves the backend behavior.
 - Use `POST /me/bookings/{booking_id}/move` with the current `row_version`.
   A refused/full/stale move must leave the original booking and selected lots
   unchanged. Bidder cancellation is `POST /me/bookings/{booking_id}/cancel`.
-- Evidence: `docs/reports/TASK-13-booking-lifecycle.md`.
+- Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 14 handover
 
@@ -168,7 +168,7 @@ phase report that proves the backend behavior.
 - Treat `409 stale_version` as a reload-and-confirm state, not a retry with stale
   data. Do not expose bookings from another yard or retry using a different
   `yard_id`.
-- Evidence: `docs/reports/TASK-14-staff-bookings.md`.
+- Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 15 handover
 
@@ -177,7 +177,7 @@ phase report that proves the backend behavior.
 - Notification status progresses through queued, delivered, or failed; failed
   delivery may be retried by the worker. Provider message IDs are backend
   evidence and need not be shown as booking identifiers.
-- Evidence: `docs/reports/TASK-15-booking-notifications.md`.
+- Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 16 handover
 
@@ -189,7 +189,7 @@ phase report that proves the backend behavior.
   audit attribution; a requester must never approve their own request.
 - Auditor screens use `/admin/audit` and `/admin/audit/verify`; treat audit
   output as restricted staff data and never expose private values in normal UI
-  views. Evidence: `docs/reports/TASK-16-content-approval-audit.md`.
+  views. Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 17 handover
 
@@ -197,7 +197,7 @@ phase report that proves the backend behavior.
   `sign-in → create/import → capture → review → publish → catalogue → book → check-in → audit`.
 - Keep provider and identity states visible as environment status, not fake
   success: real PostgreSQL 16, Keycloak, Entra/MFA, and SMS/provider checks are
-  separate release gates. Evidence: `docs/reports/TASK-17-release-rehearsal.md`.
+  separate release gates. Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 18 handover
 
@@ -211,7 +211,7 @@ phase report that proves the backend behavior.
 - Provider callbacks must carry the per-intent callback token (query `token` or
   `X-Payment-Callback-Token`) and the signed provider header. Paybill uses the
   exact account reference returned by the intent. Evidence:
-  `docs/reports/TASK-18-provider-deposits.md`.
+  `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 19 handover
 
@@ -220,7 +220,7 @@ phase report that proves the backend behavior.
   destinations.
 - Admin payout retries must reuse the same `Idempotency-Key`. A replay returns
   the same payout attempt; an in-progress or uncertain attempt must not be
-  retried blindly. Evidence: `docs/reports/TASK-19-bank-refunds.md`.
+  retried blindly. Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 20 handover
 
@@ -229,7 +229,7 @@ phase report that proves the backend behavior.
   fields. Use these values instead of client-side payment arithmetic.
 - `overdue` means the finance deadline passed without full payment. It does not
   mean forfeiture or re-auction has been approved. Evidence:
-  `docs/reports/TASK-20-settlement-forfeiture.md`.
+  `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 21 handover
 
@@ -244,7 +244,7 @@ phase report that proves the backend behavior.
 - Incident pause/resume is staff-controlled. Resume requires the approved
   `resume_lots` request; display paused countdown state from the server snapshot,
   not a locally inferred clock. Evidence:
-  `docs/reports/TASK-21-live-events-bids-incidents.md`.
+  `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 22 handover
 
@@ -260,7 +260,7 @@ phase report that proves the backend behavior.
   maker/checker action, and the old QR must be refused. Offline scanner replay
   and wrong yard scanning remain explicit refusal states; offline scanner replay
   remains a product/operations decision. Evidence:
-  `docs/reports/TASK-22-gate-release.md`.
+  `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 23 handover
 
@@ -272,4 +272,4 @@ phase report that proves the backend behavior.
   corrections as a new statement version.
 - Statement delivery is asynchronous. Render queued/retrying/failed delivery
   states and only show delivered after the configured provider acknowledges the
-  PDF/email. Evidence: `docs/reports/TASK-23-reports-statements.md`.
+  PDF/email. Evidence: `docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.

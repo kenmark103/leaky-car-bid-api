@@ -2,8 +2,9 @@
 
 Read `docs/IMPLEMENTATION_PLAN.md` and `docs/RULES.md` before starting a phase.
 Use the senior review document as the product source of truth. Use files under
-`docs/reference/` only when the active plan points to them. Treat files under
-`docs/archive/` as historical evidence, not instructions.
+`docs/reference/` only when the active plan points to them. Local historical
+material may exist under ignored documentation folders, but it is not part of
+the repository's active instructions.
 
 Work in order, commit each phase or approved sub-step, preserve unrelated user
 changes, and report unrun checks honestly. Backend only; record UI handover work

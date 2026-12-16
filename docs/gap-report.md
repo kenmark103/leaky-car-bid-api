@@ -37,9 +37,8 @@ focused setup guard suite passes (`7 passed`) and Compose validation passes
 locally. GitHub Actions execution and a fresh real PostgreSQL/Keycloak rehearsal
 remain CI or environment verification items, not missing implementation work.
 
-Evidence: `docs/reports/TASK-01-final.md`,
-`docs/reports/TASK-01-packaging.md`, `docs/reports/TASK-01-migrations.md`,
-`docs/reports/TASK-01-ci.md`.
+Evidence: `docs/reports/PHASE-01-06-CONFIRMATION.md` and
+`docs/reports/CROSS-MODULE-COVERAGE-SWEEP.md`.
 
 ## Task 02 — HTTP/OpenAPI contract
 
@@ -58,7 +57,7 @@ Evidence: `docs/reports/TASK-01-final.md`,
 | Requirement | Status | Evidence | Gap |
 |---|---|---|---|
 | Separate Keycloak staff/bidder realms and clients | DONE / MOCK | `infra/keycloak/realms/staff-realm.json`; `infra/keycloak/realms/bidder-realm.json`; `docker-compose.yml` | Real realm sign-in remains MOCK until a staff user is provisioned. |
-| Authorization Code with PKCE and secure app session | PARTIAL | Realm clients enable public PKCE; `docs/reports/TASK-03-keycloak-staff-identity.md` records the application-server cookie boundary | Application-server callback/cookie implementation is external to this API. |
+| Authorization Code with PKCE and secure app session | PARTIAL | Realm clients enable public PKCE; `docs/reports/PHASE-01-06-CONFIRMATION.md` records the application-server cookie boundary | Application-server callback/cookie implementation is external to this API. |
 | Issuer, audience, signature, expiry, wrong-realm validation | DONE / MOCK | `app/core/oidc.py`; `tests/test_phase3_oidc.py` | Live Keycloak token exchange is not REAL-tested. |
 | Immutable issuer+subject binding to staff row | DONE / MOCK | `db/LeakeyBid_schema.sql`; `db/extensions/006_staff_oidc_identity.sql`; `app/core/deps.py` | First-login binding rule remains external and explicit binding is required. |
 | Current roles and yards loaded from DB | DONE / MOCK | `app/core/deps.py:current_staff` reloads roles and permissions per request | Live cross-yard Keycloak journey remains MOCK. |
@@ -68,7 +67,7 @@ Evidence: `docs/reports/TASK-01-final.md`,
 
 | Requirement | Status | Evidence | Gap |
 |---|---|---|---|
-| OTP belongs in Keycloak | PARTIAL / BLOCKED | `docs/reports/TASK-04-keycloak-bidder-phone-design.md`; bidder OIDC scaffolding is prepared; API-owned auth/OTP routes are removed | Identity-owner policy and the Keycloak extension are still required. |
+| OTP belongs in Keycloak | PARTIAL / BLOCKED | `docs/reports/PHASE-01-06-CONFIRMATION.md`; bidder OIDC scaffolding is prepared; API-owned auth/OTP routes are removed | Identity-owner policy and the Keycloak extension are still required. |
 | Single use and durable failed-attempt limits | PARTIAL / BLOCKED | Current `lb.verify_otp` is legacy; approved Keycloak design is documented | Reimplement and test in the approved Keycloak extension/provider boundary. |
 | Resend invalidates older codes | MISSING / BLOCKED | `lb.issue_otp` does not invalidate older active challenges | Implement and test in Keycloak after approval. |
 | No codes in responses, logs, or traces | DONE for active API / BLOCKED for Keycloak flow | Active API routes no longer generate or return codes; legacy DB functions are unreachable | Complete and test the Keycloak flow with a test-only sink. |

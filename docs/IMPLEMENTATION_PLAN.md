@@ -58,9 +58,9 @@ Only these documents are required for normal implementation work:
 - `docs/ui-handover.md` — backend changes the UI must consume.
 - `docs/handover.md` — values and verification steps required from the senior.
 
-Historical response-contract reports, the old phase files, and superseded plans
-belong under `docs/archive/response-contract/`. They may be consulted when a
-current phase cites them, but they are not active instructions.
+Historical response-contract reports, old phase files, and superseded plans are
+local-only ignored material. They may be consulted from a retained local copy,
+but they are not active instructions or part of the repository handover.
 
 Stable architecture and decision material belongs under
 `docs/reference/architecture/`. The attached senior review remains the external
