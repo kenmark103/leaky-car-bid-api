@@ -8,7 +8,7 @@ from app.modules.imports import schemas, service
 router = APIRouter(tags=["imports"])
 
 
-@router.post("/admin/imports", summary="Upload a CSV import batch", status_code=201)
+@router.post("/admin/imports", summary="Upload a CSV or XLSX import batch", status_code=201)
 async def create_import(
     file: UploadFile = File(...),
     consignor_id: str = Form(...),

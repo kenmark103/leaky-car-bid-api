@@ -1,6 +1,9 @@
 import csv
 import io
 import json
+import re
+import zipfile
+from xml.etree import ElementTree
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
@@ -11,9 +14,111 @@ from app.core.pagination import PageParams
 from app.modules.documents import service as documents_service
 from app.modules.imports import repo
 from app.modules.imports.schemas import TARGET_FIELDS
+from app.modules.listings import schemas as listing_schemas
+from app.modules.listings import service as listings_service
 
 SALE_REASONS = {"repossession", "insurance_write_off", "disposal"}
 RUNS = {"starts_drives", "starts_not_drives", "no_start", "not_tested"}
+PRIVATE_COLUMN_NAMES = {
+    "national_id", "passport", "phone", "email", "bank_account", "bank_account_number",
+    "id_number", "tax_number", "pin", "private_notes", "storage_key", "document_url",
+}
+
+
+def _safe_header(value: str) -> str:
+    return re.sub(r"\s+", " ", str(value).replace("\ufeff", "").strip())
+
+
+def _strip_private_columns(row: dict[str, str]) -> dict[str, str]:
+    return {
+        key: value for key, value in row.items()
+        if key.lower().replace(" ", "_") not in PRIVATE_COLUMN_NAMES
+    }
+
+
+def _parse_xlsx(data: bytes) -> tuple[list[str], list[dict[str, str]]]:
+    """Read the first worksheet using the stdlib; no spreadsheet runtime is needed."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            shared: list[str] = []
+            if "xl/sharedStrings.xml" in archive.namelist():
+                root = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
+                ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+                for item in root.findall("x:si", ns):
+                    shared.append("".join(item.itertext()))
+            workbook = ElementTree.fromstring(archive.read("xl/workbook.xml"))
+            rels = ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+            rel_ns = "http://schemas.openxmlformats.org/package/2006/relationships"
+            rel_map = {rel.attrib["Id"]: rel.attrib["Target"] for rel in rels.findall(f"{{{rel_ns}}}Relationship")}
+            main_ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+            first = workbook.find(f"{{{main_ns}}}sheets/{{{main_ns}}}sheet")
+            if first is None:
+                raise ValueError("XLSX file has no worksheets")
+            target = rel_map[first.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]]
+            sheet_name = "xl/" + target.lstrip("/")
+            root = ElementTree.fromstring(archive.read(sheet_name))
+    except (KeyError, OSError, ValueError, ElementTree.ParseError, zipfile.BadZipFile) as exc:
+        raise DomainError(422, "invalid_value", f"XLSX could not be parsed: {exc}")
+
+    ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    table: list[list[str]] = []
+    for row in root.findall(".//x:sheetData/x:row", ns):
+        values: list[str] = []
+        for cell in row.findall("x:c", ns):
+            ref = cell.attrib.get("r", "A1")
+            match = re.search(r"[A-Z]+", ref)
+            column = 0
+            for char in match.group(0) if match else "A":
+                column = column * 26 + ord(char) - 64
+            while len(values) < column:
+                values.append("")
+            value = cell.find("x:v", ns)
+            text_value = "" if value is None else (value.text or "")
+            if cell.attrib.get("t") == "inlineStr":
+                text_node = cell.find("x:is/x:t", ns)
+                text_value = "" if text_node is None else (text_node.text or "")
+            if cell.attrib.get("t") == "s" and text_value.isdigit():
+                index = int(text_value)
+                text_value = shared[index] if index < len(shared) else ""
+            values[column - 1] = text_value
+        if any(value.strip() for value in values):
+            table.append(values)
+    if not table or not any(value.strip() for value in table[0]):
+        raise DomainError(422, "invalid_value", "XLSX file has no header row")
+    headers = [_safe_header(value) for value in table[0]]
+    rows = [_strip_private_columns({headers[i]: (values[i] if i < len(values) else "").strip() for i in range(len(headers))}) for values in table[1:]]
+    return headers, [row for row in rows if any(row.values())]
+
+
+def _parse_upload(data: bytes, filename: str, mime_type: str) -> tuple[list[str], list[dict[str, str]]]:
+    is_xlsx = filename.lower().endswith((".xlsx", ".xlsm")) or "spreadsheetml" in mime_type
+    if is_xlsx:
+        return _parse_xlsx(data)
+    try:
+        text_data = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise DomainError(422, "invalid_value", "CSV file must be UTF-8 encoded")
+    try:
+        reader = csv.DictReader(io.StringIO(text_data))
+        raw_headers = reader.fieldnames or []
+        headers = [_safe_header(h) for h in raw_headers if h is not None and _safe_header(h)]
+        if not headers:
+            raise DomainError(422, "invalid_value", "CSV file has no header row")
+        rows = []
+        for raw in reader:
+            if raw is None:
+                continue
+            cleaned = {}
+            for key, value in raw.items():
+                if key is None:
+                    continue
+                cleaned[_safe_header(key)] = (value or "").strip()
+            cleaned = _strip_private_columns(cleaned)
+            if any(cleaned.values()):
+                rows.append(cleaned)
+        return headers, rows
+    except csv.Error as exc:
+        raise DomainError(422, "invalid_value", f"CSV could not be parsed: {exc}")
 
 
 def _parse_json_field(value: str | None, name: str):
@@ -111,34 +216,9 @@ async def create_batch(
 
     if not data:
         raise DomainError(422, "invalid_value", "Uploaded file is empty")
-    try:
-        text_data = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        raise DomainError(422, "invalid_value", "CSV file must be UTF-8 encoded")
-    try:
-        reader = csv.DictReader(io.StringIO(text_data))
-        raw_headers = reader.fieldnames or []
-        headers = [h.strip() for h in raw_headers if h is not None and h.strip() != ""]
-        if not headers:
-            raise DomainError(422, "invalid_value", "CSV file has no header row")
-        rows: list[dict] = []
-        for raw in reader:
-            if raw is None:
-                continue
-            cleaned: dict[str, str] = {}
-            for key, value in raw.items():
-                if key is None:
-                    continue
-                if isinstance(value, list):
-                    value = ",".join(str(v) for v in value)
-                cleaned[key.strip()] = (value or "").strip()
-            if all(v == "" for v in cleaned.values()):
-                continue
-            rows.append(cleaned)
-    except csv.Error as exc:
-        raise DomainError(422, "invalid_value", f"CSV could not be parsed: {exc}")
+    headers, rows = _parse_upload(data, filename, mime_type)
     if not rows:
-        raise DomainError(422, "invalid_value", "CSV file has no data rows")
+        raise DomainError(422, "invalid_value", "Spreadsheet has no data rows")
 
     mapping_raw = _parse_json_field(column_mapping_raw, "column_mapping")
     if mapping_raw is None:
@@ -429,6 +509,13 @@ async def commit_batch(handle: TxHandle, batch_id: str) -> dict:
     batch = await repo.get_batch_for_update(handle, batch_id)
     if batch is None:
         raise DomainError(404, "not_found", "Import batch not found")
+    if batch["status"] == "imported":
+        detail = await _detail(handle, batch_id)
+        detail["imported_listings"] = [
+            {"row_id": str(row["id"]), "row_number": row["row_number"], "listing_id": str(row["listing_id"])}
+            for row in await repo.get_batch_rows(handle, batch_id) if row.get("listing_id")
+        ]
+        return detail
     if batch["status"] != "checked":
         raise DomainError(409, "invalid_state", "A batch must be checked before it can be imported")
     if await repo.consignor_status(handle, str(batch["consignor_id"])) != "active":
@@ -474,20 +561,24 @@ async def commit_batch(handle: TxHandle, batch_id: str) -> dict:
             "body_type": values["body_type"],
             "colour": values["colour"],
         })
-        listing_id = await repo.insert_import_listing(handle, {
-            "vehicle_id": vehicle_id,
-            "consignor_id": str(batch["consignor_id"]),
-            "consignor_reference": values["consignor_reference"],
-            "yard_id": defaults["yard_id"],
-            "planned_auction_id": str(planned_auction_id) if planned_auction_id else None,
-            "sale_reason": values["sale_reason"],
-            "runs": values["runs"],
-            "mileage_km": values["mileage_km"],
-            "valuation_amount": values["valuation_amount"],
-            "reserve_amount": values["reserve_amount"],
-            "import_row_id": str(row["id"]),
-        })
-        await repo.insert_status_event(handle, listing_id, handle.ctx.actor_id, "created by import")
+        listing = await listings_service.create_listing(
+            handle,
+            listing_schemas.ListingCreate(
+                vehicle_id=vehicle_id,
+                consignor_id=str(batch["consignor_id"]),
+                yard_id=str(defaults["yard_id"]),
+                consignor_reference=values["consignor_reference"],
+                planned_auction_id=str(planned_auction_id) if planned_auction_id else None,
+                sale_reason=values["sale_reason"],
+                runs=values["runs"],
+                mileage_km=values["mileage_km"],
+                valuation_amount=values["valuation_amount"],
+                reserve_amount=values["reserve_amount"],
+            ),
+            f"import:{batch_id}:{row['id']}",
+        )
+        listing_id = str(listing["id"])
+        await repo.link_listing_import_row(handle, listing_id, str(row["id"]))
         await repo.update_row_imported(handle, str(row["id"]), listing_id)
         imported.append({"row_id": str(row["id"]), "row_number": row["row_number"], "listing_id": listing_id, "vehicle_id": vehicle_id})
     updated = await repo.set_batch_imported(handle, batch_id, handle.ctx.actor_id)
