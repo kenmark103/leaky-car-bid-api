@@ -12,17 +12,16 @@
       "description": "Phone-first bidder sign-in using the LeakeyBid OTP provider",
       "providerId": "basic-flow",
       "topLevel": true,
-      "builtIn": false
-    }
-  ],
-  "authenticationExecutions": [
-    {
-      "authenticator": "leakeybid-phone-otp",
-      "authenticatorFlow": false,
-      "flowAlias": "leakeybid-bidder-phone-first",
-      "requirement": "REQUIRED",
-      "priority": 10,
-      "userSetupAllowed": false
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "leakeybid-phone-otp",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        }
+      ]
     }
   ],
   "clients": [

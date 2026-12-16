@@ -469,22 +469,6 @@ class AdminBankTransfer(ApiModel):
     row_version: int | None = None
 
 
-class AdminStatementLine(ApiModel):
-    id: UUID | None = None
-    statement_file_id: UUID | None = None
-    account_last4: str | None = None
-    value_date: date | None = None
-    amount: Decimal | None = None
-    reference: str | None = None
-    narrative: str | None = None
-    bank_txn_id: str | None = None
-    imported_at: datetime | None = None
-    imported_by: UUID | None = None
-    match: AdminMatch | None = None
-    bank_transfer: AdminBankTransfer | None = None
-    created_at: datetime | None = None
-
-
 class AdminMatch(ApiModel):
     id: UUID | None = None
     statement_line_id: UUID | None = None
@@ -499,6 +483,22 @@ class AdminMatch(ApiModel):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     row_version: int | None = None
+
+
+class AdminStatementLine(ApiModel):
+    id: UUID | None = None
+    statement_file_id: UUID | None = None
+    account_last4: str | None = None
+    value_date: date | None = None
+    amount: Decimal | None = None
+    reference: str | None = None
+    narrative: str | None = None
+    bank_txn_id: str | None = None
+    imported_at: datetime | None = None
+    imported_by: UUID | None = None
+    match: AdminMatch | None = None
+    bank_transfer: AdminBankTransfer | None = None
+    created_at: datetime | None = None
 
 
 class AdminFinancialResource(ApiModel):
