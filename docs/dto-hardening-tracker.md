@@ -13,7 +13,7 @@ than the dict-backed transition model.
 | Deposits, payment intents, payments | High | DONE | Typed financial resource and nested payment DTOs; decimals remain strings. |
 | Refunds and sales | High | DONE | Financial DTO covers status, masked destination, and sale identifiers. |
 | Bookings and notifications | Medium | REMAINING | Complete after financial DTOs. |
-| Auctions, lots, listings, approvals | High change | REMAINING | State-machine payloads need dedicated nested DTOs. |
+| Auctions, lots, listings, approvals | High change | IN PROGRESS | Auction/lot/listing top-level DTOs are now typed; state-change and approval nested DTOs remain. |
 | Imports and media | High change | REMAINING | File/media metadata and row validation payloads need DTOs. |
 | Catalogue, settings, content, yards | Medium | REMAINING | Lower sensitivity; complete before Phase 2 final closure. |
 | Reports and statements | Medium | REMAINING | Reporting/export-specific shapes remain. |

@@ -15,7 +15,7 @@ from pydantic import Field, create_model
 
 from .common import ApiModel, ApiResponse, Page
 from .bidder import BankTransfer, BidderDataRequest, Booking, Deposit, Document, Payment, PaymentIntent, Refund, Sale
-from .public import FAQ, Make, Model, PublicAuction, PublicLot, PublicSettings, TermsVersion, Vehicle, Yard
+from .public import FAQ, Make, Model, PublicAuction, PublicLot, PublicSettings, PublicMedia, TermsVersion, Vehicle, Yard
 
 
 class AdminResource(ApiModel):
@@ -256,6 +256,93 @@ class AdminBidder(ApiModel):
     row_version: int | None = None
 
 
+class AdminAuction(PublicAuction):
+    bank_deposit_deadline: datetime | None = None
+    mpesa_deposit_deadline: datetime | None = None
+    settings_version_id: UUID | None = None
+    settings_version_no: int | None = None
+    published_by: UUID | None = None
+    cancelled_at: datetime | None = None
+    cancelled_by: UUID | None = None
+    cancel_reason: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminLot(PublicLot):
+    paused_remaining_ms: int | None = None
+    reserve_snapshot: Decimal | None = None
+    high_bid_id: int | None = None
+    high_bidder_id: UUID | None = None
+    listing_status: str | None = None
+    withdrawn_at: datetime | None = None
+    withdrawn_by: UUID | None = None
+    withdraw_reason: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+    chassis_number: str | None = None
+    sale_reason: str | None = None
+    runs: str | None = None
+
+
+class AdminListing(ApiModel):
+    id: UUID | None = None
+    vehicle_id: UUID | None = None
+    consignor_id: UUID | None = None
+    consignor_reference: str | None = None
+    yard_id: UUID | None = None
+    status: str | None = None
+    planned_auction_id: UUID | None = None
+    sale_reason: str | None = None
+    runs: str | None = None
+    keys_count: int | None = None
+    logbook_status: str | None = None
+    mileage_km: int | None = None
+    mileage_verified: bool | None = None
+    notes_public: str | None = None
+    valuation_amount: Decimal | None = None
+    reserve_amount: Decimal | None = None
+    price_guide_min: Decimal | None = None
+    price_guide_max: Decimal | None = None
+    deposit_tier_id: UUID | None = None
+    open_for_viewings: bool | None = None
+    import_row_id: UUID | None = None
+    submitted_at: datetime | None = None
+    submitted_by: UUID | None = None
+    reviewed_at: datetime | None = None
+    reviewed_by: UUID | None = None
+    review_outcome: str | None = None
+    review_note: str | None = None
+    missing_shots_approval_id: UUID | None = None
+    published_at: datetime | None = None
+    published_by: UUID | None = None
+    withdrawn_at: datetime | None = None
+    withdrawn_by: UUID | None = None
+    withdraw_reason: str | None = None
+    withdraw_note: str | None = None
+    withdraw_document_id: UUID | None = None
+    discarded_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+    chassis_number: str | None = None
+    registration_number: str | None = None
+    make_id: int | None = None
+    make_name: str | None = None
+    model_id: int | None = None
+    model_name: str | None = None
+    year_of_manufacture: int | None = None
+    colour: str | None = None
+    body_type: str | None = None
+    consignor_name: str | None = None
+    yard_name: str | None = None
+    media: list[PublicMedia] | None = None
+    documents: list["AdminDocument"] | None = None
+    reserve_changes: list[dict[str, Any]] | None = None
+
+
 class AdminDocument(ApiModel):
     id: UUID | None = None
     owner_type: str | None = None
@@ -491,9 +578,11 @@ def response_model_for(path: str, method: str):
     )
     resource = AdminResource
     if "/auctions" in path and "/changes" not in path and "/live" not in path:
-        resource = PublicAuction
+        resource = AdminAuction
     elif "/lots" in path and "/reserve-decision" not in path and "/live" not in path:
-        resource = PublicLot
+        resource = AdminLot
+    elif "/listings" in path:
+        resource = AdminListing
     elif "/vehicles" in path:
         resource = Vehicle
     elif "/makes" in path:

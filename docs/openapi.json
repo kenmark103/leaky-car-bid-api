@@ -27289,6 +27289,313 @@
         "type": "object",
         "title": "AdminApprovalRequest"
       },
+      "AdminAuction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "auction_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Auction Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "bidding_opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidding Opens At"
+          },
+          "first_lot_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Lot Closes At"
+          },
+          "lot_gap_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Gap Seconds"
+          },
+          "anti_snipe_window_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Snipe Window S"
+          },
+          "anti_snipe_extension_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anti Snipe Extension S"
+          },
+          "viewing_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewing From"
+          },
+          "viewing_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewing To"
+          },
+          "lots_per_deposit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots Per Deposit"
+          },
+          "description_public": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Public"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "lot_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Count"
+          },
+          "yards": {
+            "items": {
+              "$ref": "#/components/schemas/AuctionYard"
+            },
+            "type": "array",
+            "title": "Yards",
+            "default": []
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicLot"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          },
+          "bank_deposit_deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Deposit Deadline"
+          },
+          "mpesa_deposit_deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mpesa Deposit Deadline"
+          },
+          "settings_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settings Version Id"
+          },
+          "settings_version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settings Version No"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cancelled_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled By"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "auction_date",
+          "status"
+        ],
+        "title": "AdminAuction"
+      },
       "AdminBankAccount": {
         "properties": {
           "id": {
@@ -28646,6 +28953,1189 @@
         "type": "object",
         "title": "AdminFinancialResource"
       },
+      "AdminListing": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          },
+          "consignor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consignor Id"
+          },
+          "consignor_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consignor Reference"
+          },
+          "yard_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "planned_auction_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Auction Id"
+          },
+          "sale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Reason"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs"
+          },
+          "keys_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keys Count"
+          },
+          "logbook_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logbook Status"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km"
+          },
+          "mileage_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Verified"
+          },
+          "notes_public": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Public"
+          },
+          "valuation_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuation Amount"
+          },
+          "reserve_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Amount"
+          },
+          "price_guide_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Guide Min"
+          },
+          "price_guide_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Guide Max"
+          },
+          "deposit_tier_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Tier Id"
+          },
+          "open_for_viewings": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open For Viewings"
+          },
+          "import_row_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Import Row Id"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "submitted_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted By"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "review_outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Outcome"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "missing_shots_approval_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Shots Approval Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          },
+          "withdrawn_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn By"
+          },
+          "withdraw_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdraw Reason"
+          },
+          "withdraw_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdraw Note"
+          },
+          "withdraw_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdraw Document Id"
+          },
+          "discarded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discarded At"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "chassis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chassis Number"
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
+          },
+          "make_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Id"
+          },
+          "make_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Name"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "year_of_manufacture": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Of Manufacture"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "body_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Type"
+          },
+          "consignor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consignor Name"
+          },
+          "yard_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Name"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicMedia"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media"
+          },
+          "documents": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminDocument"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents"
+          },
+          "reserve_changes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Changes"
+          }
+        },
+        "type": "object",
+        "title": "AdminListing"
+      },
+      "AdminLot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "auction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Auction Id"
+          },
+          "lot_number": {
+            "type": "string",
+            "title": "Lot Number"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "opening_bid": {
+            "type": "string",
+            "title": "Opening Bid"
+          },
+          "scheduled_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Close At"
+          },
+          "current_close_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Close At"
+          },
+          "extensions_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extensions Count"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "bid_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid Count"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "high_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Amount"
+          },
+          "auction_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Name"
+          },
+          "auction_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Date"
+          },
+          "auction_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auction Status"
+          },
+          "bidding_opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bidding Opens At"
+          },
+          "first_lot_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Lot Closes At"
+          },
+          "listing_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Listing Id"
+          },
+          "yard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Yard Id"
+          },
+          "yard_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Name"
+          },
+          "yard_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yard Code"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vehicle Id"
+          },
+          "make_id": {
+            "type": "integer",
+            "title": "Make Id"
+          },
+          "make_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Name"
+          },
+          "model_id": {
+            "type": "integer",
+            "title": "Model Id"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "year_of_manufacture": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Of Manufacture"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "body_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Type"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel"
+          },
+          "transmission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmission"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drive"
+          },
+          "mileage_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mileage Km"
+          },
+          "runs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs"
+          },
+          "sale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Reason"
+          },
+          "notes_public": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Public"
+          },
+          "price_guide_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Guide Min"
+          },
+          "price_guide_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Guide Max"
+          },
+          "open_for_viewings": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open For Viewings"
+          },
+          "watcher_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watcher Count"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/PublicMedia"
+            },
+            "type": "array",
+            "title": "Media",
+            "default": []
+          },
+          "condition_items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicConditionItem"
+            },
+            "type": "array",
+            "title": "Condition Items",
+            "default": []
+          },
+          "damage_points": {
+            "items": {
+              "$ref": "#/components/schemas/PublicDamagePoint"
+            },
+            "type": "array",
+            "title": "Damage Points",
+            "default": []
+          },
+          "paused_remaining_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused Remaining Ms"
+          },
+          "reserve_snapshot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve Snapshot"
+          },
+          "high_bid_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Bid Id"
+          },
+          "high_bidder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Bidder Id"
+          },
+          "listing_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Status"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          },
+          "withdrawn_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn By"
+          },
+          "withdraw_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdraw Reason"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "row_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Version"
+          },
+          "chassis_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chassis Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "auction_id",
+          "lot_number",
+          "sequence",
+          "opening_bid",
+          "status",
+          "listing_id",
+          "yard_id",
+          "vehicle_id",
+          "make_id",
+          "model_id"
+        ],
+        "title": "AdminLot"
+      },
       "AdminMatch": {
         "properties": {
           "id": {
@@ -29745,7 +31235,7 @@
       "ApiV1AdminAuctionsFinishPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29757,7 +31247,7 @@
       "ApiV1AdminAuctionsIncidentsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_PublicAuction_"
+            "$ref": "#/components/schemas/Page_AdminAuction_"
           }
         },
         "type": "object",
@@ -29781,7 +31271,7 @@
       "ApiV1AdminAuctionsLotsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_PublicAuction_"
+            "$ref": "#/components/schemas/Page_AdminAuction_"
           }
         },
         "type": "object",
@@ -29793,7 +31283,7 @@
       "ApiV1AdminAuctionsLotsPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29805,7 +31295,7 @@
       "ApiV1AdminAuctionsLotsReorderPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29817,7 +31307,7 @@
       "ApiV1AdminAuctionsOpenPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29829,7 +31319,7 @@
       "ApiV1AdminAuctionsPatchResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29841,7 +31331,7 @@
       "ApiV1AdminAuctionsPausePostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29853,7 +31343,7 @@
       "ApiV1AdminAuctionsPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29865,7 +31355,7 @@
       "ApiV1AdminAuctionsPublishPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29877,7 +31367,7 @@
       "ApiV1AdminAuctionsSchedulePostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -29889,7 +31379,7 @@
       "ApiV1AdminAuctionsYardsPutResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -30405,7 +31895,7 @@
       "ApiV1AdminListingsConditionItemsPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30417,7 +31907,7 @@
       "ApiV1AdminListingsDamagePointsPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30429,7 +31919,7 @@
       "ApiV1AdminListingsDiscardPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30441,7 +31931,7 @@
       "ApiV1AdminListingsMediaGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_AdminResource_"
+            "$ref": "#/components/schemas/Page_AdminListing_"
           }
         },
         "type": "object",
@@ -30453,7 +31943,7 @@
       "ApiV1AdminListingsMediaPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30465,7 +31955,7 @@
       "ApiV1AdminListingsPatchResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30477,7 +31967,7 @@
       "ApiV1AdminListingsPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30489,7 +31979,7 @@
       "ApiV1AdminListingsPublishPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30501,7 +31991,7 @@
       "ApiV1AdminListingsReserveChangesApplyPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30513,7 +32003,7 @@
       "ApiV1AdminListingsReserveChangesGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30525,7 +32015,7 @@
       "ApiV1AdminListingsReserveChangesPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30537,7 +32027,7 @@
       "ApiV1AdminListingsReserveChangesRejectPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30549,7 +32039,7 @@
       "ApiV1AdminListingsReviewPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30561,7 +32051,7 @@
       "ApiV1AdminListingsStatusEventsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30573,7 +32063,7 @@
       "ApiV1AdminListingsSubmitPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30585,7 +32075,7 @@
       "ApiV1AdminListingsWithdrawPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -30597,7 +32087,7 @@
       "ApiV1AdminLotsClosePostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicLot"
+            "$ref": "#/components/schemas/AdminLot"
           }
         },
         "type": "object",
@@ -30609,7 +32099,7 @@
       "ApiV1AdminLotsGetResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicLot"
+            "$ref": "#/components/schemas/AdminLot"
           }
         },
         "type": "object",
@@ -30621,7 +32111,7 @@
       "ApiV1AdminLotsPatchResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicLot"
+            "$ref": "#/components/schemas/AdminLot"
           }
         },
         "type": "object",
@@ -30657,7 +32147,7 @@
       "ApiV1AdminLotsWithdrawPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicLot"
+            "$ref": "#/components/schemas/AdminLot"
           }
         },
         "type": "object",
@@ -31125,7 +32615,7 @@
       "ApiV1YardListingsMediaPostResponse": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",
@@ -38924,6 +40414,33 @@
         ],
         "title": "Page[AdminAction]"
       },
+      "Page_AdminAuction_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAuction"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminAuction]"
+      },
       "Page_AdminBidder_": {
         "properties": {
           "items": {
@@ -39031,6 +40548,33 @@
           "items"
         ],
         "title": "Page[AdminFinancialResource]"
+      },
+      "Page_AdminListing_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminListing"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Page[AdminListing]"
       },
       "Page_AdminResource_": {
         "properties": {
@@ -45477,7 +47021,7 @@
       "app__api_contracts__admin__ApiV1AdminAuctionsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_PublicAuction_"
+            "$ref": "#/components/schemas/Page_AdminAuction_"
           }
         },
         "type": "object",
@@ -45489,7 +47033,7 @@
       "app__api_contracts__admin__ApiV1AdminAuctionsGetResponse__2": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/PublicAuction"
+            "$ref": "#/components/schemas/AdminAuction"
           }
         },
         "type": "object",
@@ -45645,7 +47189,7 @@
       "app__api_contracts__admin__ApiV1AdminListingsGetResponse__1": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/Page_AdminResource_"
+            "$ref": "#/components/schemas/Page_AdminListing_"
           }
         },
         "type": "object",
@@ -45657,7 +47201,7 @@
       "app__api_contracts__admin__ApiV1AdminListingsGetResponse__2": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/AdminResource"
+            "$ref": "#/components/schemas/AdminListing"
           }
         },
         "type": "object",

@@ -11,6 +11,9 @@ def test_sensitive_admin_families_use_field_level_dtos():
     assert "Page_AdminDocument_" in _data_schema("/api/v1/admin/documents")["$ref"]
     assert "AdminConsignor" in _data_schema("/api/v1/admin/consignors/{consignor_id}")["$ref"]
     assert "Page_AdminFinancialResource_" in _data_schema("/api/v1/admin/payments")["$ref"]
+    assert "AdminAuction" in _data_schema("/api/v1/admin/auctions")["$ref"]
+    assert "AdminLot" in _data_schema("/api/v1/admin/lots/{lot_id}")["$ref"]
+    assert "AdminListing" in _data_schema("/api/v1/admin/listings/{listing_id}")["$ref"]
 
 
 def test_sensitive_dto_schemas_do_not_declare_secret_storage_fields():
