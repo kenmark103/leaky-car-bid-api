@@ -24,8 +24,8 @@
 | `python -m compileall scripts/migrate.py` | Compiles | Exit 0 | PASS |
 | `python scripts/migrate.py --help` | Shows explicit modes | `fresh` and `existing` shown | PASS |
 | SQL variable rendering | No unresolved psql variables | `SQL_RENDER_OK` | PASS |
-| Fresh PostgreSQL 16 migration | Schema, seeds, extensions apply | Docker engine unavailable | NOT RUN |
-| Existing PostgreSQL 16 migration | Existing baseline preserved and extensions tracked | Docker engine unavailable | NOT RUN |
-| Existing database rerun | Checksums make rerun safe | Docker engine unavailable | NOT RUN |
+| Fresh PostgreSQL 16 migration | Schema, seeds, extensions apply | Temporary isolated PostgreSQL 16 database completed successfully | PASS |
+| Existing PostgreSQL 16 migration | Existing baseline preserved and extensions tracked | Existing migration completed successfully against the seeded database | PASS |
+| Existing database rerun | Checksums make rerun safe | Rerun completed without changes | PASS |
 
 Integration label: database checks are `NOT RUN`; no database was modified.

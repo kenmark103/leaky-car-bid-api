@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==8.3.3", "pytest-asyncio==0.24.0"]
+dev = ["pytest==8.3.3", "pytest-asyncio==0.25.3"]
 
 [build-system]
 requires = ["setuptools==75.6.0"]
@@ -33,6 +33,5 @@ namespaces = false
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
-asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning"]

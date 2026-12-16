@@ -60,7 +60,7 @@ async def _create_test_db() -> None:
             TEST_DB_NAME,
         )
         await conn.execute(f'DROP DATABASE IF EXISTS "{TEST_DB_NAME}"')
-        await conn.execute(f'CREATE DATABASE "{TEST_DB_NAME}"')
+        await conn.execute(f'CREATE DATABASE "{TEST_DB_NAME}" TEMPLATE template0')
     finally:
         await conn.close()
     conn = await asyncpg.connect(TEST_OWNER_DSN)
@@ -81,6 +81,13 @@ async def _create_test_db() -> None:
 def prepared_database():
     asyncio.run(_create_test_db())
     yield
+
+
+@pytest.fixture(scope="session")
+def event_loop():
+    loop = asyncio.new_event_loop()
+    yield loop
+    loop.close()
 
 
 @pytest.fixture
