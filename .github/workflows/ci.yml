@@ -1,0 +1,82 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main, dev, tasks-01-05]
+  pull_request:
+
+jobs:
+  setup-and-test:
+    name: PostgreSQL 16 and local Keycloak (MOCK)
+    runs-on: ubuntu-latest
+    env:
+      ENV: test
+      LB_DB_PORT: 55432
+      LB_API_PORT: 18080
+      KEYCLOAK_PORT: 18081
+      LB_DB_OWNER_PASSWORD: leakeybid_owner_ci_pw
+      LB_APP_DB_PASSWORD: leakeybid_app_ci_pw
+      LB_BACKOFFICE_DB_PASSWORD: leakeybid_backoffice_ci_pw
+      LB_WORKER_DB_PASSWORD: leakeybid_worker_ci_pw
+      LB_REPORTING_DB_PASSWORD: leakeybid_reporting_ci_pw
+      LB_AUDITOR_DB_PASSWORD: leakeybid_auditor_ci_pw
+      JWT_SECRET: ci-jwt-secret-at-least-32-bytes-long
+      FIELD_ENCRYPTION_KEY: SlIH1vGvQsvrzPqLKroaNeicJpUpGVefxiek0PoSzPs=
+      MPESA_MODE: fake
+      SMS_PROVIDER: fake
+      SMS_API_KEY: fake-sms-key
+      MPESA_CONSUMER_KEY: fake-consumer-key
+      MPESA_CONSUMER_SECRET: fake-consumer-secret
+      MPESA_SHORTCODE: "174379"
+      MPESA_PASSKEY: fake-passkey
+      MPESA_CALLBACK_URL: http://localhost:18080/api/v1/hooks/mpesa
+      MPESA_CALLBACK_SECRET: fake-callback-secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.8"
+          cache: pip
+
+      - name: Install package and development dependencies
+        run: python -m pip install --upgrade pip && python -m pip install ".[dev]"
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Start PostgreSQL and Keycloak (MOCK)
+        run: docker compose up -d db keycloak
+
+      - name: Wait for PostgreSQL
+        run: |
+          for i in {1..30}; do
+            docker compose exec -T db pg_isready -U postgres -d leakeybid && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Apply fresh migration
+        run: docker compose run --rm api python scripts/migrate.py --mode fresh
+
+      - name: Apply existing-database migration
+        run: docker compose run --rm api python scripts/migrate.py --mode existing
+
+      - name: Start API and check readiness
+        run: |
+          docker compose up -d api
+          for i in {1..30}; do
+            curl --fail --silent http://localhost:18080/health && exit 0
+            sleep 2
+          done
+          docker compose logs api
+          exit 1
+
+      - name: Run backend tests (MOCK integrations)
+        run: docker compose exec -T api pytest -q
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
