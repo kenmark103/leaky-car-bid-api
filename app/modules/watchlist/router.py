@@ -1,9 +1,13 @@
 from fastapi import APIRouter, Depends, Response
 
+from app.api_contracts.bidder import (
+    ActionResponse,
+    WatchlistListResponse,
+    WatchlistResponse,
+)
 from app.core.deps import TxHandle, current_bidder
 from app.core.http import ME_ERROR_RESPONSES, wrap
 from app.modules.watchlist import schemas, service
-from app.api_contracts.bidder import ActionResponse, WatchlistListResponse, WatchlistResponse
 
 router = APIRouter(tags=["watchlist"])
 

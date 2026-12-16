@@ -2,11 +2,11 @@ from datetime import date as DateType
 
 from fastapi import APIRouter, Depends, Query
 
+from app.api_contracts.public import YardListResponse, YardResponse
 from app.core.deps import TxHandle, app_tx, assert_yard_access, require_permission
-from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
+from app.core.http import PUBLIC_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.yards import schemas, service
-from app.api_contracts.public import YardListResponse, YardResponse
 
 router = APIRouter(tags=["yards"])
 

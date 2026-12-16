@@ -34,4 +34,4 @@ class IdVersioned(ApiModel):
     row_version: int | None = None
 
 
-__all__ = ["ApiModel", "ApiResponse", "Page", "IdVersioned", "Decimal", "UUID", "date", "datetime", "time"]
+__all__ = ["UUID", "ApiModel", "ApiResponse", "Decimal", "IdVersioned", "Page", "date", "datetime", "time"]

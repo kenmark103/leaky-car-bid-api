@@ -1,21 +1,27 @@
 import asyncio
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 from app.core.realtime import get_hub
 from app.integrations.mpesa import callback_signature
 from tests.test_phase3 import make_base, make_staff_with_role
 from tests.test_phase4 import auction_payload, publish_listing
 from tests.test_phase5 import callback_payload, start_deposit
-from tests.utils import admin_token, auth_header, owner_conn, register_bidder, response_data
+from tests.utils import (
+    admin_token,
+    auth_header,
+    owner_conn,
+    register_bidder,
+    response_data,
+)
 
 TERMS_ID = "33333333-3333-3333-3333-333333333331"
 
 
 async def published_lot(client, admin_headers, reviewer_headers, label: str, opening: str = "100000.00"):
     manager = await make_staff_with_role(client, admin_headers, "auction_manager", label)
-    opens = datetime.now(timezone.utc) + timedelta(days=3)
+    opens = datetime.now(UTC) + timedelta(days=3)
     created = await client.post(
         "/api/v1/admin/auctions",
         json=auction_payload(f"Auction {label}", opens=opens),
@@ -108,7 +114,7 @@ async def ready_bidder(client, lot_id: str, name: str) -> tuple[dict, dict]:
 async def place_bid(client, headers, lot_id: str, amount: str, key: str | None = None) -> dict:
     resp = await client.post(
         f"/api/v1/me/lots/{lot_id}/bids",
-        json={"amount": amount, "client_sent_at": datetime.now(timezone.utc).isoformat()},
+        json={"amount": amount, "client_sent_at": datetime.now(UTC).isoformat()},
         headers={**headers, "Idempotency-Key": key or f"bid-{uuid.uuid4()}"},
     )
     if resp.status_code == 200:

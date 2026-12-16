@@ -2,11 +2,11 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends
 
+from app.api_contracts.bidder import BidListResponse, BidResponse, EligibilityResponse
 from app.core.deps import TxHandle, current_bidder, idempotency_key
 from app.core.http import ME_ERROR_RESPONSES, error_response, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.bidding import schemas, service
-from app.api_contracts.bidder import BidListResponse, BidResponse, EligibilityResponse
 
 router = APIRouter(tags=["bidding"])
 

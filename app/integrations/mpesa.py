@@ -12,7 +12,9 @@ logger = logging.getLogger("leakeybid.mpesa")
 
 
 class MPesa(Protocol):
-    async def stk_push(self, *, msisdn: str, amount: Decimal, reference: str, description: str) -> dict[str, Any]: ...
+    async def stk_push(self, *, msisdn: str, amount: Decimal, reference: str, description: str, callback_token: str) -> dict[str, Any]: ...
+
+    async def stk_query(self, *, checkout_request_id: str) -> dict[str, Any]: ...
 
     async def b2c_payout(self, *, msisdn: str, amount: Decimal, reference: str, remarks: str) -> dict[str, Any]: ...
 
@@ -23,7 +25,7 @@ class FakeMPesa:
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
 
-    async def stk_push(self, *, msisdn: str, amount: Decimal, reference: str, description: str) -> dict[str, Any]:
+    async def stk_push(self, *, msisdn: str, amount: Decimal, reference: str, description: str, callback_token: str) -> dict[str, Any]:
         merchant_request_id = f"fake-merchant-{new_uuid()}"
         checkout_request_id = f"ws_CO_{new_uuid().replace('-', '')[:24]}"
         result = {
@@ -39,11 +41,16 @@ class FakeMPesa:
                 "amount": str(amount),
                 "reference": reference,
                 "description": description,
+                "callback_token": callback_token,
                 **result,
             }
         )
         logger.info("fake M-Pesa STK push %s for %s amount %s", checkout_request_id, reference, amount)
         return result
+
+    async def stk_query(self, *, checkout_request_id: str) -> dict[str, Any]:
+        self.calls.append({"kind": "stk_query", "checkout_request_id": checkout_request_id})
+        return {"status": "pending", "checkout_request_id": checkout_request_id}
 
     async def b2c_payout(self, *, msisdn: str, amount: Decimal, reference: str, remarks: str) -> dict[str, Any]:
         conversation_id = f"fake-b2c-{new_uuid()}"
@@ -70,8 +77,11 @@ class FakeMPesa:
 class DarajaMPesa:
     """Minimal Daraja placeholder until sandbox credentials are confirmed (OPEN_QUESTIONS Q3)."""
 
-    async def stk_push(self, *, msisdn: str, amount: Decimal, reference: str, description: str) -> dict[str, Any]:
+    async def stk_push(self, *, msisdn: str, amount: Decimal, reference: str, description: str, callback_token: str) -> dict[str, Any]:
         raise DomainError(503, "mpesa_unavailable", "Daraja M-Pesa STK push is not configured")
+
+    async def stk_query(self, *, checkout_request_id: str) -> dict[str, Any]:
+        raise DomainError(503, "mpesa_unavailable", "Daraja M-Pesa STK query is not configured")
 
     async def b2c_payout(self, *, msisdn: str, amount: Decimal, reference: str, remarks: str) -> dict[str, Any]:
         raise DomainError(503, "mpesa_unavailable", "Daraja M-Pesa B2C payout is not configured")

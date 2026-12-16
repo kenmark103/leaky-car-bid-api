@@ -1,11 +1,22 @@
 from fastapi import APIRouter, Depends, Query, Response
 
-from app.core.deps import TxHandle, app_tx, current_bidder, idempotency_key, require_permission
-from app.core.http import ME_ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, wrap, ok
+from app.api_contracts.bidder import (
+    DepositCreationResponse,
+    DepositListResponse,
+    DepositResponse,
+    MpesaIntentResponse,
+)
+from app.api_contracts.public import DepositQuoteResponse
+from app.core.deps import (
+    TxHandle,
+    app_tx,
+    current_bidder,
+    idempotency_key,
+    require_permission,
+)
+from app.core.http import ME_ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.deposits import schemas, service
-from app.api_contracts.public import DepositQuoteResponse
-from app.api_contracts.bidder import DepositCreationResponse, DepositListResponse, DepositResponse, MpesaIntentResponse
 
 router = APIRouter(tags=["deposits"])
 

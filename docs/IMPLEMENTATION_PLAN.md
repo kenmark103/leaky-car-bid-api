@@ -244,6 +244,11 @@ Run the review’s controlled journey with:
 - A new bidder and controlled phone destination.
 - Real API contract with mocks clearly labelled.
 
+Current hardening fixture (`MOCK`): a verified Keycloak-shaped bidder claim, the
+seeded published terms version, deferred ID through 1A browsing/booking, and
+private company evidence staged for later review. This proves technical
+behavior only; it does not close real identity or Product/Legal gates.
+
 Verify:
 
 - Staff sign-in through the approved Entra/Keycloak arrangement or documented
@@ -254,6 +259,8 @@ Verify:
 - Response and OpenAPI contract equality.
 - Cross-yard refusal, role removal, session expiry, provider outage, and safe
   sensitive-field behavior.
+
+Current acceptance command: `pytest -m acceptance tests/acceptance`.
 
 Release gate: every unresolved owner decision, missing UI screen, or unverified
 external dependency is a named acceptance blocker. Do not mark tasks 01–05 done
@@ -271,6 +278,11 @@ Each phase report must include:
 6. `MOCK` versus `REAL` integration label.
 7. Remaining blocker, owner, and verification method.
 8. UI handover entries.
+
+During hardening or acceptance phases, the report must identify the current
+phase acceptance suite separately from historical build-phase regression tests.
+Failures in intentionally retired routes or old build contracts are recorded as
+stale/out-of-scope evidence and do not change the implementation target.
 
 ## 6. Explicit blockers owned outside this implementation
 

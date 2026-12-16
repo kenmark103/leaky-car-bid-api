@@ -1,12 +1,11 @@
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
 from app.main import app
 from app.modules.bidding.router import BID_REJECTION_ERRORS, _rejection_response
-
 
 DB_REASONS = {
     "auction_not_live", "lot_closed", "suspended", "not_eligible", "phone_not_verified",
@@ -22,7 +21,7 @@ def _body(reason: str) -> dict:
         "bid_id": 42,
         "reason_code": reason,
         "high_amount": Decimal("100000.00"),
-        "close_at": datetime(2026, 1, 1, tzinfo=timezone.utc),
+        "close_at": datetime(2026, 1, 1, tzinfo=UTC),
         "minimum_next_bid": Decimal("105000.00"),
     }
 

@@ -1,5 +1,15 @@
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile
 
+from app.api_contracts.bidder import (
+    BankTransferClaimResponse,
+    BankTransferListResponse,
+    BankTransferResponse,
+    PaymentIntentListResponse,
+    PaymentIntentResponse,
+    PaymentListResponse,
+    PaymentResponse,
+)
+from app.api_contracts.system import HookResponse
 from app.core.deps import (
     TxHandle,
     current_bidder,
@@ -7,11 +17,9 @@ from app.core.deps import (
     require_permission,
     worker_tx,
 )
-from app.core.http import ME_ERROR_RESPONSES, ok, wrap
+from app.core.http import ME_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.payments import schemas, service
-from app.api_contracts.bidder import BankTransferClaimResponse, BankTransferListResponse, BankTransferResponse, PaymentIntentListResponse, PaymentIntentResponse, PaymentListResponse, PaymentResponse
-from app.api_contracts.system import HookResponse
 
 router = APIRouter(tags=["payments"])
 
@@ -21,7 +29,16 @@ router = APIRouter(tags=["payments"])
 async def mpesa_callback(request: Request, handle: TxHandle = Depends(worker_tx)):
     raw_body = await request.body()
     signature = request.headers.get("x-mpesa-signature")
-    return ok(await service.handle_mpesa_callback(handle, raw_body, signature))
+    token = request.headers.get("x-payment-callback-token") or request.query_params.get("token")
+    return wrap(await service.handle_mpesa_callback(handle, raw_body, signature, token))
+
+
+@router.post("/hooks/mpesa/paybill", summary="Receive a signed M-Pesa paybill callback", response_model=HookResponse)
+async def mpesa_paybill_callback(request: Request, handle: TxHandle = Depends(worker_tx)):
+    raw_body = await request.body()
+    signature = request.headers.get("x-mpesa-signature")
+    token = request.headers.get("x-payment-callback-token") or request.query_params.get("token")
+    return wrap(await service.handle_paybill_callback(handle, raw_body, signature, token))
 
 
 # ---------------------------------------------------------------- bidder

@@ -93,6 +93,7 @@ class PublicLot(ApiModel):
     open_for_viewings: bool | None = None
     watcher_count: int | None = None
     media: list["PublicMedia"] = []
+    public_documents: list["PublicDocumentLink"] = []
     condition_items: list["PublicConditionItem"] = []
     damage_points: list["PublicDamagePoint"] = []
 
@@ -109,6 +110,36 @@ class PublicMedia(ApiModel):
     duration_s: int | None = None
     sort_order: int | None = None
     url: str | None = None
+
+
+class PublicDocumentLink(ApiModel):
+    id: UUID
+    kind: str
+    filename: str
+    mime_type: str
+    url: str | None = None
+
+
+class CatalogueFacet(ApiModel):
+    id: str | int | UUID | None = None
+    name: str | None = None
+    value: str | date | None = None
+    count: int
+
+
+class CatalogueFacets(ApiModel):
+    makes: list[CatalogueFacet] = []
+    models: list[CatalogueFacet] = []
+    yards: list[CatalogueFacet] = []
+    conditions: list[CatalogueFacet] = []
+    categories: list[CatalogueFacet] = []
+    auction_dates: list[CatalogueFacet] = []
+
+
+class PublicLotPage(ApiModel):
+    items: list[PublicLot]
+    next_cursor: str | None = None
+    facets: CatalogueFacets = CatalogueFacets()
 
 
 class PublicConditionItem(ApiModel):
@@ -131,6 +162,7 @@ class PublicDamagePoint(ApiModel):
 class PublicAuction(ApiModel):
     id: UUID
     name: str
+    mode: str
     auction_date: date
     status: str
     bidding_opens_at: datetime | None = None
@@ -251,6 +283,7 @@ class DepositQuoteVehicle(ApiModel):
 class DepositQuoteAuction(ApiModel):
     id: UUID
     name: str
+    mode: str
     auction_date: date
     status: str
 
@@ -291,7 +324,7 @@ VehicleListResponse = ApiResponse[Page[Vehicle]]
 VehicleResponse = ApiResponse[Vehicle]
 AuctionListResponse = ApiResponse[Page[PublicAuction]]
 AuctionResponse = ApiResponse[PublicAuction]
-LotListResponse = ApiResponse[Page[PublicLot]]
+LotListResponse = ApiResponse[PublicLotPage]
 LotResponse = ApiResponse[PublicLot]
 YardListResponse = ApiResponse[Page[Yard]]
 YardResponse = ApiResponse[Yard]
@@ -301,6 +334,15 @@ FAQListResponse = ApiResponse[Page[FAQ]]
 SettingsListResponse = ApiResponse[Page[PublicSettings]]
 SettingsResponse = ApiResponse[PublicSettings]
 DepositQuoteResponse = ApiResponse[DepositQuote]
+
+class ViewingAvailabilitySlot(ApiModel):
+    starts_at: datetime
+    ends_at: datetime
+    available: bool
+    booked: int
+    capacity: int
+
+ViewingAvailabilityResponse = ApiResponse[Page[ViewingAvailabilitySlot]]
 
 
 class LiveLot(ApiModel):
@@ -371,4 +413,9 @@ class LiveAuctionSnapshot(ApiModel):
 
 LiveLotSnapshotResponse = ApiResponse[LiveLotSnapshot]
 LiveAuctionSnapshotResponse = ApiResponse[LiveAuctionSnapshot]
+
+# Resolve forward references before FastAPI asks Pydantic for the generated
+# OpenAPI schema.  This is a no-op for already-complete models and keeps the
+# checked-in artifact reproducible on newer Pydantic releases.
+PublicLot.model_rebuild(_types_namespace=globals())
 

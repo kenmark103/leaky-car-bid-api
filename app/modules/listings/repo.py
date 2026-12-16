@@ -44,6 +44,25 @@ async def insert_listing(handle: TxHandle, data: dict) -> dict:
     return str(row["id"])
 
 
+async def lock_create_idempotency(handle: TxHandle, scope: str, key: str) -> None:
+    await handle.conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:scope), hashtext(:key))"), {"scope": scope, "key": key})
+
+
+async def get_create_idempotency(handle: TxHandle, scope: str, key: str) -> dict | None:
+    row = (await handle.conn.execute(
+        text("SELECT request_hash, listing_id FROM lb.listing_create_idempotency WHERE scope = :scope AND key = :key"),
+        {"scope": scope, "key": key},
+    )).mappings().first()
+    return dict(row) if row else None
+
+
+async def put_create_idempotency(handle: TxHandle, scope: str, key: str, request_hash: str, listing_id: str) -> None:
+    await handle.conn.execute(
+        text("INSERT INTO lb.listing_create_idempotency (scope, key, request_hash, listing_id) VALUES (:scope, :key, :request_hash, CAST(:listing_id AS uuid))"),
+        {"scope": scope, "key": key, "request_hash": request_hash, "listing_id": listing_id},
+    )
+
+
 async def insert_status_event(handle: TxHandle, listing_id: str, from_status: str | None, to_status: str, actor_type: str, actor_id: str | None, reason: str | None) -> None:
     await handle.conn.execute(
         text(
@@ -61,7 +80,7 @@ async def get_listing(handle: TxHandle, listing_id: str) -> dict | None:
     return dict(row) if row else None
 
 
-async def list_listings(handle: TxHandle, page: PageParams, status: str | None, q: str | None, consignor_id: str | None, yard_id: str | None, include_discarded: bool) -> dict:
+async def list_listings(handle: TxHandle, page: PageParams, status: str | None, q: str | None, consignor_id: str | None, yard_id: str | None, include_discarded: bool, allowed_yard_ids: list[str] | None = None) -> dict:
     where = ["TRUE"]
     params: dict = {"limit": page.limit + 1, "offset": page.offset}
     if status:
@@ -77,6 +96,9 @@ async def list_listings(handle: TxHandle, page: PageParams, status: str | None, 
     if yard_id:
         where.append("l.yard_id = :yard_id")
         params["yard_id"] = yard_id
+    if allowed_yard_ids is not None:
+        where.append("l.yard_id = ANY(CAST(:allowed_yard_ids AS uuid[]))")
+        params["allowed_yard_ids"] = allowed_yard_ids
     if q:
         where.append("(v.chassis_number ILIKE :q OR coalesce(v.registration_number, '') ILIKE :q OR mk.name ILIKE :q OR md.name ILIKE :q OR coalesce(l.consignor_reference, '') ILIKE :q)")
         params["q"] = f"%{q}%"
@@ -101,26 +123,26 @@ async def update_listing(handle: TxHandle, listing_id: str, data: dict) -> dict 
     return await get_listing(handle, listing_id) if row else None
 
 
-async def set_submitted(handle: TxHandle, listing_id: str, actor_id: str) -> dict | None:
+async def set_submitted(handle: TxHandle, listing_id: str, actor_id: str, row_version: int) -> dict | None:
     row = (await handle.conn.execute(
         text(
             "UPDATE lb.listings SET status = 'in_review', submitted_at = now(), submitted_by = :actor, "
             "reviewed_at = NULL, reviewed_by = NULL, review_outcome = NULL, review_note = NULL "
-            "WHERE id = :id AND status = 'draft' AND discarded_at IS NULL RETURNING id"
+            "WHERE id = :id AND status = 'draft' AND discarded_at IS NULL AND row_version = :v RETURNING id"
         ),
-        {"id": listing_id, "actor": actor_id},
+        {"id": listing_id, "actor": actor_id, "v": row_version},
     )).mappings().first()
     return await get_listing(handle, listing_id) if row else None
 
 
-async def set_review(handle: TxHandle, listing_id: str, outcome: str, note: str | None, actor_id: str) -> dict | None:
+async def set_review(handle: TxHandle, listing_id: str, outcome: str, note: str | None, actor_id: str, row_version: int) -> dict | None:
     row = (await handle.conn.execute(
         text(
             "UPDATE lb.listings SET reviewed_at = now(), reviewed_by = :actor, review_outcome = :outcome, review_note = :note, "
             "status = CASE WHEN :outcome = 'sent_back' THEN 'draft' ELSE status END "
-            "WHERE id = :id AND status = 'in_review' RETURNING id"
+            "WHERE id = :id AND status = 'in_review' AND row_version = :v RETURNING id"
         ),
-        {"id": listing_id, "outcome": outcome, "note": note, "actor": actor_id},
+        {"id": listing_id, "outcome": outcome, "note": note, "actor": actor_id, "v": row_version},
     )).mappings().first()
     return await get_listing(handle, listing_id) if row else None
 
@@ -145,34 +167,34 @@ async def consume_missing_shots(handle: TxHandle, approval_id: str, listing_id: 
     )
 
 
-async def set_published(handle: TxHandle, listing_id: str, actor_id: str, missing_shots_approval_id: str | None) -> dict | None:
+async def set_published(handle: TxHandle, listing_id: str, actor_id: str, missing_shots_approval_id: str | None, row_version: int) -> dict | None:
     row = (await handle.conn.execute(
         text(
             "UPDATE lb.listings SET status = 'published', published_at = now(), published_by = :actor, "
             "missing_shots_approval_id = CAST(:approval AS uuid) "
-            "WHERE id = :id AND status = 'in_review' AND review_outcome = 'approved' RETURNING id"
+            "WHERE id = :id AND status = 'in_review' AND review_outcome = 'approved' AND row_version = :v RETURNING id"
         ),
-        {"id": listing_id, "actor": actor_id, "approval": missing_shots_approval_id},
+        {"id": listing_id, "actor": actor_id, "approval": missing_shots_approval_id, "v": row_version},
     )).mappings().first()
     return await get_listing(handle, listing_id) if row else None
 
 
-async def set_withdrawn(handle: TxHandle, listing_id: str, actor_id: str, reason: str, note: str | None, document_id: str | None) -> dict | None:
+async def set_withdrawn(handle: TxHandle, listing_id: str, actor_id: str, reason: str, note: str | None, document_id: str | None, row_version: int) -> dict | None:
     row = (await handle.conn.execute(
         text(
             "UPDATE lb.listings SET status = 'withdrawn', withdrawn_at = now(), withdrawn_by = :actor, withdraw_reason = :reason, "
             "withdraw_note = :note, withdraw_document_id = CAST(:doc AS uuid) "
-            "WHERE id = :id AND status IN ('published', 're_auction') RETURNING id"
+            "WHERE id = :id AND status IN ('published', 're_auction') AND row_version = :v RETURNING id"
         ),
-        {"id": listing_id, "actor": actor_id, "reason": reason, "note": note, "doc": document_id},
+        {"id": listing_id, "actor": actor_id, "reason": reason, "note": note, "doc": document_id, "v": row_version},
     )).mappings().first()
     return await get_listing(handle, listing_id) if row else None
 
 
-async def set_discarded(handle: TxHandle, listing_id: str) -> dict | None:
+async def set_discarded(handle: TxHandle, listing_id: str, row_version: int) -> dict | None:
     row = (await handle.conn.execute(
-        text("UPDATE lb.listings SET discarded_at = now() WHERE id = :id AND status = 'draft' AND discarded_at IS NULL RETURNING id"),
-        {"id": listing_id},
+        text("UPDATE lb.listings SET discarded_at = now() WHERE id = :id AND status = 'draft' AND discarded_at IS NULL AND row_version = :v RETURNING id"),
+        {"id": listing_id, "v": row_version},
     )).mappings().first()
     return await get_listing(handle, listing_id) if row else None
 

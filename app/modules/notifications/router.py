@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import text
-from app.core.deps import TxHandle, current_bidder, require_permission
-from app.core.http import ME_ERROR_RESPONSES, ok, wrap
+
 from app.api_contracts.bidder import NotificationListResponse
+from app.core.deps import TxHandle, current_bidder, require_permission
+from app.core.http import ME_ERROR_RESPONSES, wrap
+
 router = APIRouter(tags=["notifications"])
 
 class TemplateIn(BaseModel):

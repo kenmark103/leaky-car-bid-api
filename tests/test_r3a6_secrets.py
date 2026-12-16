@@ -5,7 +5,14 @@ import pytest
 
 from app.core.config import get_settings
 from app.integrations.sms import get_sms
-from tests.utils import admin_token, auth_header, response_data, staff_login, unique_email, unique_mobile
+from tests.utils import (
+    admin_token,
+    auth_header,
+    response_data,
+    staff_login,
+    unique_email,
+    unique_mobile,
+)
 
 
 def _keys(value):

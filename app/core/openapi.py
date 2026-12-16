@@ -10,9 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi.routing import APIRoute
 from fastapi.openapi.utils import get_openapi
-
+from fastapi.routing import APIRoute
 
 REPLAY_SENSITIVE = {
     ("POST", "/api/v1/me/lots/{lot_id}/bids"),
@@ -67,7 +66,24 @@ def build_route_inventory(app) -> list[dict[str, Any]]:
 def _error_response(description: str, schema_ref: str) -> dict[str, Any]:
     return {
         "description": description,
-        "content": {"application/json": {"schema": {"$ref": schema_ref}}},
+        "content": {
+            "application/json": {
+                "schema": {"$ref": schema_ref},
+                "examples": {
+                    "error": {
+                        "summary": "Stable error envelope",
+                        "value": {
+                            "error": {
+                                "code": "request_error",
+                                "message": description,
+                                "details": {},
+                                "request_id": "00000000-0000-0000-0000-000000000000",
+                            }
+                        },
+                    }
+                },
+            }
+        },
     }
 
 
@@ -179,17 +195,21 @@ def build_openapi(app) -> dict[str, Any]:
                     }
                 }
             elif not success["content"]:
-                success["content"]["application/json"] = {"schema": {"$ref": "#/components/schemas/SuccessEnvelope"}}
-            elif "application/json" in success["content"] and not success["content"]["application/json"].get("schema"):
-                success["content"]["application/json"]["schema"] = {"$ref": "#/components/schemas/SuccessEnvelope"}
+                # Ordinary JSON routes must already have an explicit
+                # operation-specific response model at registration time.
+                # Leave special responses untouched instead of inventing a
+                # generic schema fallback.
+                success["content"] = {}
 
             if protected_bidder or protected_staff:
                 operation["responses"].setdefault("401", error_refs["401"])
                 operation["responses"].setdefault("403", error_refs["403"])
             if "{" in path:
                 operation["responses"].setdefault("404", error_refs["404"])
-            if method_upper != "GET" or (protected_bidder or protected_staff):
-                operation["responses"].setdefault("422", error_refs["422"])
+            # FastAPI adds its default HTTPValidationError for request/query
+            # validation.  Replace it everywhere so the published contract
+            # matches the runtime validation handler's stable envelope.
+            operation["responses"]["422"] = error_refs["422"]
             if method_upper != "GET" and (protected_bidder or protected_staff):
                 operation["responses"].setdefault("409", error_refs["409"])
             operation["responses"].setdefault("429", error_refs["429"])
@@ -208,4 +228,8 @@ def build_openapi(app) -> dict[str, Any]:
                         }
                     )
                 operation["description"] = (operation.get("description", "") + " Retries with the same Idempotency-Key return the original result; conflicting reuse returns 409.").strip()
+    # Every JSON business operation now has an operation-specific response
+    # model.  Do not publish the historical generic envelope as a fallback
+    # component for generated clients to consume.
+    schemas.pop("SuccessEnvelope", None)
     return schema

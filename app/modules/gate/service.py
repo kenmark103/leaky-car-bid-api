@@ -1,10 +1,25 @@
 import secrets
-from app.core.errors import DomainError
+
 from app.core.deps import assert_yard_access, bind_actor
+from app.core.errors import DomainError
 from app.core.security import sha256_hex
+
 from . import repo
 
-async def issue(handle, payload): return await repo.issue(handle, payload.model_dump())
+
+def _validate_collector(data: dict) -> None:
+    number = str(data.get("collector_id_number") or "").strip()
+    last4 = str(data.get("collector_id_last4") or "").strip().upper()
+    if number and last4 and number[-4:].upper() != last4:
+        raise DomainError(422, "validation_failed", "collector_id_last4 must match the supplied collector ID")
+
+
+async def issue(handle, payload):
+    data = payload.model_dump()
+    _validate_collector(data)
+    result = await repo.issue(handle, data)
+    row = await repo.get_pass(handle, result["id"])
+    return {**row, "token": result["token"]} if row else result
 async def scan(handle, payload):
     data = payload.model_dump()
     data["token_hash"] = sha256_hex(data.pop("token"))
@@ -29,6 +44,7 @@ async def qr(handle, pass_id):
     return {"id": str(row["id"]), "code": row["code"], "payload": f"LEAKEYBID:{row['code']}"}
 
 async def reissue(handle, pass_id, payload):
+    _validate_collector(payload.model_dump())
     old = await repo.get_pass(handle, pass_id)
     if not old: raise DomainError(404, "not_found", "Gate pass not found")
     if old["status"] != "active": raise DomainError(409, "invalid_state", "Only an active gate pass can be reissued")

@@ -8,7 +8,7 @@ LOT_CONTEXT_SQL = (
     "SELECT lot.id AS lot_id, lot.lot_number, lot.status AS lot_status, lot.auction_id, "
     "li.id AS listing_id, li.status AS listing_status, li.discarded_at AS listing_discarded_at, "
     "li.deposit_tier_id, li.valuation_amount, "
-    "a.name AS auction_name, a.auction_date, a.status AS auction_status, "
+    "a.name AS auction_name, a.mode AS auction_mode, a.auction_date, a.status AS auction_status, "
     "a.mpesa_deposit_deadline, a.bank_deposit_deadline, a.lots_per_deposit, a.settings_version_id, "
     "v.id AS vehicle_id, mk.name AS make_name, md.name AS model_name, v.year_of_manufacture, v.colour "
     "FROM lb.lots lot JOIN lb.auctions a ON a.id = lot.auction_id "

@@ -44,7 +44,11 @@ def register_routers(app: FastAPI) -> None:
         app.include_router(module.router, prefix="/api/v1")
 
     from fastapi.routing import APIRoute
-    from fastapi.utils import create_cloned_field, create_model_field
+    from fastapi.utils import create_model_field
+    try:
+        from fastapi.utils import create_cloned_field
+    except ImportError:  # FastAPI 0.115+ no longer exposes the v1 helper.
+        create_cloned_field = None
     from app.api_contracts.admin import response_model_for
 
     def apply(route_group, prefix: str = ""):
@@ -68,6 +72,7 @@ def register_routers(app: FastAPI) -> None:
                 type_=model,
                 mode="serialization",
             )
-            route.secure_cloned_response_field = create_cloned_field(route.response_field)
+            if create_cloned_field is not None:
+                route.secure_cloned_response_field = create_cloned_field(route.response_field)
 
     apply(app.routes)

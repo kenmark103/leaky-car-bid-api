@@ -198,6 +198,8 @@ async def public_search(
     price_max,
     yard_id: str | None,
     auction_id: str | None,
+    auction_date_from,
+    auction_date_to,
     sort: str,
 ) -> dict:
     where = [
@@ -232,10 +234,10 @@ async def public_search(
         where.append("lower(coalesce(v.body_type, md.body_type)) = lower(:category)")
         params["category"] = category
     if price_min is not None:
-        where.append("lot.opening_bid >= :price_min")
+        where.append("coalesce(li.price_guide_max, li.price_guide_min) >= :price_min")
         params["price_min"] = price_min
     if price_max is not None:
-        where.append("lot.opening_bid <= :price_max")
+        where.append("coalesce(li.price_guide_min, li.price_guide_max) <= :price_max")
         params["price_max"] = price_max
     if yard_id:
         where.append("li.yard_id = :yard_id")
@@ -243,28 +245,84 @@ async def public_search(
     if auction_id:
         where.append("lot.auction_id = :auction_id")
         params["auction_id"] = auction_id
+    if auction_date_from is not None:
+        where.append("a.auction_date >= :auction_date_from")
+        params["auction_date_from"] = auction_date_from
+    if auction_date_to is not None:
+        where.append("a.auction_date <= :auction_date_to")
+        params["auction_date_to"] = auction_date_to
     order = {
         "closing_soon": "lot.current_close_at ASC, lot.id",
         "newest": "li.published_at DESC NULLS LAST, lot.id",
         "price_asc": "lot.opening_bid ASC, lot.id",
         "price_desc": "lot.opening_bid DESC, lot.id",
     }.get(sort, "lot.current_close_at ASC, lot.id")
+    filtered = " AND ".join(where)
     rows = (await handle.conn.execute(
         text(
-            f"SELECT {PUBLIC_LOT_COLS} {PUBLIC_LOT_FROM} WHERE " + " AND ".join(where) +
+            f"SELECT {PUBLIC_LOT_COLS} {PUBLIC_LOT_FROM} WHERE " + filtered +
             f" ORDER BY {order} LIMIT :limit OFFSET :offset"
         ),
         params,
     )).mappings().all()
-    return paginate([dict(r) for r in rows], page)
+    result = paginate([dict(r) for r in rows], page)
+    facet_rows = (await handle.conn.execute(
+        text(
+            "SELECT v.make_id, mk.name AS make_name, v.model_id, md.name AS model_name, "
+            "li.yard_id, y.name AS yard_name, li.runs AS condition, "
+            "coalesce(v.body_type, md.body_type) AS category, a.auction_date, count(*) AS count "
+            f"{PUBLIC_LOT_FROM} WHERE {filtered} "
+            "GROUP BY v.make_id, mk.name, v.model_id, md.name, li.yard_id, y.name, li.runs, "
+            "coalesce(v.body_type, md.body_type), a.auction_date"
+        ),
+        params,
+    )).mappings().all()
+    def aggregate(value_key: str, name_key: str | None = None) -> list[dict]:
+        buckets: dict[tuple, dict] = {}
+        for row in facet_rows:
+            value = row[value_key]
+            if value is None:
+                continue
+            key = (value, row[name_key] if name_key else None)
+            bucket = buckets.setdefault(key, {"count": 0})
+            if name_key:
+                bucket.update({"id": value, "name": row[name_key]})
+            else:
+                bucket["value"] = value
+            bucket["count"] += int(row["count"])
+        return sorted(buckets.values(), key=lambda item: (str(item.get("name") or item.get("value") or item.get("id"))))
+
+    result["facets"] = {
+        "makes": aggregate("make_id", "make_name"),
+        "models": aggregate("model_id", "model_name"),
+        "yards": aggregate("yard_id", "yard_name"),
+        "conditions": aggregate("condition"),
+        "categories": aggregate("category"),
+        "auction_dates": aggregate("auction_date"),
+    }
+    return result
 
 
 async def public_lot_media(handle: TxHandle, listing_id: str) -> list[dict]:
     rows = (await handle.conn.execute(
         text(
             "SELECT id, kind, shot_type_code, damage_point_id, mime_type, size_bytes, width, height, duration_s, "
-            "sort_order, '/storage/' || storage_key AS url FROM lb.media WHERE listing_id = :id "
-            "AND status IN ('uploaded', 'processed') ORDER BY coalesce(sort_order, 32767), created_at, id"
+            "sort_order, storage_key FROM lb.media WHERE listing_id = :id "
+            "AND status = 'processed' AND watermarked = true ORDER BY coalesce(sort_order, 32767), created_at, id"
+        ),
+        {"id": listing_id},
+    )).mappings().all()
+    return [dict(r) for r in rows]
+
+
+async def public_lot_documents(handle: TxHandle, listing_id: str) -> list[dict]:
+    rows = (await handle.conn.execute(
+        text(
+            "SELECT d.id, d.kind, d.filename, d.mime_type, d.storage_key "
+            "FROM lb.documents d WHERE d.owner_type = 'listing' AND d.owner_id = :id "
+            "AND d.visibility = 'public' AND d.signed = true AND d.mime_type = 'application/pdf' "
+            "AND NOT EXISTS (SELECT 1 FROM lb.documents newer WHERE newer.supersedes_id = d.id "
+            "AND newer.visibility = 'public') ORDER BY d.created_at DESC, d.id"
         ),
         {"id": listing_id},
     )).mappings().all()

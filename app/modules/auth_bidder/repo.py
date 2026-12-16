@@ -13,13 +13,17 @@ async def get_bidder_with_company(handle: TxHandle, bidder_id: str) -> dict | No
     row = (
         await handle.conn.execute(
             text(
-                f"SELECT {BIDDER_PUBLIC_COLUMNS}, c.company_name, c.kra_pin, c.registration_no, c.authorised_person_role, c.verified_at "
-                "FROM lb.bidders b LEFT JOIN lb.bidder_companies c ON c.bidder_id = b.id WHERE b.id = :id"
+                f"SELECT {BIDDER_PUBLIC_COLUMNS}, c.company_name, c.kra_pin, c.registration_no, c.authorised_person_role, c.verified_at, o.step AS onboarding_step "
+                "FROM lb.bidders b LEFT JOIN lb.bidder_companies c ON c.bidder_id = b.id "
+                "LEFT JOIN lb.bidder_onboarding o ON o.bidder_id = b.id WHERE b.id = :id"
             ),
             {"id": bidder_id},
         )
     ).mappings().first()
-    return dict(row) if row else None
+    result = dict(row) if row else None
+    if result is not None and "onboarding_step" not in result:
+        result["onboarding_step"] = None
+    return result
 
 
 async def list_devices(handle: TxHandle, bidder_id: str) -> list[dict]:
@@ -54,3 +58,23 @@ async def update_profile(handle: TxHandle, bidder_id: str, full_name: str | None
         ),
         {"id": bidder_id, "full_name": full_name, "email": email},
     )
+
+
+async def complete_existing_onboarding(handle: TxHandle, bidder_id: str, data: dict) -> None:
+    await handle.conn.execute(text(
+        "UPDATE lb.bidders SET kind = :kind, full_name = coalesce(:full_name, full_name), "
+        "email = coalesce(:email, email), id_type = coalesce(:id_type, id_type), "
+        "id_number_enc = coalesce(:enc, id_number_enc), id_number_hash = coalesce(:hash, id_number_hash), "
+        "id_last4 = coalesce(:last4, id_last4), id_country = coalesce(:country, id_country) WHERE id = :id"
+    ), {"id": bidder_id, **data})
+    await handle.conn.execute(text(
+        "INSERT INTO lb.bidder_onboarding (bidder_id, step, displayed_terms_version_id, company_name, kra_pin, registration_no, authorised_person_role) "
+        "VALUES (:id, 'complete', CAST(:displayed AS uuid), :company_name, :kra_pin, :registration_no, :role) "
+        "ON CONFLICT (bidder_id) DO UPDATE SET step = 'complete', displayed_terms_version_id = coalesce(EXCLUDED.displayed_terms_version_id, lb.bidder_onboarding.displayed_terms_version_id), updated_at = now()"
+    ), {"id": bidder_id, "displayed": data.get("displayed_terms_version_id"), "company_name": data.get("company_name"), "kra_pin": data.get("kra_pin"), "registration_no": data.get("registration_no"), "role": data.get("authorised_person_role")})
+    if data.get("kind") == "company" and data.get("company_name") and data.get("kra_pin"):
+        await handle.conn.execute(text(
+            "INSERT INTO lb.bidder_companies (bidder_id, company_name, kra_pin, registration_no, authorised_person_role) "
+            "VALUES (:id, :company_name, :kra_pin, :registration_no, :role) ON CONFLICT (bidder_id) DO UPDATE SET "
+            "company_name = EXCLUDED.company_name, kra_pin = EXCLUDED.kra_pin, registration_no = EXCLUDED.registration_no, authorised_person_role = EXCLUDED.authorised_person_role"
+        ), {"id": bidder_id, "company_name": data.get("company_name"), "kra_pin": data.get("kra_pin"), "registration_no": data.get("registration_no"), "role": data.get("authorised_person_role")})

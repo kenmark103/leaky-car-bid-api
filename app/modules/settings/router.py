@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, Query
 
+from app.api_contracts.public import SettingsListResponse, SettingsResponse
 from app.core.deps import TxHandle, app_tx, require_permission
-from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
+from app.core.http import PUBLIC_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.settings import schemas, service
-from app.api_contracts.public import SettingsListResponse, SettingsResponse
 
 router = APIRouter(tags=["settings"])
 

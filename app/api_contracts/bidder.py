@@ -17,7 +17,7 @@ class BidderProfile(ApiModel):
     id: UUID
     bidder_number: int
     kind: str
-    full_name: str
+    full_name: str | None = None
     email: str | None = None
     mobile_e164: str
     mobile_verified_at: datetime | None = None
@@ -36,6 +36,7 @@ class BidderProfile(ApiModel):
     suspension_reason: str | None = None
     closed_at: datetime | None = None
     close_reason: str | None = None
+    onboarding_step: str | None = None
 
 
 class RegistrationResult(ApiModel):
@@ -88,6 +89,7 @@ class BidContext(ApiModel):
     lot_id: UUID
     auction_id: UUID
     auction_name: str | None = None
+    auction_mode: Literal["onsite", "online"] | None = None
     auction_status: Literal["draft", "published", "live", "paused", "closed", "cancelled"] | None = None
     bidding_opens_at: datetime | None = None
     lot_number: str
@@ -124,6 +126,7 @@ class BidResult(ApiModel):
         "already_leading",
         "lot_closed",
         "auction_not_live",
+        "onsite_auction",
         "auction_paused",
         "lot_withdrawn",
         "bidding_not_open",
@@ -241,7 +244,7 @@ class PaymentIntent(ApiModel):
     id: UUID
     reference: str | None = None
     amount: Decimal | None = None
-    status: Literal["created", "sent", "waiting_pin", "checking", "succeeded", "failed", "expired", "cancelled"]
+    status: Literal["created", "dispatching", "pending", "succeeded", "failed", "unknown", "expired", "cancelled"]
     method: Literal["mpesa_stk", "paybill", "bank"] | None = None
     purpose: Literal["deposit", "first_payment", "balance"] | None = None
     msisdn_e164: str | None = None
@@ -304,8 +307,20 @@ class Refund(ApiModel):
     destination_masked: str | None = None
     status: Literal["initiated", "sent", "received", "failed", "exception", "completed", "cancelled"]
     initiated_at: datetime | None = None
-    due_by: date | None = None
+    # Refund deadlines are an exact instant (the database stores timestamptz),
+    # not a calendar date.  Returning a date would lose the 24-hour deadline.
+    due_by: datetime | None = None
     completed_at: datetime | None = None
+
+
+class SaleInstalment(ApiModel):
+    id: UUID
+    sale_id: UUID
+    kind: Literal["first", "balance"]
+    amount_due: Decimal
+    due_at: datetime
+    status: Literal["open", "paid", "overdue", "forfeited", "cancelled"]
+    paid_at: datetime | None = None
 
 
 class Sale(ApiModel):
@@ -315,6 +330,12 @@ class Sale(ApiModel):
     status: str
     hammer_price: Decimal | None = None
     total_due: Decimal | None = None
+    amount_paid: Decimal | None = None
+    amount_outstanding: Decimal | None = None
+    paid_in_full_at: datetime | None = None
+    collector_name: str | None = None
+    collector_id_last4: str | None = None
+    instalments: list[SaleInstalment] = []
     created_at: datetime | None = None
 
 
@@ -390,6 +411,8 @@ class GatePass(ApiModel):
     yard_id: UUID
     status: Literal["active", "used", "expired", "revoked", "replaced"]
     issued_at: datetime | None = None
+    sale_status: str | None = None
+    amount_outstanding: Decimal | None = None
     collector_name: str | None = None
     collector_id_last4: str | None = None
     token: str | None = None
@@ -441,6 +464,12 @@ class SaleListResponse(ApiResponse[Page[Sale]]): pass
 class SalePaymentIntentResponse(ApiResponse[SalePaymentIntent]): pass
 class BookingResponse(ApiResponse[Booking]): pass
 class BookingListResponse(ApiResponse[Page[Booking]]): pass
+class BookingResult(ApiModel):
+    booking_id: UUID | None = None
+    booked: bool
+    reason: str | None = None
+    replayed: bool | None = None
+class BookingResultResponse(ApiResponse[BookingResult]): pass
 class WatchlistResponse(ApiResponse[WatchlistItem]): pass
 class WatchlistListResponse(ApiResponse[Page[WatchlistItem]]): pass
 class NotificationListResponse(ApiResponse[Page[Notification]]): pass
@@ -451,3 +480,7 @@ class GateQrResponse(ApiResponse[GateQr]): pass
 class TermsAcceptanceResponse(ApiResponse[TermsAcceptance]): pass
 class TermsAcceptanceListResponse(ApiResponse[Page[TermsAcceptance]]): pass
 class DocumentListResponse(ApiResponse[Page[Document]]): pass
+class DocumentResponse(ApiResponse[Document]): pass
+
+for _model in (Deposit, DepositCreation, MpesaIntentCreation):
+    _model.model_rebuild(_types_namespace=globals())

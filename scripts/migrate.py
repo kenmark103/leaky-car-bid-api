@@ -16,7 +16,6 @@ from pathlib import Path
 
 import asyncpg
 
-
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "db"
 SCHEMA = DB / "LeakeyBid_schema.sql"

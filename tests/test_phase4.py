@@ -1,7 +1,12 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
-from tests.test_phase3 import REQUIRED_SHOTS, make_base, make_staff_with_role, upload_photo
+from tests.test_phase3 import (
+    REQUIRED_SHOTS,
+    make_base,
+    make_staff_with_role,
+    upload_photo,
+)
 from tests.utils import admin_token, auth_header, register_bidder, response_data
 
 
@@ -10,7 +15,7 @@ def dt(value: str) -> datetime:
 
 
 def auction_payload(name: str, *, opens: datetime | None = None, gap: int = 120, **extra) -> dict:
-    opens = opens or (datetime.now(timezone.utc) + timedelta(days=5))
+    opens = opens or (datetime.now(UTC) + timedelta(days=5))
     first = opens + timedelta(hours=2)
     data = {
         "name": name,
@@ -68,7 +73,7 @@ async def test_auction_lifecycle_lots_changes_and_permissions(client):
     assert denied.status_code == 403, denied.text
 
     # schedule validation: closes before opens
-    opens = datetime.now(timezone.utc) + timedelta(days=5)
+    opens = datetime.now(UTC) + timedelta(days=5)
     bad = auction_payload("Bad schedule", opens=opens)
     bad["first_lot_closes_at"] = (opens - timedelta(minutes=5)).isoformat()
     invalid = await client.post("/api/v1/admin/auctions", json=bad, headers=h1)

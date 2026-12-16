@@ -1,15 +1,14 @@
 import re
-from typing import get_args, get_origin, get_args
 from pathlib import Path
+from typing import get_args, get_origin
 
 from app.api_contracts import bidder
-
 
 SQL = Path(__file__).parents[1].joinpath("db", "LeakeyBid_schema.sql").read_text(encoding="utf-8")
 
 
 def _table(name: str) -> str:
-    match = re.search(rf"CREATE TABLE lb\.{name} \((.*?)(?:\n\);)", SQL, re.S)
+    match = re.search(rf"CREATE TABLE lb\.{name} \((.*?)(?:\n\);)", SQL, re.DOTALL)
     assert match, name
     return match.group(1)
 

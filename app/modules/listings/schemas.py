@@ -53,16 +53,23 @@ class ListingUpdate(BaseModel):
 class ReviewRequest(BaseModel):
     outcome: Literal["approved", "sent_back"]
     note: str | None = Field(default=None, max_length=2000)
+    row_version: int = Field(ge=1)
 
 
 class PublishRequest(BaseModel):
     missing_shots_approval_id: str | None = None
+    row_version: int = Field(ge=1)
+
+
+class ListingTransition(BaseModel):
+    row_version: int = Field(ge=1)
 
 
 class WithdrawRequest(BaseModel):
     reason: WithdrawReason
     note: str | None = Field(default=None, max_length=1000)
     document_id: str | None = None
+    row_version: int = Field(ge=1)
 
 
 class ReserveChangeCreate(BaseModel):

@@ -1,10 +1,15 @@
 from fastapi import APIRouter, Depends, Query
 
+from app.api_contracts.public import (
+    MakeListResponse,
+    ModelListResponse,
+    VehicleListResponse,
+    VehicleResponse,
+)
 from app.core.deps import TxHandle, app_tx, require_permission
-from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
+from app.core.http import PUBLIC_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.catalogue import schemas, service
-from app.api_contracts.public import MakeListResponse, ModelListResponse, VehicleListResponse, VehicleResponse
 
 router = APIRouter(tags=["catalogue"])
 

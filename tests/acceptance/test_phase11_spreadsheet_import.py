@@ -7,7 +7,6 @@ import pytest
 
 from app.modules.imports.service import _parse_upload
 
-
 pytestmark = pytest.mark.acceptance
 
 

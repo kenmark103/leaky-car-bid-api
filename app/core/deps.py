@@ -6,12 +6,12 @@ from fastapi import Depends, Request
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from app.core.config import get_settings
 from app.core.context import RequestContext
 from app.core.db import tx
 from app.core.errors import DomainError, forbidden, unauthorized
-from app.core.security import decode_token, is_revoked
-from app.core.config import get_settings
 from app.core.oidc import validate_bidder_token, validate_staff_token
+from app.core.security import decode_token, is_revoked
 
 
 @dataclass
@@ -128,6 +128,41 @@ async def current_bidder(handle: TxHandle = Depends(app_tx), request: Request = 
     return handle
 
 
+async def onboarding_bidder(handle: TxHandle = Depends(app_tx), request: Request = None) -> TxHandle:
+    """Authenticate a verified bidder identity before a local profile exists."""
+    settings = get_settings()
+    token = bearer_token(request)
+    if settings.KEYCLOAK_BIDDER_AUTH_ENABLED:
+        payload = await validate_bidder_token(token, settings)
+        if payload.get("phone_number_verified") is not True:
+            raise DomainError(403, "phone_not_verified", "Verify the bidder phone in Keycloak first")
+        issuer, subject = str(payload["iss"]), str(payload["sub"])
+        row = (await handle.conn.execute(text(
+            "SELECT id, bidder_number, status, full_name, email, mobile_e164, mobile_verified_at "
+            "FROM lb.bidders WHERE oidc_issuer = :issuer AND oidc_subject = :subject"
+        ), {"issuer": issuer, "subject": subject})).mappings().first()
+        handle.extra["oidc_claims"] = payload
+        handle.extra["oidc_issuer"] = issuer
+        handle.extra["oidc_subject"] = subject
+        handle.extra["verified_mobile"] = str(payload.get("phone_number") or "")
+    else:
+        payload = decode_token(token, "bidder_access")
+        row = (await handle.conn.execute(text(
+            "SELECT id, bidder_number, status, full_name, email, mobile_e164, mobile_verified_at "
+            "FROM lb.bidders WHERE id = :id"
+        ), {"id": payload.get("sub")})).mappings().first()
+        handle.extra["oidc_issuer"] = None
+        handle.extra["oidc_subject"] = None
+        handle.extra["verified_mobile"] = str(row["mobile_e164"]) if row else ""
+    if row is not None and row["status"] != "active":
+        raise DomainError(403, "bidder_closed", "This bidder account is not active")
+    handle.bidder = dict(row) if row else None
+    handle.ctx.actor_id = str(row["id"]) if row else None
+    handle.ctx.actor_type = "bidder"
+    await _bind_actor(handle)
+    return handle
+
+
 async def current_staff(handle: TxHandle = Depends(backoffice_tx), request: Request = None) -> TxHandle:
     settings = get_settings()
     token = bearer_token(request)
@@ -163,7 +198,8 @@ async def current_staff(handle: TxHandle = Depends(backoffice_tx), request: Requ
             "JOIN lb.permissions p ON p.id = rp.permission_id WHERE sr.staff_id = :staff_id AND sr.revoked_at IS NULL"
         ), {"staff_id": staff_id})).scalars().all()
         staff = dict(row)
-        staff.update({"id": staff_id, "staff_id": staff_id, "session_id": None, "roles": list(role_rows), "permissions": set(perm_rows)})
+        yard_rows = (await handle.conn.execute(text("SELECT yard_id FROM lb.staff_yards WHERE staff_id = :staff_id"), {"staff_id": staff_id})).scalars().all()
+        staff.update({"id": staff_id, "staff_id": staff_id, "session_id": None, "roles": list(role_rows), "permissions": set(perm_rows), "yard_ids": [str(x) for x in yard_rows]})
         handle.staff = staff
         handle.extra["oidc_claims"] = claims
         handle.ctx.actor_id = staff_id
@@ -222,6 +258,8 @@ async def current_staff(handle: TxHandle = Depends(backoffice_tx), request: Requ
     staff["session_id"] = str(row["session_id"])
     staff["roles"] = list(role_rows)
     staff["permissions"] = set(perm_rows)
+    yard_rows = (await handle.conn.execute(text("SELECT yard_id FROM lb.staff_yards WHERE staff_id = :staff_id"), {"staff_id": str(row["staff_id"])})).scalars().all()
+    staff["yard_ids"] = [str(x) for x in yard_rows]
     handle.staff = staff
     handle.ctx.actor_id = str(row["staff_id"])
     handle.ctx.actor_type = "staff"
@@ -261,14 +299,14 @@ async def assert_yard_access(handle: TxHandle, yard_id: str | None) -> None:
         raise DomainError(422, "invalid_value", "yard_id is required")
     if handle.ctx.actor_role in {"admin", "supervisor"}:
         return
-    ok = (
-        await handle.conn.execute(
-            text("SELECT 1 FROM lb.staff_yards WHERE staff_id = :staff_id AND yard_id = :yard_id"),
-            {"staff_id": handle.ctx.actor_id, "yard_id": yard_id},
-        )
-    ).scalar()
-    if not ok:
+    if str(yard_id) not in (handle.staff or {}).get("yard_ids", []):
         raise forbidden("You are not assigned to this yard")
+
+
+async def accessible_yard_ids(handle: TxHandle) -> list[str] | None:
+    if handle.ctx.actor_role in {"admin", "supervisor"}:
+        return None
+    return [str(value) for value in (handle.staff or {}).get("yard_ids", [])]
 
 
 async def reporting_tx(handle: TxHandle = Depends(current_staff)):

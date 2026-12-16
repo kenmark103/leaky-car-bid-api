@@ -12,11 +12,13 @@ than the dict-backed transition model.
 | Consignors, bank accounts, commission terms | High | DONE | Nested term/account DTOs expose last-four only. |
 | Deposits, payment intents, payments | High | DONE | Typed financial resource and nested payment DTOs; decimals remain strings. |
 | Refunds and sales | High | DONE | Financial DTO covers status, masked destination, and sale identifiers. |
-| Bookings and notifications | Medium | REMAINING | Complete after financial DTOs. |
-| Auctions, lots, listings, approvals | High change | IN PROGRESS | Auction/lot/listing top-level DTOs are now typed; state-change and approval nested DTOs remain. |
-| Imports and media | High change | REMAINING | File/media metadata and row validation payloads need DTOs. |
-| Catalogue, settings, content, yards | Medium | REMAINING | Lower sensitivity; complete before Phase 2 final closure. |
-| Reports and statements | Medium | REMAINING | Reporting/export-specific shapes remain. |
+| Bookings and notifications | Medium | DONE / UNVERIFIED | Booking DTOs and notification-template DTOs are operation-specific; PostgreSQL-backed response execution remains to be rerun. |
+| Auctions, lots, listings, approvals | High change | DONE / UNVERIFIED | Top-level and composite state-change, reserve, live, and approval DTOs are mapped explicitly; PostgreSQL-backed response execution remains to be rerun. |
+| Imports and media | High change | DONE / UNVERIFIED | Import batch/row, media, damage-point, and condition-item DTOs preserve service fields while excluding storage keys. |
+| Catalogue, settings, content, yards | Medium | DONE / UNVERIFIED | Existing field-level DTOs are now used by explicit operation mappings, including yard closures and viewing payloads. |
+| Reports and statements | Medium | DONE / UNVERIFIED | Overview, reconciliation, statement, and statement-line DTOs are explicit; CSV remains a documented media exception. |
 
-Transition models are not a target architecture. They remain only for route
-families listed as `REMAINING` and must not be extended with sensitive fields.
+No admin/yard JSON route uses the former `AdminResource` transition model. The
+remaining verification status is operational rather than a contract fallback:
+the focused DTO/OpenAPI checks pass, while the PostgreSQL-backed suite is
+blocked locally by unavailable test database connectivity.

@@ -1,11 +1,14 @@
 from fastapi import APIRouter, Depends, Query
 
+from app.api_contracts.bidder import (
+    TermsAcceptanceListResponse,
+    TermsAcceptanceResponse,
+)
+from app.api_contracts.public import FAQListResponse, TermsListResponse, TermsResponse
 from app.core.deps import TxHandle, app_tx, current_bidder, require_permission
-from app.core.http import ME_ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, ok, wrap
+from app.core.http import ME_ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.content import schemas, service
-from app.api_contracts.public import FAQListResponse, TermsListResponse, TermsResponse
-from app.api_contracts.bidder import TermsAcceptanceListResponse, TermsAcceptanceResponse
 
 router = APIRouter(tags=["content"])
 

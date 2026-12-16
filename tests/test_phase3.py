@@ -1,7 +1,15 @@
 import json
 import uuid
 
-from tests.utils import admin_token, auth_header, register_bidder, response_data, staff_login, unique_email, unique_mobile
+from tests.utils import (
+    admin_token,
+    auth_header,
+    register_bidder,
+    response_data,
+    staff_login,
+    unique_email,
+    unique_mobile,
+)
 
 REQUIRED_SHOTS = ["front_3_4", "rear_3_4", "left_side", "right_side", "interior_dashboard", "engine_bay", "vin_plate"]
 

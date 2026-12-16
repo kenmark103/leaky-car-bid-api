@@ -81,6 +81,8 @@ _DB_RULES: list[tuple[str, str, int]] = [
     (r"statement line is already matched", "already_matched", 409),
     (r"match this transfer", "match_required", 409),
     (r"this yard takes no bookings", "yard_not_bookable", 422),
+    (r"deposits are not available for onsite auctions|online bidding is disabled for onsite auction", "online_bidding_disabled", 409),
+    (r"capture revision is older than the latest approved capture", "stale_capture", 409),
     (r"a sign-in code cannot be changed|attempts only go up", "rule_violation", 409),
     (r"rows are never deleted", "delete_forbidden", 409),
     (r"append-only", "append_only", 409),

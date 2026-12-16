@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 from app.integrations.mpesa import callback_signature
 from tests.test_phase3 import make_base, make_staff_with_role
@@ -10,7 +10,7 @@ from tests.utils import admin_token, auth_header, register_bidder, response_data
 
 async def auction_with_lot(client, admin_headers, reviewer_headers, label: str) -> tuple[str, str]:
     manager = await make_staff_with_role(client, admin_headers, "auction_manager", label)
-    opens = datetime.now(timezone.utc) + timedelta(days=3)
+    opens = datetime.now(UTC) + timedelta(days=3)
     created = await client.post(
         "/api/v1/admin/auctions",
         json=auction_payload(f"Auction {label}", opens=opens),
@@ -170,7 +170,7 @@ async def test_bank_claim_stays_pending_until_approved_and_confirmed(client):
     # a statement line is imported, matched, approved by finance and only then confirmed
     csv_data = (
         "value_date,amount,reference,narrative\n"
-        f"{(datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()},{amount},{reference},Deposit transfer\n"
+        f"{(datetime.now(UTC) - timedelta(days=1)).date().isoformat()},{amount},{reference},Deposit transfer\n"
     ).encode()
     imported = await client.post(
         "/api/v1/admin/statement-lines/import",

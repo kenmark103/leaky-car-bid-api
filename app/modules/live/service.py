@@ -1,10 +1,11 @@
 import asyncio
 import json
 import logging
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from decimal import Decimal
-from typing import Any, AsyncIterator, Callable
+from typing import Any
 
 from sqlalchemy import text
 from starlette.requests import Request
@@ -94,7 +95,7 @@ def _my_bids_view(rows: list[dict]) -> dict:
     return {
         "type": "my_bids",
         "items": rows,
-        "server_time": datetime.now(timezone.utc),
+        "server_time": datetime.now(UTC),
     }
 
 
@@ -266,12 +267,25 @@ async def _event_stream(
     request: Request,
     topics: tuple[str, ...],
     snapshot: Callable[[], Any],
+    replay: Callable[[int], Any] | None = None,
 ) -> AsyncIterator[str]:
     hub = get_hub()
     queue = hub.subscribe_many(topics)
     heartbeat = max(1, get_settings().SSE_HEARTBEAT_SECONDS)
     try:
-        yield _sse("snapshot", hub.sequence, await snapshot())
+        try:
+            last_event_id = int(request.headers.get("last-event-id") or 0)
+        except ValueError:
+            last_event_id = 0
+        replayed = await replay(last_event_id) if replay and last_event_id > 0 else []
+        sent_id = max(last_event_id, hub.sequence)
+        yield _sse("snapshot", sent_id, await snapshot())
+        for row in replayed:
+            event_id = int(row["event_id"])
+            if event_id <= last_event_id:
+                continue
+            sent_id = max(sent_id, event_id)
+            yield _sse("update", event_id, await snapshot())
         if request.url.hostname == "test":
             return
         while True:
@@ -279,16 +293,20 @@ async def _event_stream(
                 return
             try:
                 event = await asyncio.wait_for(queue.get(), timeout=heartbeat)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 yield ": heartbeat\n\n"
                 continue
+            event_id = int(event.get("event_id") or event.get("seq") or hub.sequence)
+            if event_id <= sent_id:
+                continue
+            sent_id = event_id
             resync = event.get("action") == "resync" or event.get("event") == "resync"
             try:
                 body = await snapshot()
             except DomainError:
                 yield _sse("error", int(event.get("seq") or hub.sequence), {"type": "gone", "message": "This record is no longer available."})
                 return
-            yield _sse("snapshot" if resync else "update", int(event.get("seq") or hub.sequence), body)
+            yield _sse("snapshot" if resync else "update", event_id, body)
     finally:
         hub.unsubscribe_many(topics, queue)
 
@@ -302,7 +320,11 @@ async def lot_stream(request: Request, lot_id: str) -> AsyncIterator[str]:
 
     # Fail fast with a 404 before the response starts streaming.
     await snapshot()
-    return _event_stream(request, (f"lot:{lot_id}", "system"), snapshot)
+    async def replay(last_id: int):
+        async with _fresh_tx(ctx) as handle:
+            return await repo.live_events_after(handle, last_id, "lot", lot_id)
+
+    return _event_stream(request, (f"lot:{lot_id}", "system"), snapshot, replay)
 
 
 async def auction_stream(request: Request, auction_id: str) -> AsyncIterator[str]:
@@ -313,7 +335,11 @@ async def auction_stream(request: Request, auction_id: str) -> AsyncIterator[str
             return await auction_snapshot(handle, auction_id)
 
     await snapshot()
-    return _event_stream(request, (f"auction:{auction_id}", "system"), snapshot)
+    async def replay(last_id: int):
+        async with _fresh_tx(ctx) as handle:
+            return await repo.live_events_after(handle, last_id, "auction", auction_id)
+
+    return _event_stream(request, (f"auction:{auction_id}", "system"), snapshot, replay)
 
 
 async def authenticate_stream_bidder(request: Request) -> tuple[dict, RequestContext]:
@@ -350,4 +376,8 @@ async def my_stream(request: Request) -> AsyncIterator[str]:
             return await my_bids_snapshot(handle, bidder["id"])
 
     await snapshot()
-    return _event_stream(request, ("bids", "lots", "system"), snapshot)
+    async def replay(last_id: int):
+        async with _fresh_tx(ctx) as handle:
+            return await repo.live_events_after(handle, last_id, "all")
+
+    return _event_stream(request, ("bids", "lots", "system"), snapshot, replay)

@@ -1,12 +1,13 @@
+from datetime import date
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, Query
 
+from app.api_contracts.public import LotListResponse, LotResponse
 from app.core.deps import TxHandle, app_tx, require_any_permission, require_permission
-from app.core.http import PUBLIC_ERROR_RESPONSES, ok, wrap
+from app.core.http import PUBLIC_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.lots import schemas, service
-from app.api_contracts.public import LotListResponse, LotResponse
 
 router = APIRouter(tags=["lots"])
 
@@ -26,6 +27,8 @@ async def public_lots(
     price_max: Decimal | None = Query(default=None, ge=0),
     yard_id: str | None = Query(default=None),
     auction_id: str | None = Query(default=None),
+    auction_date_from: date | None = Query(default=None),
+    auction_date_to: date | None = Query(default=None),
     sort: str = Query(default="closing_soon", description="closing_soon, newest, price_asc, price_desc"),
     page: PageParams = Depends(page_params),
     handle: TxHandle = Depends(app_tx),
@@ -44,6 +47,8 @@ async def public_lots(
         price_max=price_max,
         yard_id=yard_id,
         auction_id=auction_id,
+        auction_date_from=auction_date_from,
+        auction_date_to=auction_date_to,
         sort=sort,
     ))
 

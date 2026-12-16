@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
 
+from app.api_contracts.admin import StaffProfileResponse
 from app.core.deps import TxHandle, current_staff
 from app.core.http import STAFF_AUTHENTICATED_ERROR_RESPONSES, wrap
 from app.modules.auth_staff import service
-from app.api_contracts.admin import StaffProfileResponse
 
 router = APIRouter(tags=["auth_staff"])
 

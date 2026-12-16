@@ -3,9 +3,9 @@ import io
 import json
 import re
 import zipfile
-from xml.etree import ElementTree
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from xml.etree import ElementTree
 
 from app.core.deps import TxHandle
 from app.core.errors import DomainError

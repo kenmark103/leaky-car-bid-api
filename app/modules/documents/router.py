@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
+from app.api_contracts.bidder import DocumentListResponse, DocumentResponse
 from app.core.deps import TxHandle, current_bidder, require_any_permission
-from app.core.http import ME_ERROR_RESPONSES, ok, wrap
+from app.core.http import ME_ERROR_RESPONSES, wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.documents import schemas, service
-from app.api_contracts.bidder import DocumentListResponse
 
 router = APIRouter(tags=["documents"])
 
@@ -60,3 +60,17 @@ async def update_document(document_id: str, payload: schemas.DocumentUpdate, han
 @router.get("/me/documents", summary="List my documents", response_model=DocumentListResponse, responses=ME_ERROR_RESPONSES)
 async def my_documents(handle: TxHandle = Depends(current_bidder)):
     return wrap({"items": await service.list_my_documents(handle), "next_cursor": None})
+
+
+@router.post("/me/documents", summary="Stage a private onboarding document", status_code=201, response_model=DocumentResponse, responses=ME_ERROR_RESPONSES)
+async def upload_my_document(
+    file: UploadFile = File(...), kind: schemas.DocKind = Form(...),
+    handle: TxHandle = Depends(current_bidder),
+):
+    data = await file.read()
+    row = await service.upload_document(
+        handle, owner_type="bidder", owner_id=str(handle.bidder["id"]), kind=kind,
+        visibility="owner", data=data, filename=file.filename or "evidence",
+        mime_type=(file.content_type or "application/octet-stream").lower(), supersedes_id=None,
+    )
+    return wrap(row)

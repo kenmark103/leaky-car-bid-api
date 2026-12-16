@@ -1,7 +1,10 @@
 import secrets
+
 from sqlalchemy import text
+
 from app.core.deps import TxHandle
 from app.core.security import sha256_hex
+
 
 async def issue(handle: TxHandle, data: dict) -> dict:
     token = secrets.token_urlsafe(32)
@@ -18,11 +21,11 @@ async def use(handle: TxHandle, data: dict) -> dict:
 async def list_passes(handle: TxHandle, bidder_id: str | None = None) -> list[dict]:
     where = "s.bidder_id = CAST(:bidder AS uuid)" if bidder_id else "TRUE"
     params = {"bidder": bidder_id} if bidder_id else {}
-    rows = (await handle.conn.execute(text(f"SELECT g.id, g.sale_id, g.code, g.valid_from, g.valid_until, g.yard_id, g.status, g.issued_at FROM lb.gate_passes g JOIN lb.sales s ON s.id = g.sale_id WHERE {where} ORDER BY g.issued_at DESC"), params)).mappings().all()
+    rows = (await handle.conn.execute(text(f"SELECT g.id, g.sale_id, g.code, g.valid_from, g.valid_until, g.yard_id, g.status, g.issued_at, s.status AS sale_status, lb.sale_outstanding(s.id) AS amount_outstanding FROM lb.gate_passes g JOIN lb.sales s ON s.id = g.sale_id WHERE {where} ORDER BY g.issued_at DESC"), params)).mappings().all()
     return [dict(r) for r in rows]
 
 async def get_pass(handle: TxHandle, pass_id: str) -> dict | None:
-    row = (await handle.conn.execute(text("SELECT id, sale_id, code, qr_token_hash, collector_name, collector_id_last4, collector_id_hash, valid_from, valid_until, yard_id, status FROM lb.gate_passes WHERE id = CAST(:id AS uuid)"), {"id": pass_id})).mappings().first()
+    row = (await handle.conn.execute(text("SELECT g.id, g.sale_id, g.code, g.qr_token_hash, g.collector_name, g.collector_id_last4, g.collector_id_hash, g.valid_from, g.valid_until, g.yard_id, g.status, g.issued_at, s.status AS sale_status, lb.sale_outstanding(s.id) AS amount_outstanding FROM lb.gate_passes g JOIN lb.sales s ON s.id = g.sale_id WHERE g.id = CAST(:id AS uuid)"), {"id": pass_id})).mappings().first()
     return dict(row) if row else None
 
 async def cancel(handle: TxHandle, pass_id: str, reason: str) -> dict | None:

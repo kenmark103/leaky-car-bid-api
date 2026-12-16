@@ -1,5 +1,6 @@
 from app.core import rate_limit
 
+
 def test_rate_limit_can_be_disabled(monkeypatch):
     class Settings:
         RATE_LIMIT_ENABLED = False

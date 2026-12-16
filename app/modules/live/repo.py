@@ -230,3 +230,23 @@ async def get_auction_status(handle: TxHandle, auction_id: str) -> str | None:
             text("SELECT status FROM lb.auctions WHERE id = CAST(:id AS uuid)"), {"id": auction_id}
         )
     ).scalar()
+
+
+async def live_events_after(handle: TxHandle, last_event_id: int, scope: str, resource_id: str | None = None) -> list[dict]:
+    where = ["event_id > :last"]
+    params = {"last": last_event_id}
+    if scope == "lot":
+        where.append("lot_id = CAST(:resource AS uuid)")
+        params["resource"] = resource_id
+    elif scope == "auction":
+        where.append("auction_id = CAST(:resource AS uuid)")
+        params["resource"] = resource_id
+    rows = (await handle.conn.execute(text(
+        "SELECT event_id, topic, event_type, payload, created_at FROM lb.live_events WHERE "
+        + " AND ".join(where) + " ORDER BY event_id LIMIT 500"
+    ), params)).mappings().all()
+    return [dict(row) for row in rows]
+
+
+async def latest_live_event_id(handle: TxHandle) -> int:
+    return int((await handle.conn.execute(text("SELECT coalesce(max(event_id), 0) FROM lb.live_events"))).scalar_one())

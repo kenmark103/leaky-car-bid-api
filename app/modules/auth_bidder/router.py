@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
 
-from app.core.deps import TxHandle, current_bidder
+from app.api_contracts.bidder import ActionResponse, DeviceListResponse, ProfileResponse
+from app.core.deps import TxHandle, current_bidder, onboarding_bidder
 from app.core.http import ME_ERROR_RESPONSES, wrap
 from app.modules.auth_bidder import schemas, service
-from app.api_contracts.bidder import ActionResponse, DeviceListResponse, ProfileResponse
 
 router = APIRouter(tags=["auth_bidder"])
 
@@ -16,6 +16,11 @@ async def me(handle: TxHandle = Depends(current_bidder)):
 @router.patch("/me/profile", summary="Update bidder contact details", response_model=ProfileResponse, responses=ME_ERROR_RESPONSES)
 async def update_me(payload: schemas.ProfileUpdateRequest, handle: TxHandle = Depends(current_bidder)):
     return wrap(await service.update_profile(handle, payload))
+
+
+@router.post("/me/onboarding", summary="Create or resume bidder onboarding", response_model=ProfileResponse, responses=ME_ERROR_RESPONSES)
+async def save_onboarding(payload: schemas.OnboardingRequest, handle: TxHandle = Depends(onboarding_bidder)):
+    return wrap(await service.onboarding(handle, payload))
 
 
 @router.get("/me/devices", summary="List bidder devices", response_model=DeviceListResponse, responses=ME_ERROR_RESPONSES)

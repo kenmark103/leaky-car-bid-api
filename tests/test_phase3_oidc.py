@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import jwt
 import pytest
@@ -39,7 +39,7 @@ async def test_staff_oidc_token_validates_issuer_audience_signature_and_expiry(m
             "iss": settings.KEYCLOAK_STAFF_ISSUER,
             "sub": "staff-subject",
             "aud": settings.KEYCLOAK_STAFF_AUDIENCE,
-            "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+            "exp": datetime.now(UTC) + timedelta(minutes=5),
         },
         private_key,
         algorithm="RS256",
@@ -49,7 +49,7 @@ async def test_staff_oidc_token_validates_issuer_audience_signature_and_expiry(m
     assert claims["sub"] == "staff-subject"
 
     wrong_issuer = jwt.encode(
-        {"iss": "https://wrong.example/realm", "sub": "staff-subject", "aud": settings.KEYCLOAK_STAFF_AUDIENCE, "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+        {"iss": "https://wrong.example/realm", "sub": "staff-subject", "aud": settings.KEYCLOAK_STAFF_AUDIENCE, "exp": datetime.now(UTC) + timedelta(minutes=5)},
         private_key,
         algorithm="RS256",
         headers={"kid": "test-key"},
@@ -58,7 +58,7 @@ async def test_staff_oidc_token_validates_issuer_audience_signature_and_expiry(m
         await validate_staff_token(wrong_issuer, settings)
 
     expired = jwt.encode(
-        {"iss": settings.KEYCLOAK_STAFF_ISSUER, "sub": "staff-subject", "aud": settings.KEYCLOAK_STAFF_AUDIENCE, "exp": datetime.now(timezone.utc) - timedelta(minutes=5)},
+        {"iss": settings.KEYCLOAK_STAFF_ISSUER, "sub": "staff-subject", "aud": settings.KEYCLOAK_STAFF_AUDIENCE, "exp": datetime.now(UTC) - timedelta(minutes=5)},
         private_key,
         algorithm="RS256",
         headers={"kid": "test-key"},

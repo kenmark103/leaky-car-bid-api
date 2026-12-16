@@ -4,7 +4,7 @@ from app.core.deps import TxHandle
 from app.core.pagination import PageParams, paginate
 
 AUCTION_COLS = (
-    "a.id, a.name, a.auction_date, a.status, a.bidding_opens_at, a.first_lot_closes_at, a.lot_gap_seconds, "
+    "a.id, a.name, a.mode, a.status, a.bidding_opens_at, a.first_lot_closes_at, a.lot_gap_seconds, "
     "a.anti_snipe_window_s, a.anti_snipe_extension_s, a.viewing_from, a.viewing_to, a.bank_deposit_deadline, "
     "a.mpesa_deposit_deadline, a.lots_per_deposit, a.settings_version_id, a.description_public, a.published_at, "
     "a.published_by, a.cancelled_at, a.cancelled_by, a.cancel_reason, a.created_at, a.created_by, a.updated_at, "
@@ -35,10 +35,10 @@ async def get_in_force_settings_id(handle: TxHandle) -> str | None:
 async def insert_auction(handle: TxHandle, data: dict) -> str:
     row = (await handle.conn.execute(
         text(
-            "INSERT INTO lb.auctions (name, auction_date, status, bidding_opens_at, first_lot_closes_at, lot_gap_seconds, "
+            "INSERT INTO lb.auctions (name, mode, auction_date, status, bidding_opens_at, first_lot_closes_at, lot_gap_seconds, "
             "anti_snipe_window_s, anti_snipe_extension_s, viewing_from, viewing_to, bank_deposit_deadline, "
             "mpesa_deposit_deadline, lots_per_deposit, settings_version_id, description_public) VALUES ("
-            ":name, :auction_date, 'draft', :bidding_opens_at, :first_lot_closes_at, :lot_gap_seconds, "
+            ":name, :mode, :auction_date, 'draft', :bidding_opens_at, :first_lot_closes_at, :lot_gap_seconds, "
             ":anti_snipe_window_s, :anti_snipe_extension_s, :viewing_from, :viewing_to, :bank_deposit_deadline, "
             ":mpesa_deposit_deadline, :lots_per_deposit, CAST(:settings_version_id AS uuid), :description_public) RETURNING id"
         ),
@@ -199,7 +199,7 @@ async def reject_change(handle: TxHandle, change_id: str) -> dict | None:
 
 
 PUBLIC_AUCTION_COLS = (
-    "a.id, a.name, a.auction_date, a.status, a.bidding_opens_at, a.first_lot_closes_at, a.lot_gap_seconds, "
+    "a.id, a.name, a.mode, a.auction_date, a.status, a.bidding_opens_at, a.first_lot_closes_at, a.lot_gap_seconds, "
     "a.anti_snipe_window_s, a.anti_snipe_extension_s, a.viewing_from, a.viewing_to, a.lots_per_deposit, "
     "a.description_public, a.published_at, "
     "(SELECT count(*) FROM lb.lots l WHERE l.auction_id = a.id AND l.status NOT IN ('withdrawn', 'cancelled')) AS lot_count, "

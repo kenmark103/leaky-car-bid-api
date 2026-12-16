@@ -17,3 +17,9 @@
 - Health, provider callbacks, SSE, CSV, and file/204 routes require explicit
   media-type exceptions.
 - Do not claim a test passed unless it was run.
+- Historical build-phase tests do not define hardening scope. Classify tests
+  before relying on them; stale tests for intentionally removed routes are not
+  blockers and must not cause deprecated behavior to be restored.
+- Test classification is authoritative in `docs/TEST_CLASSIFICATION.md`:
+  `test_r1_*` is Phase 2 contract hardening; plain `test_phase0.py`–
+  `test_phase6.py` is initial build-stage evidence.

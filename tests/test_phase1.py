@@ -1,4 +1,12 @@
-from tests.utils import admin_token, auth_header, register_bidder, response_data, staff_login, unique_email, unique_mobile
+from tests.utils import (
+    admin_token,
+    auth_header,
+    register_bidder,
+    response_data,
+    staff_login,
+    unique_email,
+    unique_mobile,
+)
 
 
 async def test_bidder_register_otp_token_refresh_logout(client):

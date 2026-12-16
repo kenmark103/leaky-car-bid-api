@@ -2,9 +2,8 @@ import json
 import re
 from pathlib import Path
 
-from app.main import app
 from app.core.openapi import build_route_inventory
-
+from app.main import app
 
 STAFF_AUTH = {"/api/v1/auth/staff/me"}
 

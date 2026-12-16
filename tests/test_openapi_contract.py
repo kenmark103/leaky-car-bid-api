@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from app.core.openapi import REPLAY_SENSITIVE, build_route_inventory
 from app.core.http import json_default
+from app.core.openapi import REPLAY_SENSITIVE, build_route_inventory
 from app.main import app
 
 from .contract_fixtures import REPRESENTATIVE_SUCCESS_PAYLOADS, SENSITIVE_FIELD_MARKERS

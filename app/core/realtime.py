@@ -54,8 +54,13 @@ class Hub:
         return self._seq
 
     async def publish(self, topic: str, event: dict[str, Any]) -> None:
-        self._seq += 1
-        payload = {**event, "seq": self._seq}
+        event_id = int(event.get("event_id") or event.get("seq") or 0)
+        if event_id <= 0:
+            self._seq += 1
+            event_id = self._seq
+        else:
+            self._seq = max(self._seq, event_id)
+        payload = {**event, "seq": event_id, "event_id": event_id}
         for queue in list(self._subscribers.get(topic, ())):
             while True:
                 try:
@@ -101,8 +106,11 @@ def _topics_for(event: dict[str, Any]) -> list[str]:
 
 
 async def _dispatch(event: dict[str, Any]) -> None:
-    for topic in _topics_for(event):
-        await _hub.publish(topic, event)
+    payload = event.get("payload") if isinstance(event.get("payload"), dict) else event
+    if event.get("event_id") is not None and isinstance(payload, dict):
+        payload = {**payload, "event_id": event["event_id"]}
+    for topic in _topics_for(payload):
+        await _hub.publish(topic, payload)
 
 
 def _on_notify(_conn: asyncpg.Connection, _pid: int, _channel: str, payload: str) -> None:

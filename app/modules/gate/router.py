@@ -1,8 +1,20 @@
 from fastapi import APIRouter, Depends
-from app.core.deps import TxHandle, assert_yard_access, current_bidder, require_permission
-from app.core.http import ME_ERROR_RESPONSES, wrap, ok
+
+from app.api_contracts.bidder import (
+    GatePassListResponse,
+    GatePassResponse,
+    GateQrResponse,
+    GateScanResponse,
+)
+from app.core.deps import (
+    TxHandle,
+    assert_yard_access,
+    current_bidder,
+    require_permission,
+)
+from app.core.http import ME_ERROR_RESPONSES, wrap
+
 from . import schemas, service
-from app.api_contracts.bidder import GatePassListResponse, GatePassResponse, GateQrResponse, GateScanResponse
 
 router = APIRouter(tags=["gate"])
 

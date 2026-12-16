@@ -1,5 +1,5 @@
-import json
 import ast
+import json
 from decimal import Decimal
 
 import httpx
@@ -9,7 +9,6 @@ from fastapi import FastAPI
 from app.api_contracts.public import MakeListResponse
 from app.core.http import wrap
 from app.main import app
-
 
 MIGRATED_PUBLIC_PATHS = {
     "/api/v1/public/makes",

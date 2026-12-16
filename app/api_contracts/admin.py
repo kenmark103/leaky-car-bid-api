@@ -7,44 +7,37 @@ Individual resource modules can replace these with richer DTOs incrementally.
 """
 
 from datetime import date, datetime
+from datetime import date as Date
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import Field, create_model
 
+from .bidder import (
+    BankTransfer,
+    BidderDataRequest,
+    Booking,
+    Deposit,
+    Document,
+    Payment,
+    PaymentIntent,
+    Refund,
+    Sale,
+)
 from .common import ApiModel, ApiResponse, Page
-from .bidder import BankTransfer, BidderDataRequest, Booking, Deposit, Document, Payment, PaymentIntent, Refund, Sale
-from .public import FAQ, Make, Model, PublicAuction, PublicLot, PublicSettings, PublicMedia, TermsVersion, Vehicle, Yard
-
-
-class AdminResource(ApiModel):
-    id: UUID | int | None = None
-    code: str | None = None
-    name: str | None = None
-    status: str | None = None
-    type: str | None = None
-    amount: Decimal | None = None
-    reference: str | None = None
-    row_version: int | None = None
-    created_at: datetime | None = None
-    updated_at: datetime | None = None
-    effective_from: date | None = None
-    items: list["AdminResource"] | None = None
-    details: dict[str, Any] | None = None
-
-
-class AdminCollection(ApiModel):
-    items: list[AdminResource]
-    next_cursor: str | None = None
-
-
-class AdminResponse(ApiResponse[AdminResource]):
-    pass
-
-
-class AdminCollectionResponse(ApiResponse[AdminCollection]):
-    pass
+from .public import (
+    FAQ,
+    Make,
+    Model,
+    PublicAuction,
+    PublicLot,
+    PublicMedia,
+    PublicSettings,
+    TermsVersion,
+    Vehicle,
+    Yard,
+)
 
 
 class StaffProfile(ApiModel):
@@ -341,6 +334,8 @@ class AdminListing(ApiModel):
     media: list[PublicMedia] | None = None
     documents: list["AdminDocument"] | None = None
     reserve_changes: list[dict[str, Any]] | None = None
+    blockers: list[dict[str, Any]] | None = None
+    permitted_actions: list[str] | None = None
 
 
 class AdminDocument(ApiModel):
@@ -484,6 +479,9 @@ class AdminStatementLine(ApiModel):
     narrative: str | None = None
     bank_txn_id: str | None = None
     imported_at: datetime | None = None
+    imported_by: UUID | None = None
+    match: AdminMatch | None = None
+    bank_transfer: AdminBankTransfer | None = None
     created_at: datetime | None = None
 
 
@@ -544,6 +542,372 @@ class AdminAction(ApiModel):
     bank_account: AdminBankAccount | None = None
 
 
+class ApprovalType(ApiModel):
+    code: str
+    required_approvals: int
+    approver_permission_id: int | None = None
+    approver_permission: str | None = None
+    max_age_hours: int | None = None
+    description: str | None = None
+    subject_table: str | None = None
+    bound_columns: dict[str, Any] | list[Any] | None = None
+
+
+class ApprovalStep(ApiModel):
+    id: UUID | None = None
+    request_id: UUID | None = None
+    step_no: int | None = None
+    approver_id: UUID | None = None
+    approver_name: str | None = None
+    decision: str | None = None
+    note: str | None = None
+    decided_at: datetime | None = None
+
+
+class ApprovalRequest(AdminApprovalRequest):
+    payload_before: dict[str, Any] | None = None
+    payload_after: dict[str, Any] | None = None
+    requested_at: datetime | None = None
+    required_approvals: int | None = None
+    expires_at: datetime | None = None
+    consumed_at: datetime | None = None
+    updated_at: datetime | None = None
+    steps: list[ApprovalStep] = []
+    approval_type: ApprovalType | None = None
+
+
+class YardClosure(ApiModel):
+    id: UUID | None = None
+    yard_id: UUID | None = None
+    date: Date | None = None
+    reason: str | None = None
+    bookings_moved: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminViewing(ApiModel):
+    id: UUID | None = None
+    bidder_id: UUID | None = None
+    yard_id: UUID | None = None
+    kind: str | None = None
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+    status: str | None = None
+    channel: str | None = None
+    booked_by_staff_id: UUID | None = None
+    created_at: datetime | None = None
+
+
+class AdminMedia(ApiModel):
+    id: UUID | None = None
+    listing_id: UUID | None = None
+    capture_id: UUID | None = None
+    capture_revision: int | None = None
+    kind: str | None = None
+    shot_type_code: str | None = None
+    damage_point_id: UUID | None = None
+    original_filename: str | None = None
+    mime_type: str | None = None
+    size_bytes: int | None = None
+    width: int | None = None
+    height: int | None = None
+    duration_s: int | None = None
+    exif_stripped: bool | None = None
+    watermarked: bool | None = None
+    sort_order: int | None = None
+    captured_by: UUID | None = None
+    captured_at: datetime | None = None
+    uploaded_at: datetime | None = None
+    status: str | None = None
+    rejected_reason: str | None = None
+    url: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminDamagePoint(ApiModel):
+    id: UUID | None = None
+    listing_id: UUID | None = None
+    number: int | None = None
+    view: str | None = None
+    x_pct: Decimal | None = None
+    y_pct: Decimal | None = None
+    label: str | None = None
+    note: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminConditionItem(ApiModel):
+    id: UUID | None = None
+    listing_id: UUID | None = None
+    kind: str | None = None
+    text: str | None = None
+    sort_order: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class ImportBatch(ApiModel):
+    id: UUID | None = None
+    consignor_id: UUID | None = None
+    file_document_id: UUID | None = None
+    planned_auction_id: UUID | None = None
+    column_mapping: dict[str, Any] | None = None
+    defaults: dict[str, Any] | None = None
+    rows_total: int | None = None
+    rows_ready: int | None = None
+    rows_error: int | None = None
+    rows_duplicate: int | None = None
+    status: str | None = None
+    imported_at: datetime | None = None
+    imported_by: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+    rows: list["ImportRow"] = []
+    imported_listings: list[dict[str, Any]] = []
+    new_duplicates: int | None = None
+
+
+class ImportRow(ApiModel):
+    id: UUID | None = None
+    batch_id: UUID | None = None
+    row_number: int | None = None
+    status: str | None = None
+    errors: list[Any] | None = None
+    duplicate_of_listing_id: UUID | None = None
+    listing_id: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AuctionChange(ApiModel):
+    id: UUID | None = None
+    auction_id: UUID | None = None
+    kind: str | None = None
+    old_auction_date: Date | None = None
+    new_auction_date: Date | None = None
+    new_bidding_opens_at: datetime | None = None
+    new_viewing_from: datetime | None = None
+    new_viewing_to: datetime | None = None
+    reason: str | None = None
+    sms_text: str | None = None
+    approval_id: UUID | None = None
+    status: str | None = None
+    approval_status: str | None = None
+    applied_at: datetime | None = None
+    created_at: datetime | None = None
+    created_by: UUID | None = None
+    updated_at: datetime | None = None
+    updated_by: UUID | None = None
+    row_version: int | None = None
+
+
+class AuctionChangeAction(ApiModel):
+    auction_change: AuctionChange | None = None
+    approval_request: ApprovalRequest | None = None
+
+
+class AdminLiveLot(ApiModel):
+    id: UUID | None = None
+    lot_number: str | None = None
+    sequence: int | None = None
+    status: str | None = None
+    result: str | None = None
+    opening_bid: Decimal | None = None
+    bid_count: int | None = None
+    current_close_at: datetime | None = None
+    high_amount: Decimal | None = None
+    high_bidder_number: int | None = None
+
+
+class AdminLiveAuction(ApiModel):
+    id: UUID | None = None
+    name: str | None = None
+    status: str | None = None
+    auction_date: Date | None = None
+    bidding_opens_at: datetime | None = None
+    first_lot_closes_at: datetime | None = None
+    lots: list[AdminLiveLot] = []
+    incidents: list["AdminIncident"] = []
+    server_time: datetime | None = None
+
+
+class AdminIncidentLot(ApiModel):
+    incident_id: UUID | None = None
+    lot_id: UUID | None = None
+    remaining_ms_at_pause: int | None = None
+    outcome: str | None = None
+    outcome_at: datetime | None = None
+    outcome_by: UUID | None = None
+    lot_number: str | None = None
+    lot_status: str | None = None
+
+
+class AdminIncident(ApiModel):
+    id: UUID | None = None
+    auction_id: UUID | None = None
+    declared_at: datetime | None = None
+    declared_by: UUID | None = None
+    reason: str | None = None
+    status: str | None = None
+    planned_restart_at: datetime | None = None
+    resumed_at: datetime | None = None
+    resume_approval_id: UUID | None = None
+    resolved_at: datetime | None = None
+    notes: str | None = None
+    lots: list[AdminIncidentLot] = []
+    created_at: datetime | None = None
+    row_version: int | None = None
+
+
+class AdminLiveAuctionSnapshot(ApiModel):
+    type: str
+    auction: AdminLiveAuction
+    server_time: datetime | None = None
+    incidents: list[AdminIncident] = []
+
+
+class AdminLiveLotSnapshot(ApiModel):
+    type: str
+    lot: AdminLiveLot
+    auction: AdminLiveAuction
+    server_time: datetime | None = None
+
+
+class LiveAction(ApiModel):
+    status: str | None = None
+    auction: AdminLiveAuctionSnapshot | None = None
+    incident: AdminIncident | None = None
+    sale_id: UUID | None = None
+    lot: AdminLiveLotSnapshot | None = None
+    decision: "ReserveDecision | None" = None
+
+
+class ReserveDecision(ApiModel):
+    id: UUID | None = None
+    lot_id: UUID | None = None
+    high_bid_id: int | None = None
+    deadline_at: datetime | None = None
+    decision: str | None = None
+    accepted_amount: Decimal | None = None
+    consignor_contact: str | None = None
+    evidence_document_id: UUID | None = None
+    recorded_by: UUID | None = None
+    recorded_at: datetime | None = None
+    next_auction_id: UUID | None = None
+    lot_number: str | None = None
+    lot_status: str | None = None
+    result: str | None = None
+    created_at: datetime | None = None
+    row_version: int | None = None
+
+
+class ReconciliationSummary(ApiModel):
+    unmatched_statement_lines: int | None = None
+    unmatched_transfers: int | None = None
+    discrepancies: int | None = None
+    open_transfers: int | None = None
+    matched_awaiting_confirmation: int | None = None
+    total_statement_lines: int | None = None
+    total_transfers: int | None = None
+    confirmed_transfers: int | None = None
+
+
+class ReconciliationItem(AdminMatch):
+    statement_line: AdminStatementLine | None = None
+    bank_transfer: AdminBankTransfer | None = None
+
+
+class ReconciliationPage(ApiModel):
+    items: list[ReconciliationItem]
+    next_cursor: str | None = None
+    summary: ReconciliationSummary
+
+
+class ReportOverview(ApiModel):
+    auctions: int | None = None
+    lots: int | None = None
+    sales: int | None = None
+    deposits_held: Decimal | None = None
+    refunds_due: int | None = None
+
+
+class LedgerReconciliation(ApiModel):
+    ledger_debits: Decimal | None = None
+    ledger_credits: Decimal | None = None
+    payment_received: Decimal | None = None
+    payment_reversed: Decimal | None = None
+    sale_total_due: Decimal | None = None
+    sale_outstanding: Decimal | None = None
+
+
+class NotificationTemplate(ApiModel):
+    code: str | None = None
+    channel: str | None = None
+    subject: str | None = None
+    body: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class StatementLine(ApiModel):
+    id: UUID | None = None
+    statement_id: UUID | None = None
+    lot_id: UUID | None = None
+    sale_id: UUID | None = None
+    outcome: str | None = None
+    hammer: Decimal | None = None
+    commission_rate: Decimal | None = None
+    commission: Decimal | None = None
+    deductions: Decimal | None = None
+    net: Decimal | None = None
+    buyer_paid_in_full: bool | None = None
+    note: str | None = None
+
+
+class ConsignorStatement(ApiModel):
+    id: UUID | None = None
+    consignor_id: UUID | None = None
+    auction_id: UUID | None = None
+    version: int | None = None
+    status: str | None = None
+    supersedes_id: UUID | None = None
+    hammer_total: Decimal | None = None
+    commission_total: Decimal | None = None
+    deductions_total: Decimal | None = None
+    net_due: Decimal | None = None
+    payable_now: Decimal | None = None
+    payable_later: Decimal | None = None
+    terms_id: UUID | None = None
+    prepared_by: UUID | None = None
+    prepared_at: datetime | None = None
+    checked_by: UUID | None = None
+    checked_at: datetime | None = None
+    sent_by: UUID | None = None
+    sent_at: datetime | None = None
+    sent_to: str | None = None
+    sent_cc: str | None = None
+    message: str | None = None
+    lines: list[StatementLine] = []
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    row_version: int | None = None
+
+
+class ListingReserveChangeAction(ApiModel):
+    reserve_change: dict[str, Any] | None = None
+    approval_request: ApprovalRequest | None = None
+
+
 class StaffProfileResponse(ApiResponse[StaffProfile]): pass
 class StaffOtpResponse(ApiResponse[StaffOtpChallenge]): pass
 class StaffAuthResponse(ApiResponse[StaffAuth]): pass
@@ -574,13 +938,57 @@ def response_model_for(path: str, method: str):
     """Return a uniquely named DTO for an admin/yard JSON operation."""
     name = _model_name(path, method)
     is_collection = method == "GET" and (
-        "{" not in path or path.rstrip("/").split("/")[-1] in {"lots", "changes", "media", "documents", "rows", "incidents", "statements", "terms", "faqs", "roles", "staff", "yards", "payments", "refunds", "bookings", "sales"}
+        "{" not in path or path.rstrip("/").split("/")[-1] in {"lots", "changes", "media", "documents", "rows", "incidents", "statements", "terms", "faqs", "roles", "staff", "yards", "payments", "refunds", "bookings", "sales", "today"}
     )
-    resource = AdminResource
-    if "/auctions" in path and "/changes" not in path and "/live" not in path:
-        resource = AdminAuction
+    if path.endswith("/reports/overview") or path.endswith("/reconciliation"):
+        is_collection = False
+    resource = None
+    if "/approval-types" in path:
+        resource = ApprovalType
+    elif "/approvals" in path:
+        resource = ApprovalRequest
+    elif "/yard-closures" in path:
+        resource = YardClosure
+    elif "/viewings/today" in path:
+        resource = AdminViewing
+    elif "/media" in path:
+        resource = AdminMedia
+    elif "/damage-points" in path:
+        resource = AdminDamagePoint
+    elif "/condition-items" in path:
+        resource = AdminConditionItem
+    elif "/imports" in path and "/rows" in path:
+        resource = ImportRow
+    elif "/imports" in path:
+        resource = ImportBatch
+    elif "/auctions" in path and "/changes" in path:
+        resource = AuctionChangeAction if path.endswith("/changes") and method == "POST" else AuctionChange
+    elif "/auctions" in path and "/live" in path:
+        resource = AdminLiveAuctionSnapshot
+    elif "/incidents" in path:
+        resource = AdminIncident
+    elif "/reserve-decision" in path:
+        resource = LiveAction if method != "GET" else ReserveDecision
+    elif "/statement-lines" in path:
+        resource = AdminStatementLine
+    elif "/reconciliation" in path:
+        resource = ReconciliationPage
+    elif "/reports/overview" in path:
+        resource = ReportOverview
+    elif "/reports/ledger-reconciliation" in path:
+        resource = LedgerReconciliation
+    elif "/notification-templates" in path:
+        resource = NotificationTemplate
+    elif "/statements" in path:
+        resource = ConsignorStatement
+    elif "/reserve-changes" in path and method == "POST":
+        resource = ListingReserveChangeAction
+    elif path.endswith("/open") or path.endswith("/pause") or path.endswith("/finish") or path.endswith("/close") or path.endswith("/resume"):
+        resource = LiveAction
+    elif "/auctions" in path and "/changes" not in path and "/live" not in path:
+        resource = LiveAction if path.endswith(("/open", "/pause", "/finish")) else AdminAuction
     elif "/lots" in path and "/reserve-decision" not in path and "/live" not in path:
-        resource = AdminLot
+        resource = LiveAction if path.endswith("/close") else AdminLot
     elif "/listings" in path:
         resource = AdminListing
     elif "/vehicles" in path:
@@ -616,11 +1024,14 @@ def response_model_for(path: str, method: str):
         resource = GatePass
     elif "/refund" in path:
         resource = Refund
-    # Remaining admin surfaces are being migrated in batches.  Until each
-    # operation has a dedicated DTO, validate the envelope and preserve the
-    # service payload rather than silently dropping undeclared business fields.
+    if resource is None:
+        raise RuntimeError(f"No operation-specific admin DTO mapping for {method} {path}")
     base = Page[resource] if is_collection else resource
     return create_model(name, __base__=ApiResponse[base])
 
 
-__all__ = ["AdminResource", "AdminCollection", "AdminResponse", "AdminCollectionResponse", "response_model_for"]
+for _model in (AdminLot, AdminListing, ImportBatch, AdminLiveAuction, AdminLiveAuctionSnapshot, AdminLiveLotSnapshot, LiveAction):
+    _model.model_rebuild(_types_namespace=globals())
+
+
+__all__ = ["response_model_for"]

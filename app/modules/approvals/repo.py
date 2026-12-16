@@ -35,7 +35,7 @@ async def list_types(handle: TxHandle) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-async def list_requests(handle: TxHandle, page: PageParams, staff_id: str, scope: str, status: str | None, type_code: str | None) -> dict:
+async def list_requests(handle: TxHandle, page: PageParams, staff_id: str, scope: str, status: str | None, type_code: str | None, allowed_yard_ids: list[str] | None = None) -> dict:
     where = ["TRUE"]
     params: dict = {"limit": page.limit + 1, "offset": page.offset, "staff_id": staff_id}
     if scope == "mine":
@@ -54,6 +54,16 @@ async def list_requests(handle: TxHandle, page: PageParams, staff_id: str, scope
     if type_code:
         where.append("type = :type_code")
         params["type_code"] = type_code
+    if allowed_yard_ids is not None:
+        where.append(
+            "(subject_type NOT IN ('listing', 'reserve_change') OR EXISTS ("
+            "SELECT 1 FROM lb.listings l WHERE "
+            "(subject_type = 'listing' AND l.id = approval_requests.subject_id) OR "
+            "(subject_type = 'reserve_change' AND l.id = ("
+            "SELECT r.listing_id FROM lb.reserve_changes r WHERE r.id = approval_requests.subject_id))"
+            ") AND l.yard_id = ANY(CAST(:allowed_yard_ids AS uuid[])))"
+        )
+        params["allowed_yard_ids"] = allowed_yard_ids
     rows = (await handle.conn.execute(
         text(f"SELECT {REQUEST_COLS} FROM lb.approval_requests WHERE " + " AND ".join(where) + " ORDER BY requested_at DESC, id LIMIT :limit OFFSET :offset"),
         params,

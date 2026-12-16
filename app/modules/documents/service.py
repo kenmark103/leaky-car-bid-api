@@ -1,13 +1,26 @@
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
+
+from sqlalchemy import text
 
 from app.core.config import get_settings
-from app.core.deps import TxHandle
+from app.core.deps import TxHandle, assert_yard_access
 from app.core.errors import DomainError
 from app.core.ids import is_uuid, new_uuid
 from app.core.pagination import PageParams
 from app.integrations.storage import get_storage
 from app.modules.documents import repo
+
+
+async def _assert_owner_scope(handle: TxHandle, owner_type: str, owner_id: str) -> None:
+    if owner_type != "listing":
+        return
+    listing = (await handle.conn.execute(text(
+        "SELECT yard_id FROM lb.listings WHERE id = CAST(:id AS uuid)"
+    ), {"id": owner_id})).mappings().first()
+    if listing is None:
+        raise DomainError(404, "not_found", "Listing not found")
+    await assert_yard_access(handle, str(listing["yard_id"]))
 
 
 def _ext(filename: str | None) -> str:
@@ -21,6 +34,7 @@ def _ext(filename: str | None) -> str:
 async def upload_document(handle: TxHandle, *, owner_type: str, owner_id: str, kind: str, visibility: str, data: bytes, filename: str, mime_type: str, supersedes_id: str | None, signed: bool = False) -> dict:
     if not is_uuid(owner_id):
         raise DomainError(422, "invalid_value", "owner_id must be a UUID")
+    await _assert_owner_scope(handle, owner_type, owner_id)
     settings = get_settings()
     if not data:
         raise DomainError(422, "invalid_value", "Uploaded file is empty")
@@ -57,6 +71,8 @@ async def upload_document(handle: TxHandle, *, owner_type: str, owner_id: str, k
 async def list_documents(handle: TxHandle, page: PageParams, owner_type: str | None, owner_id: str | None, kind: str | None) -> dict:
     if owner_id and not is_uuid(owner_id):
         raise DomainError(422, "invalid_value", "owner_id must be a UUID")
+    if owner_type and owner_id:
+        await _assert_owner_scope(handle, owner_type, owner_id)
     result = await repo.list_documents(handle, page, owner_type, owner_id, kind)
     for item in result["items"]:
         item.pop("sha256", None)
@@ -70,6 +86,7 @@ async def get_document(handle: TxHandle, document_id: str) -> dict:
     row = await repo.get_document(handle, document_id)
     if row is None:
         raise DomainError(404, "not_found", "Document not found")
+    await _assert_owner_scope(handle, str(row["owner_type"]), str(row["owner_id"]))
     row.pop("sha256", None)
     row["url"] = get_storage().signed_url(row["storage_key"])
     row["previous_versions"] = await repo.older_versions(handle, document_id)
@@ -81,7 +98,7 @@ async def update_document(handle: TxHandle, document_id: str, payload) -> dict:
     existing = await get_document(handle, document_id)
     data = payload.model_dump()
     if payload.signed and payload.signed_at is None and not existing["signed"]:
-        data["signed_at"] = datetime.now(timezone.utc)
+        data["signed_at"] = datetime.now(UTC)
     row = await repo.update_document(handle, document_id, data)
     if row is None:
         raise DomainError(409, "stale_version", "Document was changed by someone else; reload and retry")

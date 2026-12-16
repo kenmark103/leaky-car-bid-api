@@ -7,7 +7,6 @@ from uuid import UUID
 
 from fastapi.responses import Response
 
-
 PUBLIC_ERROR_RESPONSES = {
     404: {
         "description": "The resource does not exist or is not accessible.",
@@ -77,10 +76,6 @@ class LBJSONResponse(Response):
         ).encode("utf-8")
 
 
-def ok(data=None, status_code: int = 200, headers: dict | None = None) -> LBJSONResponse:
-    return LBJSONResponse(content=data, status_code=status_code, headers=headers)
-
-
 def wrap(data=None) -> dict:
     def normalize(value):
         if isinstance(value, Decimal):
@@ -113,8 +108,11 @@ def error_response(
     request_id: str | None = None,
     headers: dict[str, str] | None = None,
 ) -> LBJSONResponse:
+    response_headers = dict(headers or {})
+    if request_id:
+        response_headers.setdefault("X-Request-ID", request_id)
     return LBJSONResponse(
         content=error_body(code, message, details, request_id),
         status_code=status_code,
-        headers=headers,
+        headers=response_headers,
     )

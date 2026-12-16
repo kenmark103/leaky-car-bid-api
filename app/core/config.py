@@ -1,4 +1,5 @@
 from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -66,6 +67,7 @@ class Settings(BaseSettings):
     STORAGE_LOCAL_DIR: str = "/tmp/leakeybid_storage"
 
     WORKER_INTERVAL_SECONDS: int = 5
+    PAYMENT_DISPATCH_STUCK_SECONDS: int = 300
     SSE_HEARTBEAT_SECONDS: int = 15
     RATE_LIMIT_ENABLED: bool = True
     MAX_UPLOAD_BYTES: int = 10485760

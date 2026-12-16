@@ -1,6 +1,12 @@
 from pathlib import Path
 
-from tests.utils import admin_token, auth_header, register_bidder, owner_conn, response_data
+from tests.utils import (
+    admin_token,
+    auth_header,
+    owner_conn,
+    register_bidder,
+    response_data,
+)
 
 SEED_SQL = (Path(__file__).resolve().parent.parent / "db" / "seed" / "03_vehicles.sql").read_text(encoding="utf-8")
 

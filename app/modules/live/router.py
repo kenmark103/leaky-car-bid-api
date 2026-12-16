@@ -1,10 +1,13 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 
+from app.api_contracts.public import (
+    LiveAuctionSnapshotResponse,
+    LiveLotSnapshotResponse,
+)
 from app.core.deps import TxHandle, app_tx, require_any_permission, require_permission
-from app.core.http import PUBLIC_ERROR_RESPONSES, wrap, ok
+from app.core.http import PUBLIC_ERROR_RESPONSES, wrap
 from app.modules.live import schemas, service
-from app.api_contracts.public import LiveAuctionSnapshotResponse, LiveLotSnapshotResponse
 
 router = APIRouter(tags=["live"])
 

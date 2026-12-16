@@ -1,6 +1,11 @@
 from fastapi import APIRouter, Depends, Query
 
-from app.core.deps import TxHandle, require_any_permission, require_permission
+from app.core.deps import (
+    TxHandle,
+    idempotency_key,
+    require_any_permission,
+    require_permission,
+)
 from app.core.http import wrap
 from app.core.pagination import PageParams, page_params
 from app.modules.listings import schemas, service
@@ -24,8 +29,8 @@ async def list_listings(
 
 
 @router.post("/admin/listings", summary="Create a draft listing", status_code=201)
-async def create_listing(payload: schemas.ListingCreate, handle: TxHandle = Depends(require_permission("listings.create"))):
-    return wrap(await service.create_listing(handle, payload))
+async def create_listing(payload: schemas.ListingCreate, handle: TxHandle = Depends(require_permission("listings.create")), key: str = Depends(idempotency_key)):
+    return wrap(await service.create_listing(handle, payload, key))
 
 
 @router.get("/admin/listings/{listing_id}", summary="View a listing with media, documents, events and reserve changes")
@@ -39,8 +44,8 @@ async def update_listing(listing_id: str, payload: schemas.ListingUpdate, handle
 
 
 @router.post("/admin/listings/{listing_id}/submit", summary="Send a draft listing for review")
-async def submit_listing(listing_id: str, handle: TxHandle = Depends(require_permission("listings.create"))):
-    return wrap(await service.submit_listing(handle, listing_id))
+async def submit_listing(listing_id: str, payload: schemas.ListingTransition, handle: TxHandle = Depends(require_permission("listings.create"))):
+    return wrap(await service.submit_listing(handle, listing_id, payload))
 
 
 @router.post("/admin/listings/{listing_id}/review", summary="Review a submitted listing (not the creator)")
@@ -49,7 +54,7 @@ async def review_listing(listing_id: str, payload: schemas.ReviewRequest, handle
 
 
 @router.post("/admin/listings/{listing_id}/publish", summary="Publish an approved listing")
-async def publish_listing(listing_id: str, payload: schemas.PublishRequest = schemas.PublishRequest(), handle: TxHandle = Depends(require_permission("listings.publish"))):
+async def publish_listing(listing_id: str, payload: schemas.PublishRequest, handle: TxHandle = Depends(require_permission("listings.publish"))):
     return wrap(await service.publish_listing(handle, listing_id, payload))
 
 
@@ -59,8 +64,8 @@ async def withdraw_listing(listing_id: str, payload: schemas.WithdrawRequest, ha
 
 
 @router.post("/admin/listings/{listing_id}/discard", summary="Discard a draft listing")
-async def discard_listing(listing_id: str, handle: TxHandle = Depends(require_permission("listings.create"))):
-    return wrap(await service.discard_listing(handle, listing_id))
+async def discard_listing(listing_id: str, payload: schemas.ListingTransition, handle: TxHandle = Depends(require_permission("listings.create"))):
+    return wrap(await service.discard_listing(handle, listing_id, payload))
 
 
 @router.get("/admin/listings/{listing_id}/status-events", summary="Listing status history")

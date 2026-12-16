@@ -11,6 +11,11 @@ DOC_CHAIN_COLS = "d.id, d.owner_type, d.owner_id, d.kind, d.visibility, d.storag
 
 
 async def insert_document(handle: TxHandle, data: dict) -> dict:
+    if data["owner_type"] == "bidder":
+        document_id = (await handle.conn.execute(text(
+            "SELECT lb.api_insert_bidder_document(CAST(:owner_id AS uuid), CAST(:kind AS text), CAST(:visibility AS text), CAST(:storage_key AS text), CAST(:filename AS text), CAST(:mime_type AS text), CAST(:size_bytes AS bigint), CAST(:sha256 AS text), CAST(:supersedes_id AS uuid), CAST(:signed AS boolean))"
+        ), data)).scalar()
+        return await get_document(handle, str(document_id))
     row = (await handle.conn.execute(
         text(
             "INSERT INTO lb.documents (owner_type, owner_id, kind, visibility, storage_key, filename, mime_type, "

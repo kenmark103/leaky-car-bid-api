@@ -732,7 +732,7 @@ def _parse_mpesa_callback(payload: dict) -> dict:
     }
 
 
-async def handle_mpesa_callback(handle: TxHandle, raw_body: bytes, signature: str | None) -> dict:
+async def handle_mpesa_callback(handle: TxHandle, raw_body: bytes, signature: str | None, callback_token: str | None = None) -> dict:
     if not verify_callback_signature(raw_body, signature):
         raise DomainError(401, "invalid_signature", "Invalid M-Pesa callback signature")
     try:
@@ -746,9 +746,14 @@ async def handle_mpesa_callback(handle: TxHandle, raw_body: bytes, signature: st
     except ValueError as exc:
         raise DomainError(400, "invalid_payload", str(exc))
     checkout = parsed["checkout_request_id"]
-    intent_id = await repo.stk_intent_for_checkout(handle, checkout)
+    if not callback_token:
+        raise DomainError(401, "callback_token_required", "Payment callback token is required")
+    intent_id = await repo.intent_for_callback_token(handle, callback_token)
     if intent_id is None:
-        raise DomainError(404, "not_found", "Unknown checkout request")
+        raise DomainError(404, "not_found", "Unknown payment callback token")
+    mapped_intent_id = await repo.stk_intent_for_checkout(handle, checkout)
+    if mapped_intent_id is not None and mapped_intent_id != intent_id:
+        raise DomainError(409, "callback_mismatch", "Checkout request does not belong to this payment intent")
     intent = await repo.get_intent(handle, intent_id)
     if intent is None:
         raise DomainError(404, "not_found", "Payment intent not found")
@@ -774,3 +779,37 @@ async def handle_mpesa_callback(handle: TxHandle, raw_body: bytes, signature: st
     await repo.fail_intent_if_not_succeeded(handle, intent_id, failure_reason)
     current = await repo.get_intent(handle, intent_id)
     return {"received": True, "payment_intent_id": str(intent_id), "status": current["status"] if current else "failed"}
+
+
+def _parse_paybill_callback(payload: dict) -> dict:
+    receipt = payload.get("TransID") or payload.get("mpesa_receipt") or payload.get("receipt")
+    account = payload.get("BillRefNumber") or payload.get("account_reference") or payload.get("AccountReference")
+    amount_raw = payload.get("TransAmount", payload.get("amount"))
+    phone = payload.get("MSISDN") or payload.get("msisdn") or payload.get("PhoneNumber")
+    if not receipt or not account or amount_raw is None or not phone:
+        raise DomainError(400, "invalid_payload", "Paybill callback is missing receipt, account reference, amount, or mobile number")
+    try:
+        amount = Decimal(str(amount_raw).replace(",", ""))
+    except (InvalidOperation, ValueError):
+        raise DomainError(400, "invalid_payload", "Paybill callback has an invalid amount")
+    return {"receipt": str(receipt), "account_reference": str(account), "amount": amount, "msisdn": _normalize_msisdn(phone) or str(phone)}
+
+
+async def handle_paybill_callback(handle: TxHandle, raw_body: bytes, signature: str | None, callback_token: str | None = None) -> dict:
+    if not verify_callback_signature(raw_body, signature):
+        raise DomainError(401, "invalid_signature", "Invalid M-Pesa callback signature")
+    if not callback_token:
+        raise DomainError(401, "callback_token_required", "Payment callback token is required")
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
+        parsed = _parse_paybill_callback(payload)
+    except (UnicodeDecodeError, ValueError):
+        raise DomainError(400, "invalid_payload", "Paybill callback is not valid JSON")
+    intent_id = await repo.intent_for_callback_token(handle, callback_token)
+    if intent_id is None:
+        raise DomainError(404, "not_found", "Unknown payment callback token")
+    intent = await repo.get_intent(handle, intent_id)
+    if intent is None or intent["reference"] != parsed["account_reference"]:
+        raise DomainError(409, "callback_mismatch", "Paybill account reference does not belong to this payment intent")
+    payment_id = await repo.confirm_paybill(handle, intent_id, parsed["receipt"], parsed["msisdn"], parsed["amount"], parsed["account_reference"], json.dumps(payload))
+    return {"received": True, "payment_intent_id": intent_id, "payment_id": payment_id}

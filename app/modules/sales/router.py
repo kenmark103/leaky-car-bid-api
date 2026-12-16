@@ -1,8 +1,14 @@
 from fastapi import APIRouter, Depends, Response
+
+from app.api_contracts.bidder import (
+    SaleListResponse,
+    SalePaymentIntentResponse,
+    SaleResponse,
+)
 from app.core.deps import TxHandle, current_bidder, idempotency_key, require_permission
-from app.core.http import ME_ERROR_RESPONSES, wrap, ok
+from app.core.http import ME_ERROR_RESPONSES, wrap
+
 from . import repo, schemas, service
-from app.api_contracts.bidder import SaleListResponse, SalePaymentIntentResponse, SaleResponse
 
 router = APIRouter(tags=["sales"])
 

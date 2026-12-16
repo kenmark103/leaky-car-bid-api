@@ -1,7 +1,8 @@
 from sqlalchemy import text
+
 from app.core.deps import TxHandle
 
-SALE_COLS = "s.id, s.lot_id, s.bidder_id, s.hammer_price, s.premium_rate, s.premium_amount, s.vat_rate, s.vat_amount, s.total_due, s.status, s.paid_in_full_at, s.created_at"
+SALE_COLS = "s.id, s.lot_id, s.bidder_id, s.hammer_price, s.premium_rate, s.premium_amount, s.vat_rate, s.vat_amount, s.total_due, s.status, s.paid_in_full_at, s.collector_name, s.collector_id_last4, s.created_at, coalesce((SELECT sum(f.amount) FROM lb.fund_allocations f JOIN lb.sale_instalments si ON si.id = f.instalment_id WHERE si.sale_id = s.id AND f.amount > 0), 0) AS amount_paid, lb.sale_outstanding(s.id) AS amount_outstanding"
 INST_COLS = "i.id, i.sale_id, i.kind, i.amount_due, i.due_at, i.status, i.paid_at"
 
 async def list_sales(handle: TxHandle, bidder_id: str) -> list[dict]:

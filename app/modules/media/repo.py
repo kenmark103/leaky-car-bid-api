@@ -3,7 +3,7 @@ from sqlalchemy import text
 from app.core.deps import TxHandle
 
 MEDIA_COLS = (
-    "id, listing_id, kind, shot_type_code, damage_point_id, storage_key, original_filename, mime_type, size_bytes, "
+    "id, listing_id, capture_id, capture_revision, kind, shot_type_code, damage_point_id, storage_key, original_filename, mime_type, size_bytes, "
     "width, height, duration_s, exif_stripped, watermarked, sort_order, captured_by, captured_at, uploaded_at, "
     "status, rejected_reason, created_at, updated_at, row_version"
 )
@@ -13,7 +13,7 @@ CONDITION_COLS = "id, listing_id, kind, text, sort_order, created_at, updated_at
 
 async def listing_info(handle: TxHandle, listing_id: str) -> dict | None:
     row = (await handle.conn.execute(
-        text("SELECT id, status, discarded_at FROM lb.listings WHERE id = :id"), {"id": listing_id}
+        text("SELECT id, yard_id, status, discarded_at FROM lb.listings WHERE id = :id"), {"id": listing_id}
     )).mappings().first()
     return dict(row) if row else None
 
@@ -25,14 +25,29 @@ async def shot_type_exists(handle: TxHandle, code: str) -> bool:
 async def insert_media(handle: TxHandle, data: dict) -> dict:
     row = (await handle.conn.execute(
         text(
-            "INSERT INTO lb.media (listing_id, kind, shot_type_code, storage_key, original_filename, mime_type, size_bytes, "
-            "sha256, exif_stripped, sort_order, uploaded_at, status) VALUES (CAST(:listing_id AS uuid), :kind, :shot_type_code, "
-            ":storage_key, :original_filename, :mime_type, :size_bytes, :sha256, :exif_stripped, :sort_order, now(), 'uploaded') "
+            "INSERT INTO lb.media (listing_id, capture_id, capture_revision, kind, shot_type_code, storage_key, original_filename, mime_type, size_bytes, "
+            "sha256, exif_stripped, sort_order, captured_at, uploaded_at, status) VALUES (CAST(:listing_id AS uuid), CAST(:capture_id AS uuid), :capture_revision, :kind, :shot_type_code, "
+            ":storage_key, :original_filename, :mime_type, :size_bytes, :sha256, :exif_stripped, :sort_order, coalesce(:captured_at, now()), now(), 'uploaded') "
             f"RETURNING {MEDIA_COLS}"
         ),
         data,
     )).mappings().one()
     return dict(row)
+
+
+async def get_capture(handle: TxHandle, listing_id: str, capture_id: str) -> dict | None:
+    row = (await handle.conn.execute(
+        text("SELECT id, listing_id, capture_id, capture_revision, kind, shot_type_code, storage_key, original_filename, mime_type, size_bytes, sha256, exif_stripped, sort_order, captured_at, uploaded_at, status, row_version FROM lb.media WHERE listing_id = :listing_id AND capture_id = CAST(:capture_id AS uuid)"),
+        {"listing_id": listing_id, "capture_id": capture_id},
+    )).mappings().first()
+    return dict(row) if row else None
+
+
+async def latest_capture_revision(handle: TxHandle, listing_id: str, shot_type_code: str) -> int | None:
+    return (await handle.conn.execute(
+        text("SELECT max(capture_revision) FROM lb.media WHERE listing_id = :listing_id AND shot_type_code = :shot_type_code AND status <> 'rejected'"),
+        {"listing_id": listing_id, "shot_type_code": shot_type_code},
+    )).scalar()
 
 
 async def get_media(handle: TxHandle, media_id: str) -> dict | None:

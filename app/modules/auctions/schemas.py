@@ -1,4 +1,5 @@
-from datetime import date as DateType, datetime
+from datetime import date as DateType
+from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
@@ -7,6 +8,7 @@ from pydantic import BaseModel, Field
 
 class AuctionCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
+    mode: Literal["onsite", "online"] = "onsite"
     auction_date: DateType
     bidding_opens_at: datetime
     first_lot_closes_at: datetime
