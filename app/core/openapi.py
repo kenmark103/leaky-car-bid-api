@@ -130,13 +130,13 @@ def build_openapi(app) -> dict[str, Any]:
             "type": "http",
             "scheme": "bearer",
             "bearerFormat": "JWT",
-            "description": "JWT issued for an active bidder session.",
+            "description": "JWT access token issued by the configured bidder OIDC realm.",
         },
         "BearerStaff": {
             "type": "http",
             "scheme": "bearer",
             "bearerFormat": "JWT",
-            "description": "JWT issued for an active staff session. Permissions are enforced server-side.",
+            "description": "JWT access token issued by the configured staff OIDC realm. Permissions are enforced server-side.",
         },
     }
 

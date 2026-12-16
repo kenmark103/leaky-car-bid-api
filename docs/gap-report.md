@@ -45,10 +45,10 @@ claims.
 
 | Requirement | Status | Evidence | Gap |
 |---|---|---|---|
-| OTP belongs in Keycloak | PARTIAL / BLOCKED | `docs/reports/TASK-04-keycloak-bidder-phone-design.md`; bidder OIDC scaffolding and additive identity migration are prepared; API OTP is refused when `KEYCLOAK_BIDDER_PHONE_ENABLED=true` | Identity-owner approval and the Keycloak extension are still required. |
+| OTP belongs in Keycloak | PARTIAL / BLOCKED | `docs/reports/TASK-04-keycloak-bidder-phone-design.md`; bidder OIDC scaffolding is prepared; API-owned auth/OTP routes are removed | Identity-owner policy and the Keycloak extension are still required. |
 | Single use and durable failed-attempt limits | PARTIAL / BLOCKED | Current `lb.verify_otp` is legacy; approved Keycloak design is documented | Reimplement and test in the approved Keycloak extension/provider boundary. |
 | Resend invalidates older codes | MISSING / BLOCKED | `lb.issue_otp` does not invalidate older active challenges | Implement and test in Keycloak after approval. |
-| No codes in responses, logs, or traces | PARTIAL / BLOCKED | API legacy path still has `dev_code`; new flow flag refuses it but is disabled | Remove the legacy path during Keycloak cutover and use a test-only sink. |
+| No codes in responses, logs, or traces | DONE for active API / BLOCKED for Keycloak flow | Active API routes no longer generate or return codes; legacy DB functions are unreachable | Complete and test the Keycloak flow with a test-only sink. |
 | Africa’s Talking Keycloak extension | MISSING / EXTERNAL | No extension exists; design and provider-specific placeholders are documented | Extension approach requires senior approval before implementation; provider credentials are external. |
 
 ## Task 05 — Onboarding and terms

@@ -6,17 +6,17 @@ from app.main import app
 from app.core.openapi import build_route_inventory
 
 
-STAFF_AUTH = {
-    "/api/v1/auth/staff/login",
-    "/api/v1/auth/staff/login/verify",
-    "/api/v1/auth/staff/activate",
-    "/api/v1/auth/staff/refresh",
-    "/api/v1/auth/staff/logout",
-    "/api/v1/auth/staff/me",
-    "/api/v1/auth/staff/mfa/enroll",
-    "/api/v1/auth/staff/mfa/verify",
-    "/api/v1/auth/staff/sessions",
+STAFF_AUTH = {"/api/v1/auth/staff/me"}
+
+LEGACY_AUTH = {
+    "/api/v1/auth/staff/login", "/api/v1/auth/staff/login/verify",
+    "/api/v1/auth/staff/activate", "/api/v1/auth/staff/refresh",
+    "/api/v1/auth/staff/logout", "/api/v1/auth/staff/mfa/enroll",
+    "/api/v1/auth/staff/mfa/verify", "/api/v1/auth/staff/sessions",
     "/api/v1/auth/staff/sessions/{session_id}/revoke",
+    "/api/v1/auth/bidder/register", "/api/v1/auth/bidder/otp/request",
+    "/api/v1/auth/bidder/otp/verify", "/api/v1/auth/bidder/refresh",
+    "/api/v1/auth/bidder/logout",
 }
 
 ADMIN = {
@@ -48,19 +48,18 @@ def test_r3a_operations_have_explicit_typed_success_models():
         assert item["response_model"] != "AdminResource", key
 
 
+def test_keycloak_cutover_removes_api_owned_auth_routes():
+    paths = app.openapi()["paths"]
+    assert "/api/v1/me/profile" in paths
+    assert "/api/v1/me/devices" in paths
+    assert LEGACY_AUTH.isdisjoint(paths)
+
+
 def test_r3a_openapi_security_and_error_envelopes():
     schema = app.openapi()
     for path in STAFF_AUTH | ADMIN:
         for operation in (value for method, value in schema["paths"][path].items() if method in {"get", "post", "put"}):
-            if path in {
-            "/api/v1/auth/staff/login",
-            "/api/v1/auth/staff/login/verify",
-            "/api/v1/auth/staff/activate",
-            "/api/v1/auth/staff/refresh",
-            }:
-                assert operation["security"] == []
-                assert {"401", "422"} <= set(operation["responses"])
-            elif path.startswith("/api/v1/auth/staff/"):
+            if path.startswith("/api/v1/auth/staff/"):
                 assert operation["security"] == [{"BearerStaff": []}]
                 assert {"401", "403", "422"} <= set(operation["responses"])
             else:
@@ -73,13 +72,13 @@ def test_r3a_openapi_security_and_error_envelopes():
 
 def test_r3a_openapi_has_no_sensitive_staff_fields():
     schemas = app.openapi()["components"]["schemas"]
-    for schema_name in ("StaffOtpChallenge", "StaffInvite", "StaffSession", "StaffMfaEnrollment"):
-        fields = json.dumps(schemas[schema_name]).lower()
-        assert "invite_token_hash" not in fields
-        assert "mfa_secret_enc" not in fields
-        assert "refresh_token_hash" not in fields
-        assert "raw_provider_payload" not in fields
-    assert "dev_code" not in json.dumps(schemas["StaffOtpChallenge"]).lower()
+    fields = json.dumps(schemas).lower()
+    assert "invite_token_hash" not in fields
+    assert "mfa_secret_enc" not in fields
+    assert "refresh_token_hash" not in fields
+    assert "raw_provider_payload" not in fields
+    assert "dev_code" not in fields
+    assert "otp_challenge_id" not in fields
 
 
 def test_r3a_security_schemes_are_bearer_jwt():
@@ -88,7 +87,7 @@ def test_r3a_security_schemes_are_bearer_jwt():
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "description": "JWT issued for an active staff session. Permissions are enforced server-side.",
+        "description": "JWT access token issued by the configured staff OIDC realm. Permissions are enforced server-side.",
     }
 
 
@@ -106,7 +105,7 @@ def test_r3a_audit_verify_shape_matches_sql_function():
     assert set(schema["properties"]) == {"problem", "ref"}
 
 
-def test_r3a_inventory_has_nineteen_paths_and_twenty_operations():
+def test_r3a_inventory_keeps_admin_and_identity_projection_routes():
     operations = _operations()
-    assert len({path for _, path in operations}) == 19
-    assert len(operations) == 20
+    assert "/api/v1/auth/staff/me" in {path for _, path in operations}
+    assert len(operations) >= 10

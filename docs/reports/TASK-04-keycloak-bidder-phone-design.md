@@ -2,7 +2,7 @@
 
 ## Security findings
 
-- The current API owns bidder registration OTP generation, persistence,
+- Before the cutover, the API owned bidder registration OTP generation, persistence,
   verification, SMS dispatch, and development `dev_code` responses in
   `app/modules/auth_bidder/service.py`.
 - The database currently has API OTP functions and challenge storage. These are
@@ -25,7 +25,7 @@
 5. The fake provider remains test-only behind the same extension interface.
    Test codes go to a test sink, never to responses, logs, traces, or URLs.
 
-## Approval gate — STOP before extension implementation
+## Approval gate — extension implementation
 
 The identity owner must approve, in writing:
 
@@ -50,11 +50,16 @@ These are configuration placeholders, not silently adopted product policy:
 The values are represented as `KEYCLOAK_BIDDER_*` settings and production will
 refuse to enable the phone flow while any required policy value is missing.
 
-No Python SMS implementation or Keycloak extension is added by this design
-step. `KEYCLOAK_BIDDER_PHONE_ENABLED` remains false until approval and a test
-Keycloak flow are available. When enabled, the API bidder OTP endpoints refuse
-with `keycloak_required` so the legacy API path cannot run alongside the new
-flow.
+The API-owned authentication and OTP routes have now been removed. Keycloak
+owns sign-in, OTP, refresh, logout, and session lifecycle; FastAPI only validates
+the bearer token and exposes identity projections (`/auth/staff/me`,
+`/me/profile`, and `/me/devices`). The old database OTP table/functions remain
+only as unreachable transition storage and need a separate cleanup migration
+after the Keycloak flow is accepted.
+
+No Python SMS implementation or Keycloak extension is added yet. The phone flow
+remains disabled until the provider flow and policy values are supplied. This
+does not restore the removed API routes.
 
 ## Current verification
 
@@ -62,7 +67,7 @@ flow.
 |---|---|---|---|
 | Bidder realm/client import | Separate bidder realm and PKCE client | `infra/keycloak/realms/bidder-realm.json` present | MOCK PASS |
 | Provider-specific placeholders | Empty, disabled, production-guarded | Added to `.env.example` and `Settings` | PASS |
-| API OTP inventory | Current generation, persistence, `dev_code` recorded | `auth_bidder/service.py`, `auth_bidder/repo.py`, schema OTP functions | PASS |
+| API OTP inventory | Legacy generation, persistence, `dev_code` identified and routes removed | `auth_bidder/repo.py`, schema OTP functions; no active OTP router/service | PASS / TRANSITION CLEANUP |
 | Keycloak phone flow | Extension and provider approved/working | Not present; API identity scaffolding and bidder OIDC migration prepared | BLOCKED / EXTERNAL |
 
 ## UI handover
@@ -93,6 +98,5 @@ phone flow is enabled.
 - Proposed implementation: a Keycloak Authenticator SPI/provider with runtime
   secret injection. Question: approve this deployment and secret-management
   approach.
-- Question: after the Keycloak flow passes acceptance tests, may we remove the
-  API bidder OTP routes and then remove the unused database OTP functions and
-  storage in a cleanup migration?
+- Question: may the unreachable database OTP functions and storage be removed
+  in the cleanup migration after Keycloak phone-flow acceptance?
